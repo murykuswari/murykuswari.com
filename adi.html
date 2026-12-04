@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indeks Kualitas Diet Atlet Indonesia (adaptasi Athlete Diet Index) | Assoc. Prof. Dr. Mury Kuswari</title>
+  <meta name="description" content="Kalkulator kualitas diet atlet Indonesia, diadaptasi dari Athlete Diet Index (ADI) The University of Sydney: skor 0–125, status Gold/Silver/Bronze, indikator kalsium dan zat besi, rekomendasi prioritas, dan rekap tim.">
+  <link rel="canonical" href="https://murykuswari.com/adi.html">
+  <meta property="og:title" content="Indeks Kualitas Diet Atlet Indonesia | Assoc. Prof. Dr. Mury Kuswari">
+  <meta property="og:image" content="https://murykuswari.com/assets/img/mury.jpg">
+  <meta name="theme-color" content="#003a63">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=2026v">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main>
+    <div class="page-hero">
+      <div class="wrap">
+        <span class="eyebrow">Kualitas Diet Atlet</span>
+        <h1>Seberapa baik pola makanmu mendukung latihan?</h1>
+        <p>Kuesioner 26 pertanyaan tentang kebiasaan makan 7 hari terakhir, dinilai 0–125 poin dalam tiga bagian: makanan inti, nutrien khusus atlet, dan kebiasaan makan sekitar latihan. Alat ini diadaptasi dari <strong>Athlete Diet Index (ADI)</strong> yang dikembangkan University of Sydney, dengan porsi dan contoh makanan Indonesia. Data dihitung di perangkat Anda dan tidak dikirim ke server.</p>
+        <p class="adi-cite-short">Diadaptasi dari: Capling L, Gifford JA, Beck KL, Flood VM, Halar F, Slater GJ, O'Connor HT. <em>Br J Nutr</em> 2021;126:307–19 · Athlete Diet Index © The University of Sydney (<a href="https://sportsnutritionassessment.com/adi/" target="_blank" rel="noopener">sportsnutritionassessment.com/adi</a>). <a href="#rujukan">Lihat rujukan lengkap</a>.</p>
+      </div>
+    </div>
+
+    <section style="padding-top:6px">
+      <div class="wrap adi-layout">
+        <form id="adi-form" class="adi-form" onsubmit="return false" novalidate>
+          <div class="card adi-step">
+            <div class="adi-step-h"><span class="adi-step-n">1</span><div><h2>Profil atlet</h2><p>Tidak dinilai. Dipakai untuk menyesuaikan target makanan pokok dan untuk rekap tim.</p></div></div>
+            <div class="row">
+              <div class="field"><label for="adi-kode">Nama atau kode atlet</label><input id="adi-kode" maxlength="60" placeholder="mis. TKD-07" autocomplete="off"><small>Gunakan kode bila data akan dibagikan.</small></div>
+              <div class="field"><label>Jenis kelamin</label>
+                <div class="seg" id="adi-jk"><button type="button" aria-pressed="true" data-v="L">Laki-laki</button><button type="button" aria-pressed="false" data-v="P">Perempuan</button></div>
+              </div>
+            </div>
+            <div class="row-3">
+              <div class="field"><label for="adi-usia">Usia (tahun)</label><input id="adi-usia" type="number" inputmode="numeric" min="12" max="70" placeholder="20"></div>
+              <div class="field"><label for="adi-bb">Berat badan (kg)</label><input id="adi-bb" type="number" inputmode="decimal" min="25" max="200" step="0.1" placeholder="62"></div>
+              <div class="field"><label for="adi-tb">Tinggi badan (cm)</label><input id="adi-tb" type="number" inputmode="decimal" min="120" max="230" step="0.1" placeholder="168"></div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="adi-cabor">Cabang olahraga</label><input id="adi-cabor" maxlength="60" placeholder="mis. taekwondo"></div>
+              <div class="field"><label for="adi-tipe">Jenis cabor</label>
+                <select id="adi-tipe"><option value="individu">Individu</option><option value="tim">Beregu / tim</option></select></div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="adi-jam">Jam latihan per minggu</label><input id="adi-jam" type="number" inputmode="decimal" min="0" max="50" step="0.5" placeholder="12"><small>Menentukan target porsi makanan pokok.</small></div>
+              <div class="field"><label for="adi-fase">Fase latihan saat ini</label>
+                <select id="adi-fase"><option value="pra">Persiapan (pre-season)</option><option value="kompetisi">Kompetisi (in-season)</option><option value="transisi">Transisi (off-season)</option><option value="cedera">Cedera / rehabilitasi</option></select></div>
+            </div>
+            <div class="row-3">
+              <div class="field"><label for="adi-diet">Pola makan khusus</label>
+                <select id="adi-diet"><option value="tidak">Tidak ada</option><option value="vegetarian">Vegetarian / vegan</option><option value="laktosa">Bebas laktosa/susu</option><option value="alergi">Alergi/intoleransi lain</option><option value="turunbb">Sedang menurunkan BB</option></select></div>
+              <div class="field"><label for="adi-anemia">Pernah anemia / kurang zat besi?</label>
+                <select id="adi-anemia"><option value="tidak">Tidak</option><option value="ya">Ya</option><option value="tidaktahu">Tidak tahu</option></select></div>
+              <div class="field"><label for="adi-suplemen">Suplemen 4 minggu terakhir</label>
+                <select id="adi-suplemen"><option value="tidak">Tidak</option><option value="ya">Ya</option></select></div>
+            </div>
+          </div>
+
+          <div class="card adi-step">
+            <div class="adi-step-h"><span class="adi-step-n">2</span><div><h2>Makanan inti <small>80 poin</small></h2><p>Buah, sayur, makanan pokok, lauk, serta makanan dan minuman yang perlu dibatasi.</p></div></div>
+            <div id="adi-core"></div>
+          </div>
+
+          <div class="card adi-step">
+            <div class="adi-step-h"><span class="adi-step-n">3</span><div><h2>Nutrien khusus atlet <small>35 poin</small></h2><p>Penanda asupan kalsium, zat besi, omega-3, lemak sehat, dan pembagian protein.</p></div></div>
+            <div id="adi-special"></div>
+          </div>
+
+          <div class="card adi-step">
+            <div class="adi-step-h"><span class="adi-step-n">4</span><div><h2>Kebiasaan makan &amp; latihan <small>10 poin</small></h2><p>Pola makan teratur dan asupan sekitar latihan.</p></div></div>
+            <div id="adi-habits"></div>
+          </div>
+          <p class="disclaimer">Label <span class="adi-src is-adi">ADI</span> = kriteria diambil dari Athlete Diet Index asli. Label <span class="adi-src">Adaptasi</span> = disusun untuk atlet Indonesia berdasarkan Pedoman Gizi Seimbang, AKG 2019, dan pedoman gizi olahraga.</p>
+        </form>
+
+        <aside class="adi-side">
+          <div class="card adi-dash">
+            <div class="adi-progress-wrap no-print"><div class="adi-progress"><i id="adi-progress"></i></div><small id="adi-progress-text">0 dari 26 pertanyaan terisi</small></div>
+            <div class="result" id="adi-result" aria-live="polite"></div>
+            <div class="adi-actions no-print">
+              <button class="btn btn-primary" id="adi-save" type="button" disabled>Simpan ke rekap tim</button>
+              <button class="btn btn-ghost" id="adi-print" type="button">Cetak / PDF</button>
+              <button class="btn btn-ghost" id="adi-reset" type="button">Atlet baru</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="no-print-break">
+      <div class="wrap">
+        <div class="card">
+          <div class="adi-rekap-h">
+            <div><span class="eyebrow">Untuk pelatih &amp; ahli gizi</span><h2 style="font-size:1.6rem;margin-top:6px">Rekap tim</h2><p class="note-intro">Bandingkan skor beberapa atlet. Data tersimpan hanya di peramban perangkat ini; unduh CSV untuk arsip.</p></div>
+            <div class="adi-rekap-btns no-print">
+              <button class="btn btn-ghost" id="adi-csv" type="button" disabled>Unduh CSV</button>
+              <button class="btn btn-ghost" id="adi-clear" type="button" disabled>Hapus semua</button>
+            </div>
+          </div>
+          <div id="adi-rekap"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rujukan">
+      <div class="wrap">
+        <details class="card refs" open>
+          <summary><h2 style="display:inline;font-size:1.4rem">Sumber, cara hitung &amp; batasan</h2></summary>
+          <div class="refs-body">
+            <h3>Asal alat ini</h3>
+            <p>Alat ini adalah <strong>adaptasi</strong> dari <strong>Athlete Diet Index (ADI)</strong>, indeks kualitas diet berbasis makanan yang dikembangkan oleh Louise Capling, Janelle Gifford, Kathryn Beck, Victoria Flood, Fiona Halar, Gary Slater, Ryan Tam, dan Helen O'Connor (The University of Sydney, bekerja sama dengan Massey University, Selandia Baru, dan University of the Sunshine Coast, didukung Queensland Academy of Sport dan Australian Institute of Sport). ADI resmi tersedia di platform ASNAP: <a href="https://sportsnutritionassessment.com/adi/" target="_blank" rel="noopener">sportsnutritionassessment.com/adi</a>. Halaman ini bukan versi resmi ADI dan tidak berafiliasi dengan University of Sydney.</p>
+
+            <h3>Yang diambil dari ADI asli</h3>
+            <ul>
+              <li>Struktur skor: total 125 = Makanan Inti (Core Nutrition) 80 + Nutrien Khusus (Special Nutrients) 35 + Kebiasaan (Dietary Habits) 10.</li>
+              <li>Status: ≥ 90 Gold (melebihi rekomendasi), 66–89 Silver (memenuhi), ≤ 65 Bronze (di bawah rekomendasi).</li>
+              <li>Kriteria minimum–maksimum dan poin 9 item bertanda ADI: porsi buah (0 → 3 porsi/hari, 10 poin), variasi buah (0 → 5 jenis/minggu, 5), daging olahan (&gt; 3 → &lt; 2 hari/minggu, 1), camilan (&gt; 4 → &lt; 1 porsi/hari, 3), makan di luar (&gt; 4 → &lt; 1 hari/minggu, 3), hari konsumsi susu (0 → 5 hari, 5), porsi susu (0 → 4 porsi/hari, 5), melewatkan makan utama (2), makan sebelum latihan (2).</li>
+              <li>Indikator kalsium dan zat besi masing-masing 10 poin, dengan ambang ≥ 8 = memenuhi porsi anjuran.</li>
+              <li>Skor pro-rata untuk asupan di bawah kriteria maksimum; jawaban mingguan dibagi 7 untuk rata-rata harian.</li>
+            </ul>
+
+            <h3>Yang disesuaikan untuk atlet Indonesia</h3>
+            <ul>
+              <li>17 item lain disusun ulang karena matriks lengkap ADI tidak dipublikasikan. Bobot tiap bagian tetap 80/35/10 agar status Gold/Silver/Bronze tetap sebanding.</li>
+              <li>Ukuran porsi mengikuti Pedoman Gizi Seimbang (Permenkes RI No. 41/2014): 1 porsi makanan pokok = 100 g nasi; lauk nabati = 50 g tempe atau 100 g tahu; sayur = 100 g; susu = 200–250 ml.</li>
+              <li>Target makanan pokok dipersonalisasi: g KH/kg BB menurut jam latihan per minggu (≤ 5 jam: 4; 6–11: 5; 12–15: 6; 16–20: 7; &gt; 20: 8 g/kg; ACSM/AND/DC 2016 dan Kemenkes RI 2021), dengan asumsi 65% KH dari makanan pokok dan 40 g KH per porsi.</li>
+              <li>Sumber kalsium setara susu ditambah teri, tahu, dan susu kedelai berkalsium; zat besi menilai daging merah/hati dan pasangan besi nabati dengan vitamin C (AKG 2019, Permenkes RI No. 28/2019).</li>
+              <li>Item baru: minuman manis, karbohidrat utuh, ikan berlemak, kacang dan biji-bijian, pembagian protein per waktu makan (ISSN 2017), sarapan, dan makan/minum saat dan setelah latihan.</li>
+            </ul>
+
+            <h3>Rumus</h3>
+            <p><span class="formula">Poin item = poin maks × min(1, maks(0, (jawaban − kriteria minimum) ÷ (kriteria maksimum − kriteria minimum)))</span></p>
+            <p><span class="formula">Skor total = Σ Makanan Inti + Σ Nutrien Khusus + Σ Kebiasaan (0–125)</span></p>
+            <p>Untuk kebiasaan: "biasanya/selalu" = poin penuh, "kadang-kadang" = setengah, "jarang/tidak pernah" = 0 (dibalik untuk kebiasaan yang perlu dihindari).</p>
+
+            <h3>Validitas &amp; batasan</h3>
+            <ul>
+              <li>ADI asli: reliabilitas uji-ulang ICC 0,80 dan korelasi dengan catatan makan 4 hari r<sub>s</sub> 0,69 pada atlet elit Australia ≥ 16 tahun (Capling dkk. 2021).</li>
+              <li>Versi adaptasi ini <strong>belum divalidasi</strong> pada atlet Indonesia. Gunakan untuk skrining dan edukasi, bukan diagnosis. Validasi dengan food record 3–4 hari dan biomarker (feritin, Hb, vitamin D) dianjurkan.</li>
+              <li>Indeks ini menilai kualitas pola makan, bukan kecukupan energi. Atlet dengan skor tinggi tetap bisa kekurangan energi; gunakan juga kalkulator <a href="gizi.html">Energi &amp; Zat Gizi Makro</a> dan skrining REDs.</li>
+            </ul>
+
+            <h3>Rujukan</h3>
+            <ol>
+              <li>Capling L, Gifford JA, Beck KL, Flood VM, Slater GJ, Denyer GS, O'Connor HT. Development of an Athlete Diet Index for rapid dietary assessment of athletes. <em>Int J Sport Nutr Exerc Metab</em>. 2019;29(6):643–50. <a href="https://doi.org/10.1123/ijsnem.2019-0098" target="_blank" rel="noopener">doi:10.1123/ijsnem.2019-0098</a></li>
+              <li>Capling L, Gifford JA, Beck KL, Flood VM, Halar F, Slater GJ, O'Connor HT. Relative validity and reliability of a novel diet quality assessment tool for athletes: the Athlete Diet Index. <em>Br J Nutr</em>. 2021;126(2):307–19. <a href="https://doi.org/10.1017/S000711452000416X" target="_blank" rel="noopener">doi:10.1017/S000711452000416X</a></li>
+              <li>Capling L, Tam R, Beck KL, Slater GJ, Flood VM, O'Connor HT, Gifford JA. Diet quality of elite Australian athletes evaluated using the Athlete Diet Index. <em>Nutrients</em>. 2021;13(1):126. <a href="https://doi.org/10.3390/nu13010126" target="_blank" rel="noopener">doi:10.3390/nu13010126</a></li>
+              <li>The University of Sydney. Accelerated Sports Nutrition Assessment Platform (ASNAP): Athlete Diet Index. <a href="https://sportsnutritionassessment.com/adi/" target="_blank" rel="noopener">sportsnutritionassessment.com/adi</a></li>
+              <li>Kementerian Kesehatan RI. Peraturan Menteri Kesehatan No. 41 Tahun 2014 tentang Pedoman Gizi Seimbang.</li>
+              <li>Kementerian Kesehatan RI. Peraturan Menteri Kesehatan No. 28 Tahun 2019 tentang Angka Kecukupan Gizi yang Dianjurkan untuk Masyarakat Indonesia.</li>
+              <li>Kementerian Kesehatan RI. Panduan Pendampingan Gizi pada Atlet. Jakarta: Kemenkes RI; 2021.</li>
+              <li>Thomas DT, Erdman KA, Burke LM. American College of Sports Medicine Joint Position Statement: Nutrition and Athletic Performance. <em>Med Sci Sports Exerc</em>. 2016;48(3):543–68.</li>
+              <li>Jäger R, Kerksick CM, Campbell BI, dkk. International Society of Sports Nutrition position stand: protein and exercise. <em>J Int Soc Sports Nutr</em>. 2017;14:20.</li>
+            </ol>
+            <p class="disclaimer">Adaptasi oleh Assoc. Prof. Dr. Mury Kuswari, S.Pd., M.Si (Universitas Esa Unggul). Hasil bersifat edukatif dan tidak menggantikan konsultasi dengan ahli gizi olahraga atau tenaga kesehatan.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+    <div class="adi-toast" id="adi-toast" role="status" hidden></div>
+  </main>
+  <footer id="site-footer"></footer>
+
+  <script src="config.js"></script>
+  <script src="assets/js/main.js?v=2026n"></script>
+  <script src="assets/js/adi.js?v=2026a"></script>
+</body>
+</html>
