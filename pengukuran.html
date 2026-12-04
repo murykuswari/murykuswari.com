@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pengukuran Lengkap Gizi Olahraga & Performa Atlet | Assoc. Prof. Dr. Mury Kuswari</title>
+  <meta name="description" content="Pengukuran lanjutan untuk atlet, pelatih, dietisien, dan nutrisionis: somatotipe Heath–Carter, estimasi 1RM, lompatan & RSI, Yo-Yo IR dan 30-15 IFT, beban latihan (monotoni, strain, ACWR), status hidrasi pagi, dan distribusi protein. Tersimpan di profil klien.">
+  <link rel="canonical" href="https://murykuswari.com/pengukuran.html">
+  <meta property="og:title" content="Pengukuran Lengkap Gizi Olahraga | Assoc. Prof. Dr. Mury Kuswari">
+  <meta property="og:image" content="https://murykuswari.com/assets/img/mury.jpg">
+  <meta name="theme-color" content="#003a63">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=2026y">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main>
+    <div class="page-hero">
+      <div class="wrap">
+        <span class="eyebrow">Pengukuran Lengkap</span>
+        <h1>Profil performa atlet yang lengkap, tersimpan di akun klien</h1>
+        <p>Tujuh pengukuran lanjutan yang biasa dipakai di tim nasional dan klub profesional, melengkapi <a href="gizi.html">kalkulator dasar gratis</a>. Bisa dipakai atlet sendiri, atau oleh pelatih, dietisien, nutrisionis, dan tenaga kesehatan untuk klien mereka. Hasilnya tersimpan di profil klien sehingga perkembangan bisa dipantau.</p>
+      </div>
+    </div>
+
+    <!-- Tingkat layanan -->
+    <section style="padding-top:0">
+      <div class="wrap">
+        <div class="uk-tier-grid">
+          <article class="card uk-tier">
+            <span class="uk-tier-h">Pengukuran dasar</span>
+            <div class="uk-harga">Gratis</div>
+            <p>IMT, % lemak, berat ideal, energi &amp; makro, makan sekitar latihan, laju keringat, VO2max, dan kualitas diet (ADI). Tanpa akun.</p>
+            <a class="btn btn-ghost btn-sm" href="gizi.html">Buka kalkulator dasar</a>
+          </article>
+          <article class="card uk-tier uk-tier-on">
+            <span class="uk-tier-h">Cek profil &amp; pengukuran lengkap</span>
+            <div class="uk-harga">Rp50.000</div>
+            <p>Membuka tujuh pengukuran di halaman ini dan menyimpannya di profil klien. Tanpa konsultasi. Admin dapat memberikannya gratis.</p>
+            <a class="btn btn-primary btn-sm" href="#uk-gerbang">Ajukan akses</a>
+          </article>
+          <article class="card uk-tier">
+            <span class="uk-tier-h">Executive summary &amp; rekomendasi</span>
+            <div class="uk-harga">Rp250.000</div>
+            <p>Dr. Mury menelaah hasil pengukuran Anda, lalu mengirim ringkasan eksekutif dan rekomendasi tertulis.</p>
+            <span class="uk-tier-note">Setelah pengukuran lengkap</span>
+          </article>
+          <article class="card uk-tier">
+            <span class="uk-tier-h">Konsultasi detail chat/telepon</span>
+            <div class="uk-harga">Rp999.000</div>
+            <p>Konsultasi detail langsung dengan Dr. Mury melalui chat atau telepon, membahas hasil dan rencana gizi Anda.</p>
+            <span class="uk-tier-note">Setelah pengukuran lengkap</span>
+          </article>
+        </div>
+        <ol class="uk-alur">
+          <li><b>Masuk &amp; buat profil klien</b><span>Email + kode 6 digit, tanpa kata sandi.</span></li>
+          <li><b>Ajukan akses</b><span>Satu klik dari halaman ini.</span></li>
+          <li><b>Admin menyetujui</b><span>Gratis, atau tagihan Rp50.000 lewat e-wallet/transfer.</span></li>
+          <li><b>Ukur &amp; simpan</b><span>Hasil masuk ke profil dan dashboard klien.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Gerbang akses -->
+    <section style="padding-top:0" id="uk-gerbang-wrap">
+      <div class="wrap">
+        <div class="card uk-gerbang" id="uk-gerbang" aria-live="polite">
+          <p class="note">Memeriksa status akun…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aplikasi (setelah akses aktif) -->
+    <section style="padding-top:0" id="uk-app" hidden>
+      <div class="wrap">
+        <div class="card uk-subjek">
+          <div class="uk-subjek-kiri">
+            <span class="uk-tier-h">Diukur untuk</span>
+            <select id="uk-untuk" aria-label="Diukur untuk"></select>
+          </div>
+          <div class="field" style="margin:0"><label for="uk-tgl">Tanggal pengukuran</label><input id="uk-tgl" type="date"></div>
+          <div class="uk-subjek-akun"><span id="uk-akun"></span> <button type="button" class="adi-link" id="uk-keluar">Keluar</button></div>
+        </div>
+      </div>
+      <div class="wrap calc-layout" style="margin-top:22px">
+        <div class="calc-tabs" role="tablist" aria-label="Pilih pengukuran" id="uk-tabs"></div>
+        <div id="uk-panels"></div>
+      </div>
+      <div class="wrap">
+        <div class="card uk-riwayat" id="uk-riwayat-wrap">
+          <h2 style="font-size:1.35rem;margin:0 0 6px">Riwayat pengukuran</h2>
+          <div id="uk-riwayat"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="rujukan" style="padding-top:0">
+      <div class="wrap">
+        <details class="card refs">
+          <summary><h2>Sumber, cara hitung &amp; batasan</h2><span class="refs-hint">Klik untuk membuka</span></summary>
+          <div class="refs-body">
+            <h3>Cara hitung</h3>
+            <ul>
+              <li><b>Somatotipe:</b> Endomorfi = −0,7182 + 0,1451X − 0,00068X² + 0,0000014X³, X = (triseps + subskapula + supraspinale) × 170,18/TB. Mesomorfi = 0,858 humerus + 0,601 femur + 0,188 (lingkar lengan fleksi − triseps/10) + 0,161 (lingkar betis − lipatan betis/10) − 0,131 TB + 4,5. Ektomorfi dari HWR = TB/∛BB: 0,732 HWR − 28,58 (HWR ≥ 40,75), 0,463 HWR − 17,63 (38,25–40,75), 0,1 (≤ 38,25). Koordinat somatochart X = ekto − endo, Y = 2 meso − (endo + ekto).</li>
+              <li><b>1RM:</b> rata-rata Epley (beban × (1 + rep/30)), Brzycki (beban × 36/(37 − rep)), dan Lombardi (beban × rep<sup>0,10</sup>). Paling akurat untuk 2–10 repetisi sampai gagal.</li>
+              <li><b>Lompatan:</b> tinggi = g × t²/8 dari waktu melayang. RSI = tinggi drop jump (m) ÷ waktu kontak (s). Rasio CMJ/SJ (eccentric utilization ratio) menggambarkan pemanfaatan siklus regang-pendek.</li>
+              <li><b>Kapasitas intermiten:</b> Yo-Yo IR1 VO2max = jarak × 0,0084 + 36,4; IR2 = jarak × 0,0136 + 45,3 (Bangsbo 2008). 30-15 IFT: 28,3 − 2,15G − 0,741U − 0,0357BB + 0,0586U × VIFT + 1,03 VIFT (G = 1 putra, 2 putri). Lari 2,4 km: 483 ÷ waktu (menit) + 3,5.</li>
+              <li><b>Beban latihan:</b> beban sesi = durasi × RPE (CR-10). Monotoni = rata-rata harian ÷ simpangan baku harian; strain = total mingguan × monotoni (Foster 1998). ACWR = beban minggu ini ÷ rata-rata 4 minggu (rolling, termasuk minggu ini).</li>
+              <li><b>Hidrasi pagi:</b> indikator positif bila berat jenis urin &gt; 1,020, warna urin ≥ 4, BB pagi turun &gt; 1% dari BB acuan, atau haus. Satu indikator: mungkin; dua: kemungkinan; tiga atau lebih: sangat mungkin dehidrasi.</li>
+              <li><b>Protein:</b> total = BB × g/kg; tiap makan minimal 0,3 g/kg dan idealnya 0,4 g/kg; 30–40 g protein lambat cerna sebelum tidur bila dipilih.</li>
+            </ul>
+            <h3>Batasan</h3>
+            <ul>
+              <li>Hasil adalah estimasi lapangan. Somatotipe dan lipatan kulit memerlukan pengukur terlatih (protokol ISAK) agar dapat dibandingkan dari waktu ke waktu.</li>
+              <li>Kategori kekuatan relatif, RSI, dan VO2max bersifat indikatif dan perlu dibandingkan dengan norma cabang olahraga dan level atlet.</li>
+              <li>ACWR tidak dapat memprediksi cedera secara mandiri (Impellizzeri 2020); gunakan bersama monotoni, kesiapan, dan penilaian pelatih.</li>
+              <li>Status hidrasi pagi tidak menggantikan pemeriksaan klinis. Atlet dengan keluhan kesehatan, remaja, atau ibu hamil sebaiknya didampingi tenaga kesehatan.</li>
+            </ul>
+            <h3>Rujukan</h3>
+            <ol>
+              <li>Carter JEL, Heath BH. <em>Somatotyping: Development and Applications</em>. Cambridge University Press; 1990. Carter JEL. The Heath–Carter Anthropometric Somatotype: Instruction Manual. 2002.</li>
+              <li>Stewart A, Marfell-Jones M, Olds T, de Ridder H. <em>International Standards for Anthropometric Assessment</em>. ISAK; 2011.</li>
+              <li>Epley B. Poundage chart. Boyd Epley Workout; 1985. Brzycki M. Strength testing: predicting a one-rep max from reps-to-fatigue. <em>JOPERD</em>. 1993;64(1):88–90. LeSuer DA, dkk. The accuracy of prediction equations for estimating 1-RM performance. <em>J Strength Cond Res</em>. 1997;11(4):211–3.</li>
+              <li>Haff GG, Triplett NT (eds). <em>Essentials of Strength Training and Conditioning</em>, 4th ed. NSCA; 2016.</li>
+              <li>Bosco C, Luhtanen P, Komi PV. A simple method for measurement of mechanical power in jumping. <em>Eur J Appl Physiol</em>. 1983;50:273–82. Flanagan EP, Comyns TM. The use of contact time and the reactive strength index to optimize fast stretch-shortening cycle training. <em>Strength Cond J</em>. 2008;30(5):32–8. McGuigan MR, dkk. Eccentric utilization ratios. <em>J Strength Cond Res</em>. 2006;20(4):992–5.</li>
+              <li>Bangsbo J, Iaia FM, Krustrup P. The Yo-Yo intermittent recovery test. <em>Sports Med</em>. 2008;38(1):37–51.</li>
+              <li>Buchheit M. The 30-15 intermittent fitness test: accuracy for individualizing interval training of young intermittent sport players. <em>J Strength Cond Res</em>. 2008;22(2):365–74.</li>
+              <li>Foster C. Monitoring training in athletes with reference to overtraining syndrome. <em>Med Sci Sports Exerc</em>. 1998;30(7):1164–8. Foster C, dkk. A new approach to monitoring exercise training. <em>J Strength Cond Res</em>. 2001;15(1):109–15.</li>
+              <li>Gabbett TJ. The training–injury prevention paradox. <em>Br J Sports Med</em>. 2016;50:273–80. Impellizzeri FM, dkk. Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. <em>Int J Sports Physiol Perform</em>. 2020;15(6):907–13.</li>
+              <li>Cheuvront SN, Kenefick RW. Am I drinking enough? Yes, no, and maybe. <em>J Am Coll Nutr</em>. 2016;35(2):185–92. Armstrong LE, dkk. Urinary indices of hydration status. <em>Int J Sport Nutr</em>. 1994;4:265–79. McDermott BP, dkk. NATA position statement: fluid replacement for the physically active. <em>J Athl Train</em>. 2017;52(9):877–95.</li>
+              <li>Schoenfeld BJ, Aragon AA. How much protein can the body use in a single meal for muscle-building? <em>J Int Soc Sports Nutr</em>. 2018;15:10. Jäger R, dkk. ISSN position stand: protein and exercise. <em>J Int Soc Sports Nutr</em>. 2017;14:20. Morton RW, dkk. <em>Br J Sports Med</em>. 2018;52:376–84.</li>
+            </ol>
+            <p class="disclaimer">Disusun oleh Assoc. Prof. Dr. Mury Kuswari, S.Pd., M.Si (Universitas Esa Unggul). Hasil bersifat edukatif dan tidak menggantikan pemeriksaan oleh tenaga kesehatan.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+
+  <script src="config.js"></script>
+  <script src="assets/js/main.js?v=2026o"></script>
+  <script src="assets/js/ukur-engine.js?v=1"></script>
+  <script src="assets/js/pengukuran.js?v=1"></script>
+</body>
+</html>

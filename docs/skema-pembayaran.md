@@ -67,11 +67,13 @@ Bila keputusan diubah menjadi gratis atau tolak, tagihan yang masih terbuka otom
 
 ## Paket
 
-Diatur di `PAKET` pada `apps-script/Konsultasi.gs` dan muncul sebagai **pilihan cepat** di formulir keputusan admin (admin tetap bisa menetapkan harga lain). Harga saat ini adalah **contoh** dan wajib dikonfirmasi pemilik:
+Diatur di `PAKET` pada `apps-script/Konsultasi.gs` dan muncul sebagai **pilihan cepat** di formulir keputusan admin (admin tetap bisa menetapkan harga lain). Harga tiga paket pertama ditetapkan pemilik (Desember 2026):
 
-| ID | Paket | Harga contoh | Isi |
+| ID | Paket | Harga | Isi |
 |---|---|---|---|
-| `sesi-1` | Konsultasi lanjutan 1 sesi | Rp250.000 | Video call 45 menit, telaah program, rekomendasi tertulis |
+| `cek-profil` | Cek profil & pengukuran lengkap | Rp50.000 | Membuka Pengukuran Lengkap dan menyimpan hasil di profil klien, tanpa konsultasi (lihat `docs/panduan-pengukuran-lengkap.md`) |
+| `ringkasan` | Executive summary & rekomendasi | Rp250.000 | Telaah hasil pengukuran, ringkasan eksekutif dan rekomendasi tertulis |
+| `konsul-telp` | Konsultasi detail via chat/telepon | Rp999.000 | Konsultasi detail melalui chat atau telepon |
 | `paket-4` | Pendampingan 4 minggu | Rp750.000 | 2 sesi, evaluasi mingguan via WhatsApp, penyesuaian program tiap 2 minggu |
 | `paket-12` | Pendampingan 12 minggu | Rp1.800.000 | 6 sesi, evaluasi mingguan, periodisasi gizi sampai kompetisi |
 

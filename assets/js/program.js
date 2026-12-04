@@ -206,6 +206,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   $("p-peran").addEventListener("change", aturPeran);
   function lanjutSetelahProfil() {
+    // Datang dari halaman Pengukuran Lengkap: kembali ke sana setelah masuk & profil lengkap.
+    if (!st.lokal && new URLSearchParams(location.search).get("kembali") === "pengukuran") { MK.toast("Kembali ke Pengukuran Lengkap…"); location.href = "/pengukuran.html"; return; }
     $("step-klien").hidden = !praktisi();
     $("a-catatan-wrap").hidden = !praktisi();
     $("a-desk-lbl").textContent = praktisi() ? "Tujuan program untuk klien" : "Tujuan konsultasi";
@@ -749,6 +751,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>`;
       }).join("")}` : ""}
       ${(st.bayar || []).some((x) => x.status === "lunas") && P.jadwal ? `<a class="btn btn-ghost pg-sm" href="${esc(P.jadwal)}" target="_blank" rel="noopener">Pilih jadwal sesi</a>` : ""}`;
+    if (location.hash === "#u-lanjut" && !st.gulirLanjut) { st.gulirLanjut = true; setTimeout(() => box.scrollIntoView({ behavior: "smooth", block: "start" }), 700); }
   }
   /* Pembayaran langsung ke e-wallet Dr. Mury (SITE.dompet) dengan kode unik, dikonfirmasi admin. */
   const REKENING = (S.rekening || []).filter((d) => d && String(d.nomor || "").trim()).map((d) => ({ nama: "Transfer " + (d.bank || "bank"), nomor: d.nomor, atasNama: d.atasNama, bank: true }));
