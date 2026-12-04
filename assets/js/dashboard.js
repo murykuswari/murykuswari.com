@@ -227,6 +227,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* ---------- Detail peserta ---------- */
+  // Titik perubahan dari tab Pengukuran (kalkulator dasar dan Pengukuran Lengkap) untuk satu peserta.
+  function titikUkur(p) {
+    const n = (v) => { const x = Number(v); return isFinite(x) && x > 0 ? x : null; };
+    const L = (st.ukur || []).filter((u) => (p.jenis === "klien-praktisi" ? u.email === p.praktisiEmail && u.klienId === p.id : u.email === p.email && !u.klienId));
+    return L.map((u) => {
+      const d = u.data || {}, a = d.angka || {}, h = d.hasil || {}, inp = d.input || {}, v = (k) => (h[k] || {}).nilai || {};
+      const o = { t: String(d.tanggal || u.waktu).slice(0, 10), jenis: /^Dasar/.test(u.modul) ? "Kalkulator dasar" : "Pengukuran Lengkap", ket: u.ringkas,
+        bb: n(a.bb) || n((inp.somato || {}).bb) || n((inp.kekuatan || {}).bb), tb: n(a.tb) || n((inp.somato || {}).tb), imt: n(a.imt), lemak: n(a.lemak), vo2: n(a.vo2), rm: n(v("kekuatan").rm), cmj: n(v("lompatan").cmj) };
+      const iv = (v("intermiten").hasil || []).map((x) => x.vo2).filter(Boolean); if (!o.vo2 && iv.length) o.vo2 = Math.max(...iv);
+      if (!o.imt && o.bb && o.tb) o.imt = +(o.bb / Math.pow(o.tb / 100, 2)).toFixed(1);
+      return o;
+    }).sort((x, y) => x.t.localeCompare(y.t));
+  }
   function bukaDetail(kunci) {
     const p = st.peserta.find((x) => x.kunci === kunci);
     if (!p) return;
@@ -271,11 +284,21 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tanggal</th><th>Tujuan</th><th class="n">BB</th><th class="n">Lemak</th><th class="n">FFM</th><th class="n">kkal</th><th class="n">KH/P/L (g)</th><th class="n">EA</th><th>Laporan</th></tr></thead><tbody>
           ${p.R.slice().reverse().map((r) => { const g = r.ringkas || {}; return `<tr><td>${esc(r.tanggal)}</td><td>${esc((PG.TUJUAN[r.tujuan] || "").split(" (")[0])}</td><td class="n">${r.bb ? f1(r.bb) : "–"}</td><td class="n">${g.pct != null ? f1(g.pct) + "%" : "–"}</td><td class="n">${g.ffm != null ? f1(g.ffm) : "–"}</td><td class="n">${g.energi ? f0(g.energi) : "–"}</td><td class="n">${g.kh ? `${f0(g.kh)}/${f0(g.protein)}/${f0(g.lemak)}` : "–"}</td><td class="n">${g.ea != null ? f1(g.ea) : "–"}</td><td>${r.laporan ? `<a href="${esc(r.laporan)}" target="_blank" rel="noopener">Buka</a>` : "–"}</td></tr>`; }).join("")}
         </tbody></table></div>` : '<p class="note">Belum ada asesmen tersimpan.</p>'}
+        ${titikUkur(p).length ? `<h3>Perubahan dari kalkulator dasar & Pengukuran Lengkap</h3>
+        <div class="db-dcharts"><div class="card db-ch"><h3>Berat badan, IMT & lemak</h3><div class="db-cv"><canvas id="dm-ch3"></canvas></div></div>
+          <div class="card db-ch"><h3>VO2max, 1RM & CMJ</h3><div class="db-cv"><canvas id="dm-ch4"></canvas></div></div></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Ringkasan</th></tr></thead><tbody>${titikUkur(p).slice().reverse().map((u) => `<tr><td>${esc(u.t)}</td><td>${esc(u.jenis)}</td><td>${esc(u.ket).replace(/\n/g, "<br>")}</td></tr>`).join("")}</tbody></table></div>` : ""}
       </div>`;
     $("d-modal").hidden = false;
     document.body.style.overflow = "hidden";
     $("dm-tutup").onclick = tutup;
     $("dm-kartu").onclick = () => kartuPeserta(p);
+    const U = titikUkur(p);
+    if (U.length && Chart) {
+      const lu = U.map((u) => u.t.slice(2)), ds = (k, l, c, ax) => ({ label: l, data: U.map((u) => u[k] ?? null), borderColor: c, backgroundColor: c, tension: .3, spanGaps: true, pointRadius: 5, yAxisID: ax || "y" });
+      chart("dm-ch3", { type: "line", data: { labels: lu, datasets: [ds("bb", "BB (kg)", "#0070b8"), ds("imt", "IMT", "#06d6a0", "y1"), ds("lemak", "Lemak (%)", "#f05828", "y1")] }, options: { ...opsiDasar, interaction: { mode: "index", intersect: false }, scales: { y1: { position: "right", grid: { display: false } } } } });
+      chart("dm-ch4", { type: "line", data: { labels: lu, datasets: [ds("vo2", "VO2max", "#06d6a0"), ds("rm", "1RM (kg)", "#0070b8", "y1"), ds("cmj", "CMJ (cm)", "#f05828")] }, options: { ...opsiDasar, interaction: { mode: "index", intersect: false }, scales: { y1: { position: "right", grid: { display: false } } } } });
+    }
     if (p.R.length && Chart) {
       const lab = p.R.map((r) => String(r.tanggal).slice(2));
       chart("dm-ch1", { type: "line", data: { labels: lab, datasets: [

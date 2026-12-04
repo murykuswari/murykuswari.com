@@ -191,7 +191,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const opsi = [[``, `${p.nama || st.email} (saya)`]].concat(st.klien.map((k) => [k.id, `${k.nama} · klien`]));
     $("uk-untuk").innerHTML = opsi.map(([v, t]) => `<option value="${esc(v)}"${v === st.untuk ? " selected" : ""}>${esc(t)}</option>`).join("");
     $("uk-tgl").value = $("uk-tgl").value || today();
-    $("uk-akun").innerHTML = `Masuk sebagai <b>${esc(st.email)}</b>${st.admin ? ' · <a href="dashboard.html">Dashboard admin</a>' : ""}`;
+    $("uk-akun").innerHTML = `Masuk sebagai <b>${esc(st.email)}</b> · <a href="akun.html">Dashboard saya</a>${st.admin ? ' · <a href="dashboard.html">Dashboard admin</a>' : ""}`;
     if (!$("uk-tabs").children.length) {
       $("uk-tabs").innerHTML = MODUL.map((m, i) => `<button class="calc-tab" role="tab" id="uk-t-${m.k}" aria-controls="uk-p-${m.k}" aria-selected="${i === 0}">${esc(m.judul)}<small>${esc(m.sub)}</small></button>`).join("")
         + `<button class="calc-tab uk-tab-ringkas" role="tab" id="uk-t-ringkas" aria-controls="uk-p-ringkas" aria-selected="false">Ringkasan &amp; simpan<small>Simpan ke profil, cetak, konsultasi lanjutan</small></button>`

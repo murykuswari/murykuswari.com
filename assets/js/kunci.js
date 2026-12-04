@@ -43,6 +43,10 @@
     return null;
   }
 
+  const PESAN_AKUN = {
+    masuk: ["Masuk atau daftar akun gratis", "Kalkulator dasar tetap <b>gratis</b>. Cukup daftar dengan email (tanpa kata sandi) agar setiap hasil tersimpan di akun Anda dan perubahannya terlihat dalam grafik di dashboard.", "Daftar / masuk gratis"],
+    profil: ["Lengkapi profil akun", "Isi profil singkat (nama, tanggal lahir, cabang olahraga) agar hasil tersimpan atas nama Anda.", "Lengkapi profil"]
+  };
   const PESAN = {
     masuk: ["Masuk atau daftar sebagai klien", "Bagian ini termasuk paket <b>Pengukuran Lengkap</b> (Rp50.000, atau gratis atas persetujuan admin). Daftar sebagai klien, ajukan akses, lalu buka kembali halaman ini.", "Daftar / masuk"],
     profil: ["Lengkapi profil klien", "Lengkapi profil Anda, lalu ajukan akses Pengukuran Lengkap.", "Lengkapi profil"],
@@ -51,13 +55,14 @@
     menunggu: ["Permintaan akses sedang ditinjau", "Admin akan memutuskan gratis atau Rp50.000. Halaman ini terbuka otomatis setelah disetujui.", "Lihat status"],
     "menunggu-bayar": ["Selesaikan pembayaran", "Akses Anda disetujui dengan biaya. Setelah pembayaran dikonfirmasi admin, halaman ini terbuka.", "Bayar & kirim bukti"]
   };
-  function kartu(st) {
-    const p = PESAN[st] || PESAN.masuk;
-    const href = st === "masuk" || st === "profil" ? "konsultasi/?kembali=pengukuran" : st === "menunggu-bayar" ? "konsultasi/#u-lanjut" : "pengukuran.html#uk-gerbang";
+  function kartu(st, akunSaja) {
+    const p = (akunSaja ? PESAN_AKUN[st] : null) || PESAN[st] || PESAN.masuk;
+    const balik = akunSaja ? "konsultasi/?kembali=" + encodeURIComponent(location.pathname.replace(/^\//, "") || "gizi.html") : "konsultasi/?kembali=pengukuran";
+    const href = st === "masuk" || st === "profil" ? balik : st === "menunggu-bayar" ? "konsultasi/#u-lanjut" : "pengukuran.html#uk-gerbang";
     return `<div class="wrap"><div class="card uk-gerbang uk-kunci">
-      <span class="uk-tier-h">🔒 Paket Pengukuran Lengkap</span>
+      <span class="uk-tier-h">${akunSaja ? "🔑 Khusus anggota (gratis)" : "🔒 Paket Pengukuran Lengkap"}</span>
       <h2 class="uk-g-h">${p[0]}</h2><p>${p[1]}</p>
-      <div class="uk-aksi"><a class="btn btn-primary" href="${href}">${p[2]}</a><a class="btn btn-ghost" href="pengukuran.html">Tentang Pengukuran Lengkap</a><a class="btn btn-ghost" href="gizi.html">Kalkulator dasar gratis</a></div>
+      <div class="uk-aksi"><a class="btn btn-primary" href="${href}">${p[2]}</a>${akunSaja ? "" : '<a class="btn btn-ghost" href="pengukuran.html">Tentang Pengukuran Lengkap</a><a class="btn btn-ghost" href="gizi.html">Kalkulator dasar gratis</a>'}</div>
     </div></div>`;
   }
 
@@ -69,12 +74,18 @@
     tempat.className = "uk-kunci-wrap"; tempat.style.paddingTop = "6px";
     tempat.innerHTML = '<div class="wrap"><div class="card uk-gerbang"><p class="note">Memeriksa akses…</p></div></div>';
     el[0].parentNode.insertBefore(tempat, el[0]);
-    let st = "masuk";
-    try { const j = await akun(); st = !j ? "masuk" : !j.profil ? "profil" : status(j); } catch (e) { st = "masuk"; }
-    if (st === "aktif") { tempat.remove(); el.forEach((e) => { e.hidden = false; }); window.dispatchEvent(new Event("mk-kunci-terbuka")); window.dispatchEvent(new Event("resize")); return; }
-    tempat.innerHTML = kartu(st);
+    // data-kunci="akun": cukup punya akun + profil (kalkulator dasar gratis). Lainnya: paket Pengukuran Lengkap.
+    const akunSaja = el.every((e) => e.dataset.kunci === "akun");
+    let st = "masuk", j = null;
+    try { j = await akun(); st = !j ? "masuk" : !j.profil ? "profil" : akunSaja ? "aktif" : status(j); } catch (e) { st = "masuk"; }
+    if (st === "aktif") {
+      tempat.remove(); el.forEach((e) => { e.hidden = false; });
+      window.MKKunci.akun = j;
+      window.dispatchEvent(new CustomEvent("mk-kunci-terbuka", { detail: j })); window.dispatchEvent(new Event("resize")); return;
+    }
+    tempat.innerHTML = kartu(st, akunSaja);
   }
 
-  window.MKKunci = { status, kartu };
+  window.MKKunci = { status, kartu, akun: null, ambilAkun: akun };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", jalankan); else jalankan();
 })();

@@ -54,3 +54,11 @@ Sebelum langkah ini: klien tetap bisa mengajukan akses (dikenali dari awalan tek
 ## Catatan keamanan
 
 Rumus dihitung di peramban. Kunci akses mencegah penggunaan normal dan penyimpanan tanpa persetujuan (server memeriksa akses sebelum menyimpan), tetapi orang yang membaca kode sumber tetap bisa melihat rumusnya. Nilai yang dijual adalah penyimpanan profil, riwayat, dan telaah ahli.
+
+## Akun gratis, Dashboard saya & kartu profil
+
+- Kalkulator dasar (gizi.html) kini memerlukan akun gratis (email + profil singkat, tanpa kata sandi). Setelah masuk, bilah bawah "Simpan hasil ke akun" menyimpan hasil yang diisi (IMT, lemak, BBI, energi, laju keringat, VO2max) sebagai pengukuran jenis `dasar`, tanpa perlu akses berbayar.
+- **Dashboard saya** (`akun.html`, juga di menu akun) menggabungkan pengukuran dasar, Pengukuran Lengkap, dan Program Gizi Personal menjadi grafik perubahan: berat badan & IMT, komposisi tubuh, kapasitas aerobik, kekuatan & daya, energi & beban latihan, plus ringkasan perubahan sejak pengukuran pertama dan riwayat.
+- Admin melihat grafik yang sama di jendela detail klien pada dashboard admin.
+- **Kartu profil untuk posting**: tombol di Dashboard saya membuat gambar dalam 4 format (Story 1080×1920, Feed 1080×1350, Persegi 1080×1080, Landscape 1920×1080) dengan footer murykuswari.com, siap diunduh atau dibagikan.
+- Penyimpanan online jenis `dasar` membutuhkan backend Apps Script terbaru (`clasp push` lalu `clasp deploy`). Sebelum itu, hasil tersimpan di perangkat klien dan tetap tampil di dashboard.

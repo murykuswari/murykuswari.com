@@ -207,7 +207,8 @@ document.addEventListener("DOMContentLoaded", () => {
   $("p-peran").addEventListener("change", aturPeran);
   function lanjutSetelahProfil() {
     // Datang dari halaman Pengukuran Lengkap: kembali ke sana setelah masuk & profil lengkap.
-    if (!st.lokal && new URLSearchParams(location.search).get("kembali") === "pengukuran") { MK.toast("Kembali ke Pengukuran Lengkap…"); location.href = "/pengukuran.html"; return; }
+    const kembali = new URLSearchParams(location.search).get("kembali");
+    if (!st.lokal && kembali && /^[a-z0-9-]+(\.html)?$/.test(kembali)) { MK.toast("Kembali ke halaman sebelumnya…"); location.href = "/" + (kembali === "pengukuran" ? "pengukuran.html" : kembali); return; }
     // Program Personal termasuk paket Pengukuran Lengkap: perlu akses yang disetujui admin.
     if (!st.lokal && st.akses && st.akses !== "aktif") {
       const k = window.MKKunci ? window.MKKunci.kartu(st.akses) : "";
