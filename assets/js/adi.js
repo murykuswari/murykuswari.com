@@ -560,7 +560,14 @@
     renderRekap();
   }
 
-  if (typeof module !== "undefined" && module.exports) {
+  if (typeof document !== "undefined") {
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href="#rujukan"]');
+    const d = document.querySelector("#rujukan details");
+    if (a && d) d.open = true;
+  });
+}
+if (typeof module !== "undefined" && module.exports) {
     module.exports = { ITEMS, SUB, STEPS, LABELS, FREQ_GOOD, FREQ_BAD, scoreItem, targetPokok, labelOf };
   }
   if (typeof document !== "undefined") {

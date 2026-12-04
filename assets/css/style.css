@@ -416,7 +416,13 @@ label { font-weight: 700; font-size: .88rem; display: block; margin-bottom: 6px;
 .mini span { font-size: .78rem; color: var(--muted); }
 .result h3 { font-size: 1.05rem; margin: 22px 0 6px; }
 .refs { padding: 0; }
-.refs > summary { cursor: pointer; padding: 20px 26px; }
+.refs > summary { cursor: pointer; padding: 16px 22px; list-style: none; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.refs > summary::-webkit-details-marker { display: none; }
+.refs > summary::before { content: "▸"; color: var(--ink-2); transition: transform .2s; }
+.refs[open] > summary::before { transform: rotate(90deg); }
+.refs > summary h2 { display: inline; font-size: 1.05rem; margin: 0; }
+.refs-hint { font-size: .8rem; color: var(--ink-2); }
+.refs[open] .refs-hint { display: none; }
 .refs-body { padding: 0 26px 22px; font-size: .9rem; color: var(--ink-2); }
 .refs-body h3 { font-size: 1rem; margin: 18px 0 6px; color: var(--ink); }
 .refs-body li { margin-bottom: 6px; }
