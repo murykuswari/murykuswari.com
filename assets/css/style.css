@@ -1234,3 +1234,87 @@ section[id] { scroll-margin-top: 72px; }
   :root:not([data-theme="light"]) .dj-tab.dj-korporat, :root:not([data-theme="light"]) #dv-korporat .dj-row { --dj: #34c79a; }
 }
 @media (max-width: 640px) { .dj-teks small { display: none; } }
+
+/* ==========================================================================
+   Indeks Kualitas Diet Atlet (adaptasi ADI) — adi.html
+   ========================================================================== */
+.adi-cite-short { font-size: .86rem !important; color: var(--muted) !important; }
+.adi-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 960px) { .adi-layout { grid-template-columns: 1fr; } }
+.adi-layout > *, .adi-step .row > *, .adi-step .row-3 > * { min-width: 0; }
+.adi-step select, .adi-step input { max-width: 100%; }
+.adi-side { position: sticky; top: 84px; }
+.adi-side .adi-dash { max-height: calc(100vh - 104px); overflow-y: auto; }
+@media print { .adi-side .adi-dash { max-height: none; overflow: visible; } }
+@media (max-width: 960px) { .adi-side { position: static; } .adi-side .adi-dash { max-height: none; overflow: visible; } }
+.adi-step { margin-bottom: 20px; }
+.adi-step-h { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+.adi-step-h h2 { font-size: 1.35rem; margin: 2px 0 4px; }
+.adi-step-h h2 small { font-family: var(--mono); font-size: .72rem; font-weight: 500; color: var(--orange); letter-spacing: .04em; margin-left: 6px; }
+.adi-step-h p { margin: 0; color: var(--ink-2); font-size: .92rem; }
+.adi-step-n { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font: 700 .95rem var(--mono); }
+.adi-q label { display: block; font-weight: 600; line-height: 1.45; margin-bottom: 8px; }
+.adi-no { display: inline-block; min-width: 1.7em; font: 500 .78rem var(--mono); color: var(--muted); }
+.adi-src { display: inline-block; vertical-align: middle; margin-left: 4px; padding: 1px 7px; border-radius: 999px; font: 500 .64rem var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--line); color: var(--muted); background: var(--surface-2); }
+.adi-src.is-adi { border-color: color-mix(in srgb, var(--blue) 45%, transparent); color: var(--blue); background: var(--blue-soft); }
+.adi-num { display: flex; align-items: center; gap: 10px; }
+.adi-num input { max-width: 140px; }
+.adi-num span { font-size: .85rem; color: var(--ink-2); }
+.adi-progress-wrap { margin-bottom: 14px; }
+.adi-progress { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.adi-progress i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .25s ease; }
+.adi-progress-wrap small { display: block; margin-top: 6px; font-size: .78rem; color: var(--muted); font-family: var(--mono); }
+.adi-dash .result { min-height: 0; }
+.adi-score-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.adi-k { font: 500 .72rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.adi-of { font-size: 1.1rem; color: var(--muted); margin-left: 4px; font-weight: 500; }
+.adi-badge { display: inline-flex; flex-direction: column; align-items: flex-start; padding: 8px 14px; border-radius: 14px; font-weight: 800; font-size: 1.05rem; color: #fff; line-height: 1.2; }
+.adi-badge small { font-weight: 500; font-size: .74rem; opacity: .92; }
+.adi-gold { background: #b8860b; } .adi-silver { background: #6b7c8f; } .adi-bronze { background: #a0522d; }
+.adi-pending { background: var(--surface); color: var(--ink-2); border: 1px dashed var(--line); }
+.adi-scale { position: relative; display: flex; height: 12px; border-radius: 999px; margin: 20px 0 6px; overflow: visible; }
+.adi-scale span { height: 100%; }
+.adi-scale .s-b { background: #c98a63; border-radius: 999px 0 0 999px; } .adi-scale .s-s { background: #9aa9b9; } .adi-scale .s-g { background: #d4a72c; border-radius: 0 999px 999px 0; }
+.adi-scale i { position: absolute; top: -6px; width: 4px; height: 24px; margin-left: -2px; background: var(--ink); border-radius: 3px; transition: left .3s ease; }
+.adi-scale-l { display: flex; justify-content: space-between; font: 500 .66rem var(--mono); color: var(--muted); gap: 4px; }
+.adi-subs { display: grid; gap: 12px; margin-top: 20px; }
+.adi-sub-h { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; margin-bottom: 5px; }
+.adi-sub-h em { display: block; font-style: normal; font-size: .72rem; color: var(--muted); font-family: var(--mono); }
+.adi-sub-h b { font-family: var(--mono); font-size: .85rem; white-space: nowrap; }
+.adi-bar { height: 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
+.adi-bar i { display: block; height: 100%; background: var(--blue); border-radius: 999px; transition: width .3s ease; }
+.adi-ind { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.adi-indc { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 12px; }
+.adi-indc span { display: block; font-size: .78rem; color: var(--ink-2); }
+.adi-indc b { font-size: 1.5rem; font-family: var(--font); }
+.adi-indc b small { font-size: .8rem; color: var(--muted); font-weight: 500; }
+.adi-indc em { display: block; font-style: normal; font-size: .74rem; color: var(--muted); }
+.adi-indc.ok { border-color: color-mix(in srgb, var(--green) 55%, transparent); } .adi-indc.ok em { color: var(--green); }
+.adi-indc.low { border-color: color-mix(in srgb, var(--amber) 65%, transparent); } .adi-indc.low em { color: var(--amber); }
+.adi-tbl .adi-grp td { background: var(--surface-2); font-weight: 700; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.adi-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: var(--line); vertical-align: middle; }
+.adi-dot.ok { background: var(--green); } .adi-dot.mid { background: var(--amber); } .adi-dot.low { background: var(--red); }
+.adi-recs { padding-left: 20px; margin: 0; font-size: .9rem; color: var(--ink-2); }
+.adi-recs li { margin-bottom: 10px; }
+.adi-recs strong { color: var(--ink); }
+.adi-lost { font: 500 .72rem var(--mono); color: var(--orange); margin-left: 4px; }
+.adi-norm { margin-top: 16px; }
+.adi-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.adi-actions .btn:disabled, .adi-rekap-btns .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.adi-rekap-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.adi-rekap-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.adi-team-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 6px 0 8px; }
+@media (max-width: 640px) { .adi-team-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.adi-team-stats div { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+.adi-team-stats b { display: block; font-size: 1.4rem; }
+.adi-team-stats span { font-size: .76rem; color: var(--muted); font-family: var(--mono); }
+.adi-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; color: #fff; font-size: .74rem; font-weight: 700; }
+.adi-del { border: 0; background: transparent; color: var(--muted); font-size: 1.2rem; cursor: pointer; line-height: 1; padding: 2px 6px; border-radius: 6px; }
+.adi-del:hover { background: var(--surface-2); color: var(--red); }
+.adi-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 12px; font-size: .9rem; box-shadow: var(--shadow-lg); z-index: 50; max-width: calc(100vw - 32px); }
+@media print {
+  .adi-layout { grid-template-columns: 1fr; }
+  .adi-side { position: static; }
+  .adi-form .adi-step { break-inside: auto; }
+  .no-print { display: none !important; }
+}

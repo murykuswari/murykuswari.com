@@ -134,6 +134,7 @@
               <li><a href="berita.html">Berita &amp; Liputan Media</a></li>
               <li><a href="unduhan.html">Unduhan Modul</a></li>
               <li><a href="gizi.html">Atlet &amp; Fitness</a></li>
+              <li><a href="adi.html">Indeks Kualitas Diet Atlet</a></li>
               <li><a href="wellness.html">Kalkulator Wellness Korporat</a></li>
               <li><a href="konsultasi/">Konsultasi Gizi Personal</a></li>
               <li><a href="${S.cv}" download>Unduh CV / Profil</a></li>
