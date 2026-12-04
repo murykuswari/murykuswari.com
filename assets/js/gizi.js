@@ -19,6 +19,8 @@
   const lerp = (r, t) => r[0] + (r[1] - r[0]) * t;
   const rng = (r, d = 1) => `${fx(r[0], d)}–${fx(r[1], d)}`;
   const ringkas = {}; // ringkasan hasil untuk dikirim ke konsultasi
+  const angka = {};   // angka utama per kalkulator, disimpan ke akun klien (grafik perubahan)
+  window.MKGizi = { ringkas, angka };
   let jk = "L";
   let lastPct = null; // % lemak terakhir dari tab % Lemak
   let sweat = null;   // hasil tab laju keringat, dipakai tab makan sekitar latihan
@@ -215,6 +217,7 @@
       </dl>
       <p class="note" style="margin-top:14px">IMT tidak membedakan otot dan lemak. Atlet berotot bisa ber-IMT tinggi tetapi berlemak rendah, jadi lengkapi dengan pengukuran persen lemak tubuh (Kemenkes 2021).</p>
       <p class="note" style="margin:0">Standar: ${std.src}</p>`;
+    angka.imt = { imt: +imt.toFixed(1), bb: +bb, tb: +tb };
     ringkas.imt = `IMT ${f1(imt)} (${kat[1]}, standar ${std.src}); BB ${bb} kg, TB ${tb} cm`;
   }
 
@@ -260,6 +263,7 @@
       ${scale(segs, pct, s.min, s.max, bounds.map((b) => b + "%"))}
       ${fm ? `<dl class="kv"><dt>Massa lemak</dt><dd>${f1(fm)} kg</dd><dt>Massa bebas lemak (otot, tulang, air)</dt><dd>${f1(bb - fm)} kg</dd></dl>` : ""}
       <p class="note" style="margin-top:14px">Kategori mengacu pada American Council on Exercise (ACE). Metode: ${cara}. Untuk hasil lebih akurat gunakan BIA, skinfold, atau DEXA. Nilai ini otomatis dipakai di tab Energi dan Performa bila kolom % lemak di sana kosong.</p>`;
+    angka.lemak = { lemak: +pct.toFixed(1) };
     ringkas.lemak = `Lemak tubuh ${f1(pct)}% (${kat[1]}, metode ${cara})`;
     document.querySelectorAll('[data-share="lemak"]').forEach((el) => { if (!el.value) el.placeholder = f1(pct).replace(",", "."); });
   }
@@ -420,6 +424,7 @@
       koniTxt,
       `<strong>Pembagian makan.</strong> Latihan 1×/hari: 3 kali makan utama. Latihan 2–3×/hari atau sangat melelahkan: 4–6 kali makan dengan porsi lebih kecil (Kemenkes 2021). Lihat tab <em>Makan Sekitar Latihan</em> untuk takaran sebelum, saat, dan setelah latihan.`
     ], true);
+    angka.energi = { energi: Math.round(R.E), kh: Math.round(R.C), protein: Math.round(R.P), lemakG: Math.round(R.F) };
     ringkas.energi = `Energi ±${f0(R.E)} kkal/hari (${R.sport.n}, ${R.dur} menit ${INT_LABEL[R.it]}, ${R.fase.n}); KH ${f0(R.C)} g, protein ${f0(R.P)} g, lemak ${f0(R.F)} g`;
   }
 
@@ -477,6 +482,7 @@
       `<strong>Natrium:</strong> ${rng(NA_H[0], 0)} mg/jam (latihan ringan–sedang, fase persiapan), 500–700 mg/jam (pertandingan sedang), 800 mg/jam (pertandingan berat) (Kemenkes 2021). Setara minuman dengan natrium 460–690 mg/L (20–30 mmol/L; ACSM 2007).`,
       `<strong>Setelah latihan:</strong> perkiraan defisit bila mengikuti target ${f2(netLoss)} kg → minum <strong>${f0(r5(netLoss * 1250))}–${f0(r5(netLoss * 1500))} mL</strong> (125–150% dari BB yang hilang) dalam 2–4 jam bersama makanan atau minuman bernatrium (Shirreffs 1996; ACSM 2007). Panduan Kemenkes menulis 710 mL per kg; angka asalnya 16–24 oz per pon (≈1,0–1,5 L per kg), sehingga kalkulator memakai 1,25–1,5 L per kg.`
     ], true);
+    angka.keringat = { keringat: +SR.toFixed(2) };
     ringkas.keringat = `Laju keringat ${f2(SR)} L/jam (BB ${pct >= 0 ? "−" : "+"}${f1(Math.abs(pct))}%, ${st[0]}); anjuran minum ±${f0(r5(tgt * 1000))} mL/jam ≈ ${f0(r5(tgt * 250))} mL tiap 15 menit`;
   }
 
@@ -668,6 +674,7 @@
       ffmi ? `<strong>FFMI</strong> (Kouri 1995) = <code>${f1(ffm)} ÷ ${f2(H)}² = ${f1(ffmi)}</code>; dinormalkan ke tinggi 1,8 m: <code>${f1(ffmi)} + 6,1 × (1,8 − ${f2(H)}) = ${f1(ffmiN)}</code>. Rata-rata pria dewasa ±19–20; atlet kekuatan alami jarang melebihi ±25.` : "<strong>FFMI:</strong> isi % lemak tubuh.",
       pp ? `<strong>Daya puncak tungkai</strong> (Sayers 1999) = <code>60,7 × ${f1(vj)} + 45,3 × ${f1(bb)} − 2055 = ${f0(pp)} W</code>; rasio daya terhadap BB ${f1(pp / bb)} W/kg. Massa lemak menambah berat tanpa menambah daya, sehingga menurunkan rasio ini.` : "<strong>Daya tungkai:</strong> isi tinggi lompat vertikal (opsional)."
     ], true);
+    angka.performa = { vo2: +vo2.toFixed(1) };
     ringkas.performa = `VO2max ${f1(vo2)} mL/kg/menit (${cat[0]}, ${cara}); ${pct ? `lemak ${f1(pct)}%, VO2max/FFM ${f1(perFFM)}` : "% lemak belum diisi"}${sim ? `; simulasi lemak ${f1(tgt)}% → VO2max ${f1(sim.v)}` : ""}`;
   }
 

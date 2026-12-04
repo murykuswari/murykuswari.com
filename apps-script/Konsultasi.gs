@@ -151,7 +151,7 @@ const TOPIK_AKSES = 'Akses pengukuran lengkap';
 const TOPIK_RINGKASAN = 'Executive summary & rekomendasi';
 const TOPIK_TELP = 'Konsultasi detail via chat/telepon';
 const KOLOM_UKUR = ['ID', 'Waktu', 'Email', 'Nama', 'ID klien praktisi', 'Nama klien praktisi', 'Modul', 'Ringkasan', 'Data (JSON)'];
-const MAX_UKUR_HARI = 30;
+const MAX_UKUR_HARI = 40;
 const TOPIK = [TOPIK_AKSES, TOPIK_RINGKASAN, TOPIK_TELP, 'Performa & persiapan kompetisi', 'Komposisi tubuh (turun lemak / naik otot)', 'Membuat berat badan kelas tanding', 'Menu & pola makan harian', 'Suplemen', 'Cedera, pemulihan, atau keluhan kesehatan', 'Program untuk tim / klien', 'Lainnya'];
 
 const KOLOM_KLIEN = ['Email', 'Nama lengkap', 'Jenis kelamin', 'Tanggal lahir', 'Asal', 'WhatsApp', 'Cabang olahraga', 'Level', 'Terdaftar', 'Terakhir masuk', 'Jumlah konsultasi', 'Folder klien', 'Peran', 'Profesi & lisensi', 'Foto'];
@@ -1201,7 +1201,9 @@ function daftarUkur_(email) { return semuaUkur_().filter(function (u) { return u
 function konsUkurSimpan_(d) {
   const email = sesi_(d);
   if (!email) return { ok: false, ulang: true, pesan: 'Sesi berakhir. Silakan masuk lagi.' };
-  if (aksesUkur_(email) !== 'aktif') return { ok: false, pesan: 'Akses Pengukuran Lengkap belum disetujui.' };
+  // Pengukuran dasar (gizi.html) cukup punya akun; Pengukuran Lengkap perlu akses yang disetujui admin.
+  const dasar = d.jenis === 'dasar';
+  if (!dasar && aksesUkur_(email) !== 'aktif') return { ok: false, pesan: 'Akses Pengukuran Lengkap belum disetujui.' };
   const akun = cariKlien_(email);
   if (!akun) return { ok: false, pesan: 'Lengkapi profil terlebih dahulu.' };
   const klienId = bersih_(d.klienId, 40);
@@ -1209,7 +1211,8 @@ function konsUkurSimpan_(d) {
   if (klienId) { const kp = cariKP_(email, klienId); if (!kp) return { ok: false, pesan: 'Klien tidak ditemukan.' }; namaKlien = kp.data.nama; }
   const json = JSON.stringify(d.data || {});
   if (json.length > 45000) return { ok: false, pesan: 'Data terlalu besar.' };
-  const modul = (Array.isArray(d.modul) ? d.modul : []).map(function (m) { return bersih_(m, 40); }).filter(String).slice(0, 12).join(', ');
+  const modul = (dasar ? 'Dasar: ' : '') + (Array.isArray(d.modul) ? d.modul : []).map(function (m) { return bersih_(m, 40); }).filter(String).slice(0, 12).join(', ');
+  if (modul === 'Dasar: ') return { ok: false, pesan: 'Belum ada hasil pengukuran untuk disimpan.' };
   if (!modul) return { ok: false, pesan: 'Belum ada hasil pengukuran untuk disimpan.' };
   const hariIni = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd');
   const lock = LockService.getScriptLock();
