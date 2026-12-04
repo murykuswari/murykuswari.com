@@ -4,12 +4,16 @@
 
 | Tingkat | Biaya | Isi |
 |---|---|---|
-| Pengukuran dasar | Gratis, tanpa akun | Kalkulator di `gizi.html` (IMT, % lemak, BB ideal, energi & makro, makan sekitar latihan, laju keringat, VO2max) dan `adi.html` |
-| Cek profil & pengukuran lengkap | Rp50.000 atau gratis (keputusan admin) | 7 pengukuran di `pengukuran.html`, hasil tersimpan di profil klien. Tanpa konsultasi |
+| Pengukuran dasar | Gratis, tanpa akun | Kalkulator di `gizi.html`: IMT, % lemak, BB ideal, energi & makro, makan sekitar latihan, laju keringat, VO2max |
+| Cek profil & pengukuran lengkap | Rp50.000 atau gratis (keputusan admin) | 7 pengukuran di `pengukuran.html`, Kualitas Diet Atlet (`adi.html`), Program Gizi Personal (`/konsultasi/`, langkah asesmen), dan Wellness Korporat (`wellness.html`), hasil tersimpan di profil klien. Tanpa konsultasi |
 | Executive summary & rekomendasi | Rp250.000 | Telaah hasil oleh Dr. Mury, ringkasan eksekutif + rekomendasi tertulis |
 | Konsultasi detail chat/telepon | Rp999.000 | Konsultasi langsung melalui chat atau telepon |
 
 Harga diatur di `PAKET` pada `apps-script/Konsultasi.gs` (id `cek-profil`, `ringkasan`, `konsul-telp`) dan muncul sebagai pilihan cepat di dashboard.
+
+## Halaman yang dikunci
+
+`assets/js/kunci.js` menyembunyikan elemen ber-atribut `data-kunci` di `adi.html` dan `wellness.html` sampai akun yang masuk punya akses aktif. Di `/konsultasi/`, masuk, profil, dan bagian *Konsultasi lanjutan* (pembayaran) tetap terbuka, tetapi langkah klien praktisi, asesmen, dan program terkunci (`program.js`). Pengelola selalu punya akses.
 
 ## Alur klien
 

@@ -1463,3 +1463,5 @@ section[id] { scroll-margin-top: 72px; }
 .uk-rw summary { cursor: pointer; display: flex; gap: 10px; flex-wrap: wrap; }
 .uk-rw summary span { color: var(--ink-2); font-size: .9rem; }
 .uk-rw p { font-size: .88rem; color: var(--ink-2); }
+.uk-kunci .uk-aksi { margin-top: 14px; }
+#s-kunci .uk-gerbang { margin: 0; }

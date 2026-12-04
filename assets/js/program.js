@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("a-tgl").value = today();
 
   /* ---------- Langkah ---------- */
-  const PANEL = ["s-masuk", "s-profil", "s-klien", "s-asesmen", "s-hasil"];
+  const PANEL = ["s-masuk", "s-profil", "s-klien", "s-asesmen", "s-hasil", "s-kunci"];
   const praktisi = () => !!st.profil && st.profil.peran && st.profil.peran !== "atlet";
   const subjek = () => st.aktif || st.profil || {};
   function step(n) {
@@ -105,7 +105,7 @@ document.addEventListener("DOMContentLoaded", () => {
     st.token = j.token; st.email = j.email || st.email;
     try { sessionStorage.setItem(SESI_KEY, JSON.stringify({ token: j.token, email: st.email, sampai: Date.now() + (j.jam || 6) * 3600e3 })); } catch (er) { /* abaikan */ }
     if (j.ingat) { try { localStorage.setItem(INGAT_KEY, JSON.stringify({ token: j.ingat.token, sampai: j.ingat.sampai, email: st.email })); } catch (er) { /* abaikan */ } }
-    st.foto = j.foto || ""; st.admin = !!j.admin; st.demo = !!j.demo; st.bayar = j.pembayaran || []; st.tanya = j.permintaan || [];
+    st.akses = window.MKKunci ? window.MKKunci.status(j) : "aktif"; st.foto = j.foto || ""; st.admin = !!j.admin; st.demo = !!j.demo; st.bayar = j.pembayaran || []; st.tanya = j.permintaan || [];
     setelahMasuk(j.profil, j.riwayat || [], j.klienPraktisi);
     cekKembaliDariBayar();
   }
@@ -208,6 +208,13 @@ document.addEventListener("DOMContentLoaded", () => {
   function lanjutSetelahProfil() {
     // Datang dari halaman Pengukuran Lengkap: kembali ke sana setelah masuk & profil lengkap.
     if (!st.lokal && new URLSearchParams(location.search).get("kembali") === "pengukuran") { MK.toast("Kembali ke Pengukuran Lengkap…"); location.href = "/pengukuran.html"; return; }
+    // Program Personal termasuk paket Pengukuran Lengkap: perlu akses yang disetujui admin.
+    if (!st.lokal && st.akses && st.akses !== "aktif") {
+      const k = window.MKKunci ? window.MKKunci.kartu(st.akses) : "";
+      $("s-kunci").innerHTML = k.replace(/^<div class="wrap">/, "").replace(/<\/div>$/, "");
+      PANEL.forEach((id) => { $(id).hidden = id !== "s-kunci"; });
+      return;
+    }
     $("step-klien").hidden = !praktisi();
     $("a-catatan-wrap").hidden = !praktisi();
     $("a-desk-lbl").textContent = praktisi() ? "Tujuan program untuk klien" : "Tujuan konsultasi";

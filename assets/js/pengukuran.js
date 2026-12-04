@@ -92,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const v = V[keadaan] || V.masuk;
     g.innerHTML = `${langkah(v[0])}<h2 class="uk-g-h">${v[1]}</h2>${v[2]}
       ${st.email ? `<p class="note uk-g-akun">Masuk sebagai <b>${esc(st.email)}</b> · <button type="button" class="adi-link" data-keluar>Keluar</button></p>` : ""}
-      <div class="uk-preview"><span class="uk-tier-h">Yang terbuka setelah akses disetujui</span><ul>${MODUL.map((m) => `<li><b>${esc(m.judul)}</b><small>${esc(m.sub)}</small></li>`).join("")}</ul></div>`;
+      <div class="uk-preview"><span class="uk-tier-h">Yang terbuka setelah akses disetujui</span><ul>${MODUL.map((m) => `<li><b>${esc(m.judul)}</b><small>${esc(m.sub)}</small></li>`).join("")}${TAUTAN.map(([, j, s]) => `<li><b>${esc(j)}</b><small>${esc(s)}</small></li>`).join("")}</ul></div>`;
     const f = $("uk-ajukan"); if (f) f.addEventListener("submit", ajukanAkses);
     const c = $("uk-cek"); if (c) c.addEventListener("click", () => { c.disabled = true; c.textContent = "Memeriksa…"; mulai(); });
     g.querySelectorAll("[data-keluar]").forEach((b) => b.addEventListener("click", keluar));
@@ -156,6 +156,8 @@ document.addEventListener("DOMContentLoaded", () => {
       intro: "Membagi kebutuhan protein harian ke beberapa waktu makan agar sintesis protein otot optimal.",
       grup: [["Data", [F("bb", "Berat badan (kg)", { ph: "65", share: "bb" }), F("gkg", "Target protein", { opt: [["1.2", "1,2 g/kg (endurance, pemeliharaan)"], ["1.4", "1,4 g/kg"], ["1.6", "1,6 g/kg (umum atlet)"], ["1.8", "1,8 g/kg"], ["2.0", "2,0 g/kg (defisit energi)"], ["2.2", "2,2 g/kg (penurunan BB kelas)"]], val: "1.6" }), F("makan", "Jumlah waktu makan", { opt: [["3", "3 kali"], ["4", "4 kali"], ["5", "5 kali"], ["6", "6 kali"]], val: "4" }), F("malam", "Protein sebelum tidur", { opt: [["0", "Tidak"], ["1", "Ya (30–40 g)"]], val: "1" })]]] }
   ];
+  // Pengukuran lain yang termasuk paket ini (halaman terpisah, dikunci oleh kunci.js / program.js).
+  const TAUTAN = [["adi.html", "Kualitas Diet Atlet", "Adaptasi Athlete Diet Index (ADI)"], ["konsultasi/", "Program Gizi Personal", "Energi, makro, meal timing per hari latihan"], ["wellness.html", "Wellness Korporat", "Skrining pekerja, energi, zona latihan, ROI"]];
   const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
   const WARNA = ["#fdfbe3", "#fbf5c4", "#f8ec9c", "#f2dc6a", "#e8c84a", "#d8ab31", "#b98a23", "#8e6a1c"];
 
@@ -192,7 +194,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $("uk-akun").innerHTML = `Masuk sebagai <b>${esc(st.email)}</b>${st.admin ? ' · <a href="dashboard.html">Dashboard admin</a>' : ""}`;
     if (!$("uk-tabs").children.length) {
       $("uk-tabs").innerHTML = MODUL.map((m, i) => `<button class="calc-tab" role="tab" id="uk-t-${m.k}" aria-controls="uk-p-${m.k}" aria-selected="${i === 0}">${esc(m.judul)}<small>${esc(m.sub)}</small></button>`).join("")
-        + `<button class="calc-tab uk-tab-ringkas" role="tab" id="uk-t-ringkas" aria-controls="uk-p-ringkas" aria-selected="false">Ringkasan &amp; simpan<small>Simpan ke profil, cetak, konsultasi lanjutan</small></button>`;
+        + `<button class="calc-tab uk-tab-ringkas" role="tab" id="uk-t-ringkas" aria-controls="uk-p-ringkas" aria-selected="false">Ringkasan &amp; simpan<small>Simpan ke profil, cetak, konsultasi lanjutan</small></button>`
+        + TAUTAN.map(([h, j, s]) => `<a class="calc-tab calc-link" href="${h}">${esc(j)}<small>${esc(s)}</small></a>`).join("");
       $("uk-panels").innerHTML = MODUL.map((m, i) => `<div class="card calc-panel" role="tabpanel" id="uk-p-${m.k}" aria-labelledby="uk-t-${m.k}"${i ? " hidden" : ""}>
           <h2 style="font-size:1.6rem">${esc(m.judul)}</h2><p class="note-intro">${esc(m.intro)}</p>
           <div class="calc-grid"><form data-m="${m.k}" onsubmit="return false">${formHtml(m)}</form><div class="result" id="uk-r-${m.k}" aria-live="polite"></div></div>
@@ -457,7 +460,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (window.scrollY > top) window.scrollTo({ top, behavior: "smooth" });
   }
   function pasangEvent() {
-    $("uk-tabs").addEventListener("click", (e) => { const t = e.target.closest(".calc-tab"); if (t) pilih(t.id.replace("uk-t-", "")); });
+    $("uk-tabs").addEventListener("click", (e) => { const t = e.target.closest("button.calc-tab"); if (t) pilih(t.id.replace("uk-t-", "")); });
     $("uk-panels").addEventListener("click", (e) => {
       const ke = e.target.closest("[data-ke]"); if (ke && ke.dataset.ke) return pilih(ke.dataset.ke);
       const tombol = e.target.closest(".seg button, .uk-warna button");
