@@ -54,6 +54,7 @@
             <div class="nav-akun-menu">
               ${email ? `<p class="nav-akun-who">Masuk sebagai<br><b>${email.replace(/[<>&"]/g, "")}</b></p>` : ""}
               <a href="konsultasi/"><b>Masuk sebagai klien</b><small>Atlet, individu, pelatih &amp; ahli gizi</small></a>
+              <a href="pengukuran.html"><b>Pengukuran Lengkap</b><small>Profil performa lengkap untuk klien terdaftar</small></a>
               <a href="pendaftaran/"><b>Daftar klien baru</b><small>Belum punya akun? Daftar konsultasi Atlet atau Wellness Korporat</small></a>
               <a href="dashboard.html"><b>Masuk sebagai admin</b><small>Dashboard pengelola</small></a>
             </div>
@@ -135,6 +136,7 @@
               <li><a href="unduhan.html">Unduhan Modul</a></li>
               <li><a href="gizi.html">Atlet &amp; Fitness</a></li>
               <li><a href="adi.html">Indeks Kualitas Diet Atlet</a></li>
+              <li><a href="pengukuran.html">Pengukuran Lengkap</a></li>
               <li><a href="wellness.html">Kalkulator Wellness Korporat</a></li>
               <li><a href="konsultasi/">Konsultasi Gizi Personal</a></li>
               <li><a href="${S.cv}" download>Unduh CV / Profil</a></li>

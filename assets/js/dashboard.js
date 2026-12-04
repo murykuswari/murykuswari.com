@@ -78,12 +78,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const j = await api({ aksi: "kons-admin", token: st.token });
       if (!j.ok) { if (!diam) pesan(j.pesan || "Gagal memuat."); if (j.ulang) { $("d-masuk").hidden = false; $("d-app").hidden = true; } return false; }
       st.bayar = j.pembayaran || [];
-      st.tanya = j.permintaan || []; st.paket = j.paket || []; st.bayarAktif = !!j.bayarAktif;
+      st.tanya = j.permintaan || []; st.paket = j.paket || []; st.bayarAktif = !!j.bayarAktif; st.ukur = j.pengukuran || [];
       st.peserta = (j.peserta || []).map(olah);
       $("d-masuk").hidden = true; $("d-app").hidden = false;
       $("d-who").textContent = st.email;
       $("d-upd").textContent = "· diperbarui " + (j.dibuat || "");
-      isiFilter(); renderKpi(); renderCharts(); renderTanya(); renderBayar(); renderGrid();
+      isiFilter(); renderKpi(); renderCharts(); renderTanya(); renderBayar(); renderUkur(); renderGrid();
       window.dispatchEvent(new CustomEvent("mk-dash-muat", { detail: { token: st.token, email: st.email, peserta: st.peserta.length } })); // dashboard-jenis.js
       return true;
     } catch (er) { if (!diam) pesan("Layanan tidak bisa dihubungi."); return false; }
@@ -109,6 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("f-tujuan").innerHTML = '<option value="">Semua tujuan</option>' + Object.entries(PG.TUJUAN).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
   }
   ["f-cari", "f-jenis", "f-cabor", "f-tujuan", "f-urut"].forEach((id) => $(id).addEventListener("input", renderGrid));
+  $("uk-cari").addEventListener("input", renderUkur);
 
   /* ---------- KPI ---------- */
   function renderKpi() {
@@ -392,14 +393,30 @@ document.addEventListener("DOMContentLoaded", () => {
     $("tq-filter").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
     renderTanya();
   });
+  // Jenis permintaan dari halaman Pengukuran Lengkap (topik, atau awalan teks bila layanan lama).
+  const jenisUkur = (t) => {
+    const x = String(t.topik || "") + " " + String(t.pertanyaan || "").slice(0, 60);
+    return /Akses pengukuran lengkap/.test(x) ? "cek-profil" : /Executive summary/.test(x) ? "ringkasan" : /Konsultasi detail via chat/.test(x) ? "konsul-telp" : "";
+  };
+  /* ---------- Pengukuran Lengkap (pengukuran.html) ---------- */
+  function renderUkur() {
+    const box = $("d-ukur"); if (!box) return;
+    const cari = ($("uk-cari") ? $("uk-cari").value : "").toLowerCase();
+    const L = (st.ukur || []).slice().reverse().filter((u) => !cari || [u.nama, u.namaKlien, u.email, u.modul].join(" ").toLowerCase().includes(cari));
+    const aktif = new Set(st.tanya.filter((t) => jenisUkur(t) === "cek-profil" && ["gratis", "lunas", "dijawab"].includes(t.status)).map((t) => t.email));
+    $("uk-ringkas").textContent = `${(st.ukur || []).length} pengukuran tersimpan · ${aktif.size} klien dengan akses aktif`;
+    box.innerHTML = L.length ? L.slice(0, 100).map((u) => `<details class="db-tq"><summary class="db-tq-h"><span><b>${esc(u.namaKlien || u.nama)}</b>${u.namaKlien ? ` <small class="note">via ${esc(u.nama)}</small>` : ""} <small class="note">· ${esc(u.email)} · ${esc(String(u.waktu).slice(0, 16))}</small></span><span class="db-chip">${esc(u.modul)}</span></summary>
+        <p class="db-tq-isi">${esc(u.ringkas).replace(/\n/g, "<br>")}</p></details>`).join("") : '<p class="note">Belum ada pengukuran lengkap yang disimpan.</p>';
+  }
   function formPutus(t) {
-    const opsi = st.paket.map((p) => `<option value="${esc(p.id)}" data-harga="${p.harga}" data-nama="${esc(p.nama)}">${esc(p.nama)} – ${rp(p.harga)}</option>`).join("");
+    const saran = st.paket.find((p) => p.id === jenisUkur(t)) || st.paket[0] || {};
+    const opsi = st.paket.map((p) => `<option value="${esc(p.id)}" data-harga="${p.harga}" data-nama="${esc(p.nama)}"${p.id === saran.id && !t.harga ? " selected" : ""}>${esc(p.nama)} – ${rp(p.harga)}</option>`).join("");
     return `<div class="db-putus" data-id="${esc(t.id)}">
       <div class="seg db-seg db-jenis"><button type="button" data-j="gratis" aria-pressed="${t.jenis === "gratis"}">Gratis</button><button type="button" data-j="berbayar" aria-pressed="${t.status === "menunggu-bayar"}">Berbayar</button><button type="button" data-j="tolak" aria-pressed="false">Tolak</button></div>
       <div class="db-harga" ${t.status === "menunggu-bayar" ? "" : "hidden"}>
         <select class="db-paket">${opsi}<option value="">Harga lain…</option></select>
-        <input class="db-nama" placeholder="Nama paket" value="${esc(t.paket || (st.paket[0] || {}).nama || "Konsultasi lanjutan")}">
-        <input class="db-rp" type="number" inputmode="numeric" min="10000" step="5000" placeholder="Harga (Rp)" value="${t.harga || (st.paket[0] || {}).harga || ""}">
+        <input class="db-nama" placeholder="Nama paket" value="${esc(t.paket || saran.nama || "Konsultasi lanjutan")}">
+        <input class="db-rp" type="number" inputmode="numeric" min="10000" step="5000" placeholder="Harga (Rp)" value="${t.harga || saran.harga || ""}">
         <small class="note">Klien membayar ke e-wallet Anda dengan kode unik, lalu mengunggah bukti. Konfirmasi di bagian Pembayaran.</small>
       </div>
       <textarea class="db-cat" rows="2" placeholder="Catatan untuk klien (alasan, saran, atau apa yang didapat)">${esc(t.catatan || "")}</textarea>
@@ -407,18 +424,19 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>`;
   }
   function renderTanya() {
-    const aksi = (t) => ["menunggu-keputusan", "gratis", "lunas"].includes(t.status);
+    const aksi = (t) => t.status === "menunggu-keputusan" || (["gratis", "lunas"].includes(t.status) && jenisUkur(t) !== "cek-profil");
     const L = st.tanya.filter((t) => st.filterTanya === "semua" || aksi(t)).sort((a, b) => (aksi(b) - aksi(a)) || String(b.dibuat).localeCompare(String(a.dibuat)));
     $("d-tanya").innerHTML = L.length ? L.map((t) => {
       const l = LBL[t.status] || [t.status, ""];
       const peserta = st.peserta.find((p) => p.email === t.email && (t.klienId ? p.id === t.klienId : p.jenis === "akun"));
       return `<div class="db-tq">
         <div class="db-tq-h"><span>${peserta ? `<button type="button" class="dl-link" data-k="${esc(peserta.kunci)}">${esc(t.nama)}</button>` : esc(t.nama)} <small class="note">· ${esc(t.email)} · ${esc(String(t.dibuat).slice(0, 16))}</small></span><span class="db-chip ${l[1]}">${l[0]}</span></div>
-        <strong>${esc(t.topik)}</strong>
+        <strong>${esc(t.topik)}</strong>${jenisUkur(t) === "cek-profil" && t.status === "menunggu-keputusan" ? ' <small class="note">· pilih Gratis, atau Berbayar paket "Cek profil & pengukuran lengkap" (Rp50.000)</small>' : ""}
         <p class="db-tq-isi">${esc(t.pertanyaan)}</p>
         ${t.status === "menunggu-bayar" ? `<p class="note">Ditetapkan berbayar: ${esc(t.paket)} · ${rp(t.harga)}. Masih bisa diubah sebelum klien membayar.${st.bayar.some((b) => b.orderId === t.orderId && b.status === "dicek") ? ' <b style="color:var(--orange)">Klien sudah mengirim bukti bayar: konfirmasi di bagian Pembayaran.</b>' : ""}</p>` : ""}
         ${["menunggu-keputusan", "menunggu-bayar"].includes(t.status) ? formPutus(t) : ""}
-        ${["gratis", "lunas", "dijawab"].includes(t.status) ? `<div class="db-jawab" data-id="${esc(t.id)}"><textarea rows="5" class="db-jwb" placeholder="Tulis jawaban/rekomendasi untuk klien…">${esc(t.jawaban || "")}</textarea><button type="button" class="btn btn-primary pg-sm db-kirim">${t.status === "dijawab" ? "Perbarui jawaban" : "Kirim jawaban"}</button>${t.dijawab ? `<small class="note"> Dijawab ${esc(String(t.dijawab).slice(0, 16))}</small>` : ""}</div>` : ""}
+        ${["gratis", "lunas"].includes(t.status) && jenisUkur(t) === "cek-profil" ? '<p class="note"><b style="color:var(--green)">Akses Pengukuran Lengkap aktif.</b> Tidak perlu dijawab.</p>' : ""}
+        ${["gratis", "lunas", "dijawab"].includes(t.status) && jenisUkur(t) !== "cek-profil" ? `<div class="db-jawab" data-id="${esc(t.id)}"><textarea rows="5" class="db-jwb" placeholder="Tulis jawaban/rekomendasi untuk klien…">${esc(t.jawaban || "")}</textarea><button type="button" class="btn btn-primary pg-sm db-kirim">${t.status === "dijawab" ? "Perbarui jawaban" : "Kirim jawaban"}</button>${t.dijawab ? `<small class="note"> Dijawab ${esc(String(t.dijawab).slice(0, 16))}</small>` : ""}</div>` : ""}
         ${t.status === "ditolak" && t.catatan ? `<p class="note">Catatan: ${esc(t.catatan)}</p>` : ""}
       </div>`;
     }).join("") : `<p class="note">${st.filterTanya === "aksi" ? "Tidak ada permintaan yang perlu ditindaklanjuti." : "Belum ada permintaan konsultasi."}</p>`;
