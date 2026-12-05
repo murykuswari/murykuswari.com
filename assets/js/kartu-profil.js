@@ -80,93 +80,164 @@
       teks(x, String(l).toUpperCase(), tx + 22, ty + th * .62 + vs * .62, Math.max(20, vs * .4), 700, "rgba(255,255,255,.78)", "left", tw - 40);
     });
   }
-  function grafik(x, seri, X, Y, w, h, motto) {
-    x.fillStyle = "rgba(0,20,40,.28)"; rrect(x, X, Y, w, h, 30); x.fill();
-    const pts = (seri || []).filter((p) => p && isFinite(p.bb));
-    if (pts.length < 2) {
-      teks(x, motto || "Berlatih cerdas, makan tepat, juara!", X + w / 2, Y + h / 2 + 14, Math.min(44, w / 18), 700, "rgba(255,255,255,.92)", "center", w - 60);
+  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+  const fmtNilai = (v, g) => Number(v).toLocaleString("id-ID", { minimumFractionDigits: g.d == null ? 1 : g.d, maximumFractionDigits: g.d == null ? 1 : g.d });
+  const satuan = (g) => (g.u ? (g.u === "%" ? "%" : " " + g.u) : "");
+
+  // Satu panel grafik. g = { n: judul, u: satuan, d: desimal, arah: 1|-1|0, tipe: "garis"|"batang", warna, seri: [{ t, v }] }
+  function panel(x, g, X, Y, w, h) {
+    x.fillStyle = "rgba(0,20,40,.30)"; rrect(x, X, Y, w, h, 28); x.fill();
+    x.strokeStyle = "rgba(255,255,255,.10)"; x.lineWidth = 2; rrect(x, X, Y, w, h, 28); x.stroke();
+    const pts = (g.seri || []).filter((p) => p && isFinite(p.v));
+    const f = Math.max(19, Math.min(30, h * .085, w * .05));
+    const pad = Math.max(22, f * 1.05), warna = g.warna || "#ffd166";
+    // judul + lencana perubahan
+    const dl = pts[pts.length - 1].v - pts[0].v;
+    const pendek = String(g.u || "").length <= 4 ? satuan(g) : "";
+    const badge = `${dl > 0 ? "+" : dl < 0 ? "−" : "±"}${fmtNilai(Math.abs(dl), g)}${pendek}`;
+    x.font = font(800, f * .82); const bw = x.measureText(badge).width + f * 1.2, bh = f * 1.45;
+    const baik = !g.arah || !dl ? 0 : dl * g.arah > 0 ? 1 : -1;
+    x.fillStyle = baik > 0 ? "#06d6a0" : baik < 0 ? "#ffd166" : "rgba(255,255,255,.9)"; rrect(x, X + w - pad - bw, Y + pad - 4, bw, bh, bh / 2); x.fill();
+    teks(x, badge, X + w - pad - bw / 2, Y + pad - 4 + bh * .7, f * .82, 800, "#02243f", "center");
+    x.fillStyle = warna; rrect(x, X + pad, Y + pad + bh * .5 - 4, 8, 8, 4); x.fill();
+    teks(x, g.n, X + pad + 18, Y + pad + bh * .5 + f * .34, f, 800, "#fff", "left", w - 2 * pad - bw - 30);
+    const awal = fmtNilai(pts[0].v, g), akhir = fmtNilai(pts[pts.length - 1].v, g) + satuan(g);
+    teks(x, `${awal}  →  ${akhir}`, X + pad, Y + pad + bh + f * .95, f * .8, 600, "rgba(255,255,255,.82)", "left", w - 2 * pad);
+    // area plot
+    const top = Y + pad + bh + f * 2.1, bawah = Y + h - pad - f * 1.05;
+    const gx = X + pad + 6, gw = w - 2 * pad - 12, gh = Math.max(30, bawah - top - f * .4);
+    const vs = pts.map((p) => p.v), mn = Math.min(...vs), mx = Math.max(...vs);
+    const r = (mx - mn) || Math.max(1, Math.abs(mx) * .05);
+    x.strokeStyle = "rgba(255,255,255,.12)"; x.lineWidth = 2;
+    [0, .5, 1].forEach((k) => { x.beginPath(); x.moveTo(gx, top + gh * k); x.lineTo(gx + gw, top + gh * k); x.stroke(); });
+    if (g.tipe === "batang") {
+      const lo = Math.min(0, mn - r * .6), hi = mx + r * .15;
+      const slot = gw / pts.length, bwid = Math.min(slot * .62, 90);
+      pts.forEach((p, i) => {
+        const bx = gx + slot * i + (slot - bwid) / 2, by = top + gh - ((p.v - lo) / (hi - lo)) * gh;
+        const gr = x.createLinearGradient(0, by, 0, top + gh); gr.addColorStop(0, warna); gr.addColorStop(1, rgba(warna, .35));
+        x.fillStyle = gr; rrect(x, bx, by, bwid, top + gh - by, Math.min(10, bwid / 3)); x.fill();
+      });
+      teks(x, String(pts[0].t || "").slice(0, 10), gx, Y + h - pad + 2, f * .7, 600, "rgba(255,255,255,.75)", "left");
+      if (pts.length > 1) teks(x, String(pts[pts.length - 1].t || "").slice(0, 10), gx + gw, Y + h - pad + 2, f * .7, 600, "rgba(255,255,255,.75)", "right");
       return;
     }
-    const pad = 36, gx = X + pad + 10, gy = Y + 92, gw = w - 2 * pad - 20, gh = h - 92 - 70;
-    const d = pts[pts.length - 1].bb - pts[0].bb;
-    teks(x, "Perkembangan berat badan", X + pad, Y + 54, 30, 800, "#fff", "left", w * .6);
-    const badge = `${d > 0 ? "+" : d < 0 ? "−" : "±"}${fx1(Math.abs(d))} kg`;
-    x.font = font(800, 28); const bw = x.measureText(badge).width + 36;
-    x.fillStyle = d <= 0 ? "#06d6a0" : "#ffd166"; rrect(x, X + w - pad - bw, Y + 26, bw, 44, 22); x.fill();
-    teks(x, badge, X + w - pad - bw / 2, Y + 58, 28, 800, "#02243f", "center");
-    const lo = Math.min(...pts.map((p) => p.bb)) - .8, hi = Math.max(...pts.map((p) => p.bb)) + .8;
-    const px = (i) => gx + (i * gw) / (pts.length - 1), py = (v) => gy + gh - ((v - lo) / (hi - lo)) * gh;
-    x.strokeStyle = "rgba(255,255,255,.12)"; x.lineWidth = 2;
-    [0, .5, 1].forEach((k) => { x.beginPath(); x.moveTo(gx, gy + gh * k); x.lineTo(gx + gw, gy + gh * k); x.stroke(); });
-    const ar = x.createLinearGradient(0, gy, 0, gy + gh); ar.addColorStop(0, "rgba(255,209,102,.45)"); ar.addColorStop(1, "rgba(255,209,102,0)");
-    x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(px(i), py(p.bb)) : x.moveTo(px(i), py(p.bb)))); x.lineTo(px(pts.length - 1), gy + gh); x.lineTo(gx, gy + gh); x.closePath(); x.fillStyle = ar; x.fill();
-    x.strokeStyle = "#ffd166"; x.lineWidth = 6; x.lineJoin = "round"; x.beginPath();
-    pts.forEach((p, i) => (i ? x.lineTo(px(i), py(p.bb)) : x.moveTo(px(i), py(p.bb)))); x.stroke();
-    pts.forEach((p, i) => { x.fillStyle = "#fff"; x.beginPath(); x.arc(px(i), py(p.bb), 9, 0, 7); x.fill(); x.fillStyle = "#f05828"; x.beginPath(); x.arc(px(i), py(p.bb), 5, 0, 7); x.fill(); });
-    [0, pts.length - 1].forEach((i) => {
-      teks(x, fx1(pts[i].bb) + " kg", px(i), py(pts[i].bb) - 20, 24, 800, "#fff", i ? "right" : "left");
-      teks(x, String(pts[i].t || "").slice(0, 10), px(i), Y + h - 26, 22, 600, "rgba(255,255,255,.78)", i ? "right" : "left");
+    const lo = mn - r * .22, hi = mx + r * .22;
+    const px = (i) => gx + (pts.length > 1 ? (i * gw) / (pts.length - 1) : gw / 2), py = (v) => top + gh - ((v - lo) / (hi - lo)) * gh;
+    const ar = x.createLinearGradient(0, top, 0, top + gh); ar.addColorStop(0, rgba(warna, .42)); ar.addColorStop(1, rgba(warna, 0));
+    x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(px(i), py(p.v)) : x.moveTo(px(i), py(p.v)))); x.lineTo(px(pts.length - 1), top + gh); x.lineTo(px(0), top + gh); x.closePath(); x.fillStyle = ar; x.fill();
+    x.strokeStyle = warna; x.lineWidth = Math.max(4, f * .2); x.lineJoin = "round"; x.lineCap = "round"; x.beginPath();
+    pts.forEach((p, i) => (i ? x.lineTo(px(i), py(p.v)) : x.moveTo(px(i), py(p.v)))); x.stroke();
+    const rt = Math.max(6, f * .3);
+    pts.forEach((p, i) => { x.fillStyle = "#fff"; x.beginPath(); x.arc(px(i), py(p.v), rt, 0, 7); x.fill(); x.fillStyle = "#02243f"; x.beginPath(); x.arc(px(i), py(p.v), rt * .5, 0, 7); x.fill(); });
+    const ends = pts.length > 1 ? [0, pts.length - 1] : [0];
+    ends.forEach((i) => {
+      const al = pts.length === 1 ? "center" : i ? "right" : "left";
+      teks(x, String(pts[i].t || "").slice(0, 10), px(i), Y + h - pad + 2, f * .7, 600, "rgba(255,255,255,.75)", al);
     });
   }
-  function kaki(x, W, H, h) {
-    const y = H - h;
-    x.fillStyle = "rgba(0,0,0,.28)"; x.fillRect(0, y, W, h);
-    x.fillStyle = "#f05828"; x.fillRect(0, y, W, 6);
-    teks(x, "murykuswari.com", W / 2, y + h * .52, Math.min(46, h * .36), 800, "#fff", "center");
-    teks(x, "Gizi Olahraga & Kebugaran · Assoc. Prof. Dr. Mury Kuswari", W / 2, y + h * .52 + Math.min(34, h * .28), Math.min(24, h * .19), 500, "rgba(255,255,255,.82)", "center", W - 80);
+  function motto(x, t, X, Y, w, h) {
+    x.fillStyle = "rgba(0,20,40,.28)"; rrect(x, X, Y, w, h, 28); x.fill();
+    teks(x, t || "Berlatih cerdas, makan tepat, juara!", X + w / 2, Y + h / 2 + 14, Math.min(44, w / 18, h / 4), 700, "rgba(255,255,255,.92)", "center", w - 60);
+  }
+  // Susun n panel dalam (w × h): pilih pembagian baris yang paling mendekati rasio panel ideal ±2,2:1.
+  function susun(n, w, h, gap) {
+    const opsi = { 1: [[1]], 2: [[2], [1, 1]], 3: [[3], [1, 2], [1, 1, 1]], 4: [[4], [2, 2], [1, 1, 1, 1]] }[n] || [[1]];
+    let best = null, skor = 1e9;
+    opsi.forEach((rows) => {
+      const ch = (h - (rows.length - 1) * gap) / rows.length;
+      let s = 0;
+      rows.forEach((c) => { const cw = (w - (c - 1) * gap) / c; s += Math.abs(Math.log(cw / ch / 2.2)) + (ch < 170 ? 3 : 0) + (cw < 330 ? 3 : 0); });
+      s /= rows.length;
+      if (s < skor) { skor = s; best = rows; }
+    });
+    const out = [], ch = (h - (best.length - 1) * gap) / best.length;
+    best.forEach((c, r) => { const cw = (w - (c - 1) * gap) / c; for (let i = 0; i < c; i++) out.push([i * (cw + gap), r * (ch + gap), cw, ch]); });
+    return out;
+  }
+  function areaGrafik(x, daftar, X, Y, w, h, teksMotto) {
+    if (!daftar.length) { motto(x, teksMotto, X, Y, w, h); return; }
+    susun(daftar.length, w, h, 22).forEach(([dx, dy, cw, ch], i) => panel(x, daftar[i], X + dx, Y + dy, cw, ch));
+  }
+  // Catatan kaki kecil di bawah kartu.
+  function kaki(x, W, H) {
+    const s = W >= 1920 ? 26 : 24, y = H - s * 1.45;
+    x.strokeStyle = "rgba(255,255,255,.25)"; x.lineWidth = 2;
+    x.font = font(600, s); const tw = x.measureText("murykuswari.com").width;
+    [[-1, W / 2 - tw / 2 - 22], [1, W / 2 + tw / 2 + 22]].forEach(([k, x0]) => { x.beginPath(); x.moveTo(x0, y - s * .33); x.lineTo(x0 + k * 46, y - s * .33); x.stroke(); });
+    teks(x, "murykuswari.com", W / 2, y, s, 600, "rgba(255,255,255,.88)", "center");
   }
   function kepala(x, d, X, Y, align) {
     x.fillStyle = "#fff"; rrect(x, align === "left" ? X : X - 34, Y - 34, 68, 68, 16); x.fill();
     teks(x, "MK", align === "left" ? X + 34 : X, Y + 12, 32, 800, "#0070b8", "center");
     teks(x, String(d.eyebrow || "Profil Atlet").toUpperCase(), align === "left" ? X + 88 : X, align === "left" ? Y + 10 : Y + 76, 26, 700, "rgba(255,255,255,.88)", align || "center");
   }
+  // Daftar grafik yang tersedia: d.grafik, atau dibentuk dari d.seri (berat badan) untuk pemanggil lama.
+  function semuaGrafik(d) {
+    const g = (d.grafik && d.grafik.length) ? d.grafik
+      : [{ k: "bb", n: "Berat badan", u: "kg", arah: -1, seri: (d.seri || []).filter((p) => p && isFinite(p.bb) && p.bb).map((p) => ({ t: p.t, v: p.bb })) }];
+    return g.filter((x) => (x.seri || []).filter((p) => p && isFinite(p.v)).length >= 2);
+  }
+  const PALET = ["#ffd166", "#06d6a0", "#4cc9f0", "#ff8fab", "#c3a6ff", "#ffb703"];
 
-  async function gambar(d, privat, format) {
+  async function gambar(d, privat, format, pilih) {
     await siapkanFont();
     const F = FORMAT[format] || FORMAT.feed, W = F.W, H = F.H;
     const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const x = cv.getContext("2d");
     latar(x, W, H);
+    const tersedia = privat ? [] : semuaGrafik(d);
+    const keys = pilih || tersedia.slice(0, 1).map((g) => g.k);
+    const daftar = tersedia.filter((g) => keys.indexOf(g.k) >= 0).slice(0, 4).map((g, i) => Object.assign({ warna: PALET[i] }, g));
+    const n = daftar.length;
     const tiles = ((privat ? d.tilesPrivat : d.tiles) || []).slice(0, 4);
-    const seri = privat ? [] : d.seri;
     const tgl = d.tanggal || new Date().toISOString().slice(0, 10);
+    const bawah = H - (W >= 1920 ? 86 : format === "story" ? 120 : 78);
     if (format === "landscape") {
       kepala(x, d, 90, 110, "left");
-      await foto(x, d, 380, 430, 190);
-      teks(x, d.nama, 380, 712, 60, 800, "#fff", "center", 600);
-      teks(x, d.sub, 380, 762, 30, 500, "rgba(255,255,255,.9)", "center", 600);
-      teks(x, "Per " + tgl, 380, 810, 24, 600, "rgba(255,255,255,.7)", "center");
-      ubin(x, tiles, 740, 80, 1100, 200, Math.min(4, tiles.length || 1));
-      grafik(x, seri, 740, 310, 1100, 560, d.motto);
-      kaki(x, W, H, 150);
+      await foto(x, d, 380, 450, 190);
+      teks(x, d.nama, 380, 732, 60, 800, "#fff", "center", 600);
+      teks(x, d.sub, 380, 782, 30, 500, "rgba(255,255,255,.9)", "center", 600);
+      teks(x, "Per " + tgl, 380, 830, 24, 600, "rgba(255,255,255,.7)", "center");
+      let y = 80;
+      if (n < 3 && tiles.length) { ubin(x, tiles, 740, y, 1100, 190, tiles.length); y += 190 + 26; }
+      areaGrafik(x, daftar, 740, y, 1100, bawah - y, d.motto);
     } else if (format === "square") {
       kepala(x, d, 70, 92, "left");
       await foto(x, d, 190, 300, 120);
       teks(x, d.nama, 350, 300, 56, 800, "#fff", "left", 670);
       teks(x, d.sub, 350, 346, 28, 500, "rgba(255,255,255,.9)", "left", 670);
       teks(x, "Per " + tgl, 350, 386, 22, 600, "rgba(255,255,255,.7)", "left");
-      ubin(x, tiles, 60, 460, 960, 150, Math.min(4, tiles.length || 1));
-      grafik(x, seri, 60, 636, 960, 284, d.motto);
-      kaki(x, W, H, 130);
+      let y = 462;
+      if (n < 3 && tiles.length) { ubin(x, tiles, 60, y, 960, 140, tiles.length); y += 140 + 22; }
+      areaGrafik(x, daftar, 60, y, 960, bawah - y, d.motto);
     } else if (format === "story") {
       kepala(x, d, W / 2, 150, "center");
-      await foto(x, d, W / 2, 470, 190);
-      teks(x, d.nama, W / 2, 770, 70, 800, "#fff", "center", W - 120);
-      teks(x, d.sub, W / 2, 826, 34, 500, "rgba(255,255,255,.92)", "center", W - 120);
-      teks(x, "Per " + tgl, W / 2, 872, 26, 600, "rgba(255,255,255,.72)", "center");
-      ubin(x, tiles, 70, 930, W - 140, 400, 2);
-      grafik(x, seri, 70, 1370, W - 140, 360, d.motto);
-      kaki(x, W, H, 160);
+      const r = n >= 3 ? 150 : 190, cy = 300 + r;
+      await foto(x, d, W / 2, cy, r);
+      const ty = cy + r + 110;
+      teks(x, d.nama, W / 2, ty, 70, 800, "#fff", "center", W - 120);
+      teks(x, d.sub, W / 2, ty + 56, 34, 500, "rgba(255,255,255,.92)", "center", W - 120);
+      teks(x, "Per " + tgl, W / 2, ty + 102, 26, 600, "rgba(255,255,255,.72)", "center");
+      let y = ty + 150;
+      if (tiles.length) {
+        const dua = n <= 1, th = dua ? 380 : 170;
+        ubin(x, tiles, 70, y, W - 140, th, dua ? 2 : tiles.length); y += th + 30;
+      }
+      areaGrafik(x, daftar, 70, y, W - 140, bawah - y, d.motto);
     } else {
       kepala(x, d, W / 2, 78, "center");
-      await foto(x, d, W / 2, 350, 138);
-      teks(x, d.nama, W / 2, 560, 64, 800, "#fff", "center", W - 120);
-      teks(x, d.sub, W / 2, 610, 32, 500, "rgba(255,255,255,.92)", "center", W - 120);
-      teks(x, "Per " + tgl, W / 2, 652, 24, 600, "rgba(255,255,255,.72)", "center");
-      ubin(x, tiles, 60, 690, W - 120, 160, Math.min(4, tiles.length || 1));
-      grafik(x, seri, 60, 878, W - 120, 300, d.motto);
-      kaki(x, W, H, 140);
+      const r = n >= 3 ? 112 : 138, cy = 152 + r + 60;
+      await foto(x, d, W / 2, cy, r);
+      const ty = cy + r + 84;
+      teks(x, d.nama, W / 2, ty, 64, 800, "#fff", "center", W - 120);
+      teks(x, d.sub, W / 2, ty + 50, 32, 500, "rgba(255,255,255,.92)", "center", W - 120);
+      teks(x, "Per " + tgl, W / 2, ty + 92, 24, 600, "rgba(255,255,255,.72)", "center");
+      let y = ty + 132;
+      if (n < 3 && tiles.length) { ubin(x, tiles, 60, y, W - 120, 150, tiles.length); y += 150 + 24; }
+      areaGrafik(x, daftar, 60, y, W - 120, bawah - y, d.motto);
     }
+    kaki(x, W, H);
     return cv;
   }
 
@@ -205,10 +276,24 @@
   async function tampilkan(d) {
     if (!window.MK || !window.MK.modal) return;
     const bisaPrivat = !!(d.tilesPrivat && d.tilesPrivat.length);
+    const grafikAda = semuaGrafik(d);
+    const SIMPAN = "mk-kartu-grafik";
+    let raw = null;
+    try { raw = localStorage.getItem(SIMPAN); } catch (e) { raw = null; }
+    let pilih = null;
+    try { pilih = JSON.parse(raw || "null"); } catch (e) { pilih = null; }
+    const kosongDisengaja = raw === "[]";
+    pilih = Array.isArray(pilih) ? pilih.filter((k) => grafikAda.some((g) => g.k === k)).slice(0, 4) : [];
+    if (!pilih.length && !kosongDisengaja) pilih = grafikAda.slice(0, 1).map((g) => g.k);
     const dlg = window.MK.modal(`
       <div class="kp-wrap">
         <h2 class="kp-judul">Kartu profil · ${esc(d.nama)}</h2>
         <div class="seg kp-format" id="kp-format" role="group" aria-label="Format kartu">${Object.entries(FORMAT).map(([k, f]) => `<button type="button" data-f="${k}" aria-pressed="${k === "feed"}">${f.n}</button>`).join("")}</div>
+        ${grafikAda.length ? `<div class="kp-grafik"><div class="kp-grafik-h"><b>Grafik di kartu</b><span class="note" id="kp-gn"></span></div>
+          <div class="kp-chips" id="kp-chips">
+            <button type="button" class="kp-chip kp-chip-off" data-g="" aria-pressed="false">Tanpa grafik</button>
+            ${grafikAda.map((g) => `<button type="button" class="kp-chip" data-g="${esc(g.k)}" aria-pressed="false">${esc(g.n)}</button>`).join("")}
+          </div></div>` : ""}
         <div class="kp-pratinjau" id="kp-prev"><span class="note">Menyiapkan kartu…</span></div>
         ${bisaPrivat ? `<label class="kp-privat"><input type="checkbox" id="kp-privat"> Sembunyikan angka tubuh (BB, lemak, FFM)</label>` : ""}
         <div class="kp-aksi">
@@ -231,7 +316,7 @@
       const prev = dlg.querySelector("#kp-prev");
       prev.innerHTML = '<span class="note">Menyiapkan kartu…</span>';
       const priv = !!(dlg.querySelector("#kp-privat") && dlg.querySelector("#kp-privat").checked);
-      cv = await gambar(d, priv, format);
+      cv = await gambar(d, priv, format, pilih);
       const img = new Image();
       img.alt = "Pratinjau kartu profil " + d.nama;
       img.src = cv.toDataURL("image/png");
@@ -241,6 +326,25 @@
         try { const b = await keBlob(cv, "image/png"); sh.hidden = !navigator.canShare({ files: [new File([b], "k.png", { type: "image/png" })] }); } catch (e) { sh.hidden = true; }
       }
     };
+    const chips = dlg.querySelector("#kp-chips");
+    const tandai = () => {
+      if (!chips) return;
+      chips.querySelectorAll("[data-g]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.g ? pilih.indexOf(b.dataset.g) >= 0 : !pilih.length));
+      dlg.querySelector("#kp-gn").textContent = pilih.length ? `${pilih.length} dari maks. 4 dipilih` : "Kartu menampilkan motto";
+    };
+    if (chips) {
+      chips.onclick = (e) => {
+        const b = e.target.closest("[data-g]"); if (!b) return;
+        const k = b.dataset.g;
+        if (!k) pilih = [];
+        else if (pilih.indexOf(k) >= 0) pilih = pilih.filter((x) => x !== k);
+        else if (pilih.length >= 4) { toast("Maksimal 4 grafik dalam satu kartu"); return; }
+        else pilih = grafikAda.map((g) => g.k).filter((x) => x === k || pilih.indexOf(x) >= 0);
+        try { localStorage.setItem(SIMPAN, JSON.stringify(pilih)); } catch (er) { /* abaikan */ }
+        tandai(); render();
+      };
+      tandai();
+    }
     const p = dlg.querySelector("#kp-privat"); if (p) p.onchange = render;
     dlg.querySelector(".kp-aksi").onclick = async (e) => {
       const b = e.target.closest("[data-kp]"); if (!b || !cv) return;

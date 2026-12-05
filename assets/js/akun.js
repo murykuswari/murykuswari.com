@@ -103,8 +103,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     ["Komposisi tubuh", [["lemak", "Lemak tubuh (%)", "--orange"], ["ffm", "Massa bebas lemak (kg)", "--green", "y2"], ["sig3", "Σ3 lipatan (mm)", "--blue", "y2"]]],
     ["Kapasitas aerobik", [["vo2", "VO2max (mL/kg/menit)", "--green"]]],
     ["Kekuatan & daya", [["rm", "1RM (kg)", "--blue"], ["cmj", "CMJ (cm)", "--orange", "y2"], ["rsi", "RSI", "--green", "y2"]]],
-    ["Energi & beban latihan", [["energi", "Energi (kkal/hari)", "--orange"], ["beban", "Beban latihan (AU/minggu)", "--blue", "y2"]]]
+    ["Energi & beban latihan", [["energi", "Energi (kkal/hari)", "--orange"], ["beban", "Beban latihan (AU/minggu)", "--blue", "y2"]], "bar"]
   ];
+  const PILIH_KEY = "mk-akun-grafik";
+  function pilihan() { try { const v = JSON.parse(localStorage.getItem(PILIH_KEY) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
   function renderCharts(P) {
     st.charts.forEach((c) => c.destroy()); st.charts = [];
     const ada = GRAFIK.filter(([, ds]) => ds.some(([k]) => seri(P, k).length));
@@ -112,18 +114,37 @@ document.addEventListener("DOMContentLoaded", async () => {
       $("ak-charts").innerHTML = `<div class="card ak-kosong"><h3>Belum ada data untuk grafik</h3><p class="note">Isi kalkulator dasar (IMT, % lemak, VO2max, energi) lalu tekan <b>Simpan hasil ke akun</b>. Setiap simpanan menjadi satu titik di grafik, sehingga perubahan Anda terlihat dari waktu ke waktu.</p><a class="btn btn-primary btn-sm" href="gizi.html">Mulai pengukuran dasar</a></div>`;
       return;
     }
-    $("ak-charts").innerHTML = ada.map(([judul], i) => `<div class="card ak-ch"><h3>${esc(judul)}</h3><div class="ak-cv"><canvas id="ak-c${i}"></canvas></div></div>`).join("");
+    const simpan = pilihan();
+    const tampil = ada.filter(([j]) => !simpan || simpan.indexOf(j) >= 0);
+    const chips = `<div class="ak-pilih card"><span class="ak-pilih-h">Tampilkan grafik</span><div class="ak-pilih-c">
+        <button type="button" class="kp-chip" data-semua aria-pressed="${tampil.length === ada.length}">Semua</button>
+        ${ada.map(([j]) => `<button type="button" class="kp-chip" data-j="${esc(j)}" aria-pressed="${tampil.some((t) => t[0] === j)}">${esc(j)}</button>`).join("")}</div></div>`;
+    const n = tampil.length;
+    $("ak-charts").className = "ak-charts ak-n" + Math.min(n, 5) + (n % 2 && n >= 3 ? " ak-ganjil" : "");
+    $("ak-charts").innerHTML = chips + (n ? tampil.map(([judul, ds], i) => {
+      const satu = !ds.some(([k]) => seri(P, k).length > 1);
+      return `<div class="card ak-ch"><h3>${esc(judul)}</h3><div class="ak-cv"><canvas id="ak-c${i}"></canvas></div>${satu ? '<p class="note ak-satu">Baru 1 data. Simpan pengukuran berikutnya untuk melihat perubahan.</p>' : ""}</div>`;
+    }).join("") : '<div class="card ak-kosong"><p class="note">Pilih minimal satu grafik di atas.</p></div>');
+    $("ak-charts").querySelector(".ak-pilih").onclick = (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      let v = b.hasAttribute("data-semua") ? null : (pilihan() || ada.map((a) => a[0]));
+      if (v) { const j = b.dataset.j; v = v.indexOf(j) >= 0 ? v.filter((x) => x !== j) : v.concat([j]); if (ada.every(([a]) => v.indexOf(a) >= 0)) v = null; }
+      try { if (v) localStorage.setItem(PILIH_KEY, JSON.stringify(v)); else localStorage.removeItem(PILIH_KEY); } catch (er) { /* abaikan */ }
+      renderCharts(P);
+    };
     if (!window.Chart) return;
     const ink = css("--ink-2"), line = css("--line");
-    ada.forEach(([, ds], i) => {
+    tampil.forEach(([, ds, tipe], i) => {
       const tgl = [...new Set(P.filter((p) => ds.some(([k]) => p[k] != null)).map((p) => String(p.t).slice(0, 10)))];
       const pakaiY2 = ds.some((d) => d[3] && seri(P, d[0]).length);
       const sets = ds.filter(([k]) => seri(P, k).length).map(([k, l, c, ax]) => {
         const m = new Map(seri(P, k).map((s) => [String(s.t).slice(0, 10), s.v]));
-        return { label: l, data: tgl.map((t) => (m.has(t) ? +m.get(t).toFixed(2) : null)), borderColor: css(c), backgroundColor: css(c), yAxisID: ax || "y", tension: .3, spanGaps: true, pointRadius: 5, pointHoverRadius: 7, borderWidth: 3 };
+        return tipe === "bar"
+          ? { type: ax ? "line" : "bar", label: l, data: tgl.map((t) => (m.has(t) ? +m.get(t).toFixed(2) : null)), borderColor: css(c), backgroundColor: ax ? css(c) : css(c) + "cc", yAxisID: ax || "y", borderRadius: 8, maxBarThickness: 46, tension: .3, spanGaps: true, pointRadius: 5, borderWidth: ax ? 3 : 0 }
+          : { label: l, data: tgl.map((t) => (m.has(t) ? +m.get(t).toFixed(2) : null)), borderColor: css(c), backgroundColor: css(c), yAxisID: ax || "y", tension: .3, spanGaps: true, pointRadius: 5, pointHoverRadius: 7, borderWidth: 3 };
       });
       st.charts.push(new window.Chart($("ak-c" + i), {
-        type: "line", data: { labels: tgl, datasets: sets },
+        type: tipe === "bar" ? "bar" : "line", data: { labels: tgl, datasets: sets },
         options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
           plugins: { legend: { labels: { color: ink, boxWidth: 12, font: { family: "Outfit", weight: "600" } } }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${fx(c.parsed.y, 1)}` } } },
           scales: { x: { ticks: { color: ink }, grid: { color: line } }, y: { ticks: { color: ink }, grid: { color: line } }, ...(pakaiY2 ? { y2: { position: "right", ticks: { color: ink }, grid: { display: false } } } : {}) } }
@@ -142,6 +163,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   /* ---------- Kartu profil ---------- */
+  // [kunci, judul, satuan, desimal, arah baik (1 naik, -1 turun, 0 netral), tipe grafik]
+  const KARTU_GRAFIK = [
+    ["bb", "Berat badan", "kg", 1, 0, "garis"], ["imt", "IMT", "", 1, 0, "garis"], ["lemak", "Lemak tubuh", "%", 1, -1, "garis"],
+    ["ffm", "Massa bebas lemak", "kg", 1, 1, "garis"], ["vo2", "VO2max", "mL/kg/mnt", 1, 1, "garis"], ["rm", "Kekuatan 1RM", "kg", 0, 1, "garis"],
+    ["cmj", "Lompatan CMJ", "cm", 1, 1, "garis"], ["energi", "Energi harian", "kkal", 0, 0, "batang"], ["beban", "Beban latihan", "AU", 0, 0, "batang"]
+  ];
   function kartu(P) {
     const s = subjek();
     const last = (k) => { const x = seri(P, k); return x.length ? x[x.length - 1].v : null; };
@@ -152,6 +179,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       nama: s.nama || "Member", eyebrow: "Profil Atlet", sub: subLabel(s), foto: s.foto,
       tiles, tilesPrivat: [["Pengukuran", String(P.length)], ["Cabang", c ? c.n.split(" ")[0] : s.cabor || "-"]],
       seri: seri(P, "bb").map((x) => ({ t: String(x.t).slice(0, 10), bb: x.v })),
+      grafik: KARTU_GRAFIK.map(([k, n, u, dd, arah, tipe]) => ({ k, n, u, d: dd, arah, tipe, seri: seri(P, k).map((x) => ({ t: String(x.t).slice(0, 10), v: x.v })) })),
       tanggal: P.length ? String(P[P.length - 1].t).slice(0, 10) : undefined
     });
   }

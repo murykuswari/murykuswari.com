@@ -1494,7 +1494,7 @@ body.ada-sd-bar .toast { bottom: 110px; }
 @media (max-width: 820px) { .ak-tombol { width: 100%; min-width: 0; } }
 .ak-putih { background: rgba(255, 255, 255, .14); color: #fff; border-color: rgba(255, 255, 255, .35); }
 .ak-putih:hover { background: rgba(255, 255, 255, .24); color: #fff; }
-.ak-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 22px 0; }
+.ak-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; margin: 22px 0; }
 .ak-k { padding: 16px 18px; display: grid; gap: 4px; }
 .ak-k span { font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
 .ak-k b { font-size: 1.7rem; letter-spacing: -.02em; }
@@ -1517,3 +1517,20 @@ body.ada-sd-bar .toast { bottom: 110px; }
 .ak-s-dasar { background: color-mix(in srgb, var(--green) 15%, var(--surface)); color: var(--green); }
 .ak-s-lengkap { background: var(--orange-soft); color: var(--orange); }
 .ak-rw-k { color: var(--ink-2); }
+
+/* Pilihan grafik: kartu profil & dashboard klien */
+.kp-grafik { margin: 0 0 12px; }
+.kp-grafik-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; font-size: .92rem; }
+.kp-chips, .ak-pilih-c { display: flex; flex-wrap: wrap; gap: 8px; }
+.kp-chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 7px 14px; font: 600 .86rem var(--font); cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.kp-chip:hover { border-color: var(--blue); color: var(--ink); }
+.kp-chip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.kp-chip[aria-pressed="true"]::before { content: "✓ "; }
+.kp-chip-off[aria-pressed="true"] { background: var(--ink-2); border-color: var(--ink-2); }
+.ak-pilih { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 18px; }
+.ak-pilih-h { font-weight: 700; font-size: .9rem; color: var(--ink); }
+.ak-charts.ak-n1 { grid-template-columns: 1fr; }
+.ak-charts.ak-n1 .ak-cv { height: 340px; }
+.ak-charts.ak-ganjil .ak-ch:nth-child(2) { grid-column: 1 / -1; }
+.ak-charts.ak-ganjil .ak-ch:nth-child(2) .ak-cv { height: 300px; }
+.ak-satu { margin: 8px 0 0; font-size: .82rem; }
