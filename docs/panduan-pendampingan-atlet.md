@@ -3,7 +3,7 @@
 Langganan bulanan **Rp75.000 / 30 hari** untuk memantau kesiapan harian atlet (adaptasi "Cek Kesiapan Harian").
 
 ## Pemasangan (sekali)
-1. `clasp push` lalu `clasp deploy -i <ID deployment yang dipakai programEndpoint>` agar URL di `config.js` tetap sama.
+1. Deploy otomatis lewat GitHub Actions (lihat `docs/panduan-deploy-otomatis.md`), atau manual: `clasp push` lalu `clasp deploy -i <ID deployment programEndpoint>`.
 2. Di editor Apps Script, jalankan **`siapkanPendampingan()`** sekali. Ini membuat tab Sheet `Langganan` dan `Pendampingan`, serta pemicu harian 06.00 WIB (`pendampinganHarian`) yang mengirim pengingat perpanjangan dan ringkasan eksekutif. Setujui izin yang diminta (pemicu/ScriptApp).
 3. Opsional: jalankan `ujiRingkasanPendampingan()` untuk menerima contoh email ringkasan di email pemilik (perlu ada data atlet).
 
