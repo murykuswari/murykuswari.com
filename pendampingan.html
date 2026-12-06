@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pendampingan Atlet: Cek Kesiapan Harian | Assoc. Prof. Dr. Mury Kuswari</title>
+  <meta name="description" content="Langganan bulanan Pendampingan Atlet Rp75.000: cek kesiapan harian atlet (nadi, tidur, hidrasi, beban latihan, mental), status hijau/kuning/merah, dasbor pelatih, dan ringkasan eksekutif bulanan via email.">
+  <link rel="canonical" href="https://murykuswari.com/pendampingan.html">
+  <meta property="og:title" content="Pendampingan Atlet: Cek Kesiapan Harian | Assoc. Prof. Dr. Mury Kuswari">
+  <meta property="og:image" content="https://murykuswari.com/assets/img/mury.jpg">
+  <meta name="theme-color" content="#003a63">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=2027c">
+</head>
+<body>
+  <header id="site-header"></header>
+  <main>
+    <!-- Penjelasan layanan (disembunyikan saat dibuka lewat tautan isian atlet) -->
+    <div id="pd-promo">
+      <div class="page-hero">
+        <div class="wrap">
+          <span class="eyebrow">Pendampingan Atlet</span>
+          <h1>Pantau kesiapan atlet setiap hari, dalam satu dasbor</h1>
+          <p>Atlet mengisi cek pagi 3 menit dan cek latihan 1 menit. Sistem membandingkan setiap atlet dengan kebiasaannya sendiri, lalu memberi status <b class="pd-t-G">hijau</b>, <b class="pd-t-Y">kuning</b>, atau <b class="pd-t-R">merah</b> beserta saran yang jelas untuk pelatih.</p>
+        </div>
+      </div>
+
+      <section style="padding-top:0">
+        <div class="wrap">
+          <div class="card pd-plan">
+            <div class="pd-plan-kiri">
+              <span class="uk-tier-h">Langganan bulanan</span>
+              <div class="pd-harga">Rp75.000<small>/ 30 hari</small></div>
+              <p>Untuk pelatih, dietisien, nutrisionis, tenaga kesehatan, atau atlet yang ingin memantau dirinya sendiri.</p>
+              <a class="btn btn-primary" href="#pd-gerbang">Mulai berlangganan</a>
+            </div>
+            <ul class="pd-fitur">
+              <li><b>Cek pagi &amp; cek latihan</b><span>Nadi istirahat, tidur, warna urin, berat badan, 7 pertanyaan perasaan, dan RPE sesi.</span></li>
+              <li><b>Status hijau, kuning, merah</b><span>Enam aspek: kondisi harian, pemulihan, tidur, hidrasi, beban latihan, dan mental.</span></li>
+              <li><b>Dasbor tim</b><span>Semua atlet dalam satu tabel, yang perlu perhatian di urutan teratas.</span></li>
+              <li><b>Tautan isian atlet</b><span>Atlet mengisi sendiri dari HP tanpa akun. Data langsung masuk ke dasbor Anda.</span></li>
+              <li><b>Ringkasan eksekutif bulanan</b><span>Setiap akhir periode, ringkasan data semua atlet dikirim ke email Anda.</span></li>
+            </ul>
+          </div>
+          <ol class="uk-alur">
+            <li><b>Masuk &amp; lengkapi profil</b><span>Email + kode 6 digit, tanpa kata sandi.</span></li>
+            <li><b>Ajukan langganan</b><span>Satu klik dari halaman ini.</span></li>
+            <li><b>Bayar Rp75.000</b><span>Admin mengirim instruksi pembayaran e-wallet/transfer.</span></li>
+            <li><b>Mulai mendampingi</b><span>Aktif 30 hari, perpanjang kapan saja di minggu terakhir.</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section style="padding-top:0">
+        <div class="wrap">
+          <div class="card uk-gerbang" id="pd-gerbang" aria-live="polite"><p class="note">Memeriksa status akun…</p></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Aplikasi -->
+    <section id="pd-app" hidden style="padding-top:28px">
+      <div class="wrap">
+        <div class="pd-bar" id="pd-bar"></div>
+
+        <div class="pd-status" aria-live="polite">
+          <div class="pd-dot" id="pd-dot"><b id="pd-skor">–</b><small>skor</small></div>
+          <div class="pd-status-teks">
+            <label class="pd-pilih" id="pd-pilih-wrap"><span>Atlet</span><select id="pd-atlet" aria-label="Pilih atlet"></select></label>
+            <div class="pd-status-h" id="pd-st-h">Belum ada cek pagi hari ini</div>
+            <div class="pd-status-s" id="pd-st-s">Mulai dari "Cek pagi".</div>
+          </div>
+        </div>
+
+        <nav class="pd-tabs" role="tablist" id="pd-tabs" aria-label="Menu pendampingan">
+          <button type="button" role="tab" data-t="tim" aria-selected="false">Dasbor tim</button>
+          <button type="button" role="tab" data-t="pagi" aria-selected="true">Cek pagi</button>
+          <button type="button" role="tab" data-t="latihan" aria-selected="false">Cek latihan</button>
+          <button type="button" role="tab" data-t="hasil" aria-selected="false">Hasil &amp; saran</button>
+          <button type="button" role="tab" data-t="tren" aria-selected="false">Tren</button>
+          <button type="button" role="tab" data-t="profil" aria-selected="false">Profil atlet</button>
+        </nav>
+
+        <!-- Dasbor tim -->
+        <div class="pd-pane" id="pd-p-tim" hidden>
+          <div class="pd-kpi" id="pd-kpi"></div>
+          <div class="card pd-card">
+            <h2>Status pagi ini</h2>
+            <p class="note" id="pd-tim-info">Urutan: merah di atas.</p>
+            <div class="tbl-wrap"><table class="tbl pd-stack" id="pd-tim"></table></div>
+            <p class="note" id="pd-tim-tambah"></p>
+          </div>
+        </div>
+
+        <!-- Cek pagi -->
+        <div class="pd-pane" id="pd-p-pagi">
+          <div class="card pd-card">
+            <h2>Cek pagi</h2>
+            <p class="note">Lakukan berurutan setelah bangun, sebelum makan dan minum.</p>
+            <div class="pd-row"><div class="field"><label for="m-tgl">Tanggal</label><input type="date" id="m-tgl"></div></div>
+            <h3><span class="pd-no">1</span>Nadi istirahat</h3>
+            <p class="note">Tetap berbaring 1 menit, lalu hitung denyut di pergelangan tangan selama 60 detik penuh.</p>
+            <div class="pd-row">
+              <div class="field"><label for="m-rhr">Nadi (denyut/menit)</label><input id="m-rhr" type="number" inputmode="numeric" min="30" max="120" placeholder="mis. 56"></div>
+              <div class="field"><label for="m-hrv">HRV RMSSD (ms) <small>opsional, dari jam/aplikasi</small></label><input id="m-hrv" type="number" inputmode="decimal" placeholder="mis. 65"></div>
+            </div>
+            <h3><span class="pd-no">2</span>Tidur</h3>
+            <div class="pd-row">
+              <div class="field"><label for="m-tidur">Tidur pukul</label><input id="m-tidur" type="time" value="22:00"></div>
+              <div class="field"><label for="m-bangun">Bangun pukul</label><input id="m-bangun" type="time" value="05:30"></div>
+            </div>
+            <h3><span class="pd-no">3</span>Warna urin pertama</h3>
+            <p class="note">Cocokkan dengan warna di bawah. 1 = bening, 8 = cokelat.</p>
+            <div class="pd-seg pd-urin" id="s-urin" style="--n:8"></div>
+            <h3><span class="pd-no">4</span>Timbang badan</h3>
+            <p class="note">Setelah buang air kecil, pakaian minim yang sama, timbangan yang sama.</p>
+            <div class="pd-row"><div class="field"><label for="m-bm">Berat badan (kg)</label><input id="m-bm" type="number" inputmode="decimal" step="0.1" placeholder="mis. 68,4"></div></div>
+            <div class="pd-q">Seberapa haus sekarang?</div>
+            <div class="pd-seg" id="s-haus" style="--n:9"></div>
+            <div class="pd-ends"><span>Tidak haus</span><span>Sangat haus</span></div>
+            <h3><span class="pd-no">5</span>Perasaan pagi ini</h3>
+            <p class="note">1 = paling buruk, 5 = paling baik. Jawab jujur, tidak ada jawaban yang salah.</p>
+            <div id="m-w"></div>
+            <h3><span class="pd-no">6</span>Kondisi khusus</h3>
+            <label class="pd-chk"><input type="checkbox" id="m-sakit"> <span>Demam, sakit, pusing berat, atau ada cedera baru</span></label>
+            <div class="field" style="margin-top:12px"><label for="m-cat">Catatan <small>opsional</small></label><textarea id="m-cat" rows="2" maxlength="300" placeholder="mis. haid hari ke-2, ujian sekolah, minum vitamin"></textarea></div>
+            <div class="pd-act"><button type="button" class="btn btn-primary" id="m-simpan">Simpan cek pagi</button><span class="note" id="m-msg" role="status"></span></div>
+          </div>
+        </div>
+
+        <!-- Cek latihan -->
+        <div class="pd-pane" id="pd-p-latihan" hidden>
+          <div class="card pd-card">
+            <h2>Cek latihan</h2>
+            <p class="note">Isi paling lambat 30 menit setelah latihan. Satu kali isi untuk satu sesi.</p>
+            <div class="pd-row"><div class="field"><label for="s-tgl">Tanggal</label><input type="date" id="s-tgl"></div></div>
+            <div class="pd-q">Seberat apa latihan tadi secara keseluruhan?</div>
+            <div class="pd-seg" id="s-rpe" style="--n:11"></div>
+            <div class="pd-ends"><span>0 istirahat</span><span>5 berat</span><span>10 maksimal</span></div>
+            <div class="pd-row" style="margin-top:14px">
+              <div class="field"><label for="s-min">Durasi (menit)</label><input id="s-min" type="number" inputmode="numeric" placeholder="mis. 90"></div>
+              <div class="field"><label for="s-jenis">Jenis sesi</label><select id="s-jenis"><option>Latihan teknik</option><option>Latihan fisik</option><option>Sparring / game</option><option>Pertandingan</option><option>Pemulihan</option></select></div>
+            </div>
+            <p class="note">Perlu menghitung kebutuhan cairan dari berat sebelum/sesudah latihan? Pakai <a href="gizi.html#keringat">kalkulator laju keringat</a>.</p>
+            <div class="pd-act"><button type="button" class="btn btn-primary" id="s-simpan">Simpan sesi</button><span class="note" id="s-msg" role="status"></span></div>
+            <div id="s-list"></div>
+          </div>
+        </div>
+
+        <!-- Hasil -->
+        <div class="pd-pane" id="pd-p-hasil" hidden>
+          <div class="card pd-card">
+            <h2 id="h-judul">Hasil hari ini</h2>
+            <p class="note" id="h-base"></p>
+            <div class="pd-zones" id="h-zona"></div>
+          </div>
+          <div class="card pd-card"><h2>Apa yang perlu dilakukan</h2><div id="h-saran"></div></div>
+          <div class="card pd-card" id="h-berat-wrap" hidden><h2>Target berat badan</h2><div id="h-berat"></div></div>
+        </div>
+
+        <!-- Tren -->
+        <div class="pd-pane" id="pd-p-tren" hidden>
+          <div class="card pd-card">
+            <h2>Skor 28 hari terakhir</h2>
+            <p class="note">Warna batang = status hari itu. Yang penting tren, bukan satu hari.</p>
+            <div class="pd-bars" id="t-bars"></div><div class="pd-ax"><span id="t-ax0"></span><span>hari ini</span></div>
+          </div>
+          <div class="card pd-card"><h2>Ringkasan 7 hari</h2><div class="tbl-wrap"><table class="tbl pd-stack" id="t-minggu"></table></div></div>
+          <div class="card pd-card"><h2>Unduh data</h2><p class="note">Semua isian atlet ini sebagai CSV untuk Excel/Google Sheets.</p><button type="button" class="btn btn-ghost btn-sm" id="t-csv">Unduh CSV</button></div>
+        </div>
+
+        <!-- Profil -->
+        <div class="pd-pane" id="pd-p-profil" hidden>
+          <div class="card pd-card" id="pd-tautan-card">
+            <h2>Tautan isian untuk atlet</h2>
+            <div id="pd-tautan"></div>
+          </div>
+          <div class="card pd-card">
+            <h2>Profil atlet</h2>
+            <p class="note">Diisi sekali di awal. Profil cabor menentukan ambang dan modul yang aktif.</p>
+            <div class="pd-row">
+              <div class="field"><label for="p-nama">Nama panggilan</label><input id="p-nama" type="text" maxlength="40"></div>
+              <div class="field"><label for="p-cabor">Cabang olahraga</label><input id="p-cabor" type="text" maxlength="40" placeholder="mis. Taekwondo"></div>
+              <div class="field"><label for="p-prof">Profil cabor</label><select id="p-prof">
+                <option value="kelas">Kelas berat badan (bela diri, angkat besi)</option>
+                <option value="tahan">Ketahanan (lari jauh, sepeda, dayung)</option>
+                <option value="regu">Beregu / intermiten (sepak bola, voli, basket)</option>
+                <option value="daya">Kekuatan / daya ledak (sprint, lompat)</option>
+                <option value="estetika">Estetika (senam, loncat indah)</option>
+                <option value="presisi">Presisi / teknik (panahan, menembak, bulu tangkis)</option>
+              </select></div>
+              <div class="field"><label for="p-sex">Jenis kelamin</label><select id="p-sex"><option value="L">Putra</option><option value="P">Putri</option></select></div>
+              <div class="field"><label for="p-age">Usia</label><select id="p-age"><option value="dewasa">18 tahun ke atas</option><option value="remaja">Di bawah 18 tahun</option></select></div>
+              <div class="field"><label for="p-fase">Fase latihan</label><select id="p-fase"><option value="umum">Persiapan umum</option><option value="khusus">Persiapan khusus</option><option value="kompetisi">Kompetisi</option><option value="transisi">Transisi</option></select></div>
+            </div>
+            <div id="p-kelas">
+              <h3>Untuk cabor kelas berat badan dan estetika</h3>
+              <div class="pd-row">
+                <div class="field"><label for="p-lim">Batas kelas (kg)</label><input id="p-lim" type="number" step="0.1"></div>
+                <div class="field"><label for="p-wi">Tanggal timbang resmi</label><input id="p-wi" type="date"></div>
+              </div>
+            </div>
+            <div class="pd-act"><button type="button" class="btn btn-primary" id="p-simpan">Simpan profil</button><span class="note" id="p-msg" role="status"></span></div>
+            <p class="note" style="margin-top:14px">Target energi, karbohidrat, dan protein harian dihitung di <a href="gizi.html#energi">kalkulator energi &amp; makro</a>.</p>
+          </div>
+        </div>
+
+        <details class="card pd-panduan">
+          <summary><b>Cara mengisi dengan benar</b><span class="refs-hint">Klik untuk membuka</span></summary>
+          <div class="pd-panduan-isi">
+            <div>
+              <h3>Cek pagi (3 menit)</h3>
+              <ol>
+                <li>Bangun, tetap berbaring 1 menit. Hitung nadi 60 detik penuh di pergelangan tangan.</li>
+                <li>Buang air kecil, lihat warnanya, cocokkan dengan warna 1–8.</li>
+                <li>Timbang dengan pakaian minim yang sama, sebelum makan dan minum.</li>
+                <li>Isi jam tidur, rasa haus, dan 7 pertanyaan perasaan.</li>
+              </ol>
+            </div>
+            <div>
+              <h3>Cek latihan (1 menit)</h3>
+              <ol><li>Tanya diri sendiri: "Seberat apa latihan tadi secara keseluruhan?" Pilih 0–10.</li><li>Isi durasi dalam menit. Satu sesi satu kali isi.</li></ol>
+              <h3>Hindari</h3>
+              <ul><li>Mengukur nadi setelah lama bermain HP atau minum kopi.</li><li>Menimbang setelah sarapan.</li><li>Mengisi semua angka 3 supaya cepat. Lebih baik kosongkan hari itu.</li></ul>
+            </div>
+            <div>
+              <h3>Arti warna</h3>
+              <p><span class="pd-pill pd-G">Hijau</span> latihan sesuai rencana.</p>
+              <p><span class="pd-pill pd-Y">Kuning</span> latihan disesuaikan, bicara dengan pelatih.</p>
+              <p><span class="pd-pill pd-R">Merah</span> fokus pemulihan, temui staf.</p>
+              <p class="note">14 hari pertama adalah masa baseline. Setelah itu atlet dibandingkan dengan dirinya sendiri.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="rujukan" style="padding-top:0">
+      <div class="wrap">
+        <details class="card refs">
+          <summary><h2>Sumber, cara hitung &amp; batasan</h2><span class="refs-hint">Klik untuk membuka</span></summary>
+          <div class="refs-body">
+            <h3>Cara hitung</h3>
+            <ul>
+              <li><b>Baseline pribadi:</b> rata-rata dan simpangan baku 28 hari sebelumnya (hari sakit tidak dihitung), dipakai setelah ada minimal 7 hari data. z = (nilai hari ini − rata-rata) ÷ simpangan baku, dengan simpangan baku minimal 5% dari rata-rata. Zona tiap aspek = yang lebih buruk antara ambang umum dan z-skor.</li>
+              <li><b>Kondisi harian:</b> jumlah 5 butir (segar, kualitas tidur, otot, stres, suasana hati; masing-masing 1–5, total 5–25). Kuning bila ada 1 jawaban bernilai 1 atau z &lt; −0,5; merah bila ≥2 jawaban bernilai 1 atau z &lt; −1.</li>
+              <li><b>Pemulihan:</b> nadi istirahat kuning bila z &gt; 0,5; merah bila z &gt; 1 atau ≥10 denyut di atas rata-rata. HRV memakai ln(RMSSD) rata-rata 7 hari; kuning bila z &lt; −0,5, merah bila z &lt; −1.</li>
+              <li><b>Tidur:</b> target ≥7 jam (dewasa) atau ≥8 jam (remaja). Kuning bila kurang ≤1 jam; merah bila kurang lebih dari itu atau &lt;7 jam dua malam berturut-turut.</li>
+              <li><b>Hidrasi (WUT):</b> warna urin 1–3 hijau, 4–5 kuning, ≥6 merah; BB pagi turun &gt;1% dari rata-rata 7 hari kuning, &gt;2% merah; haus ≥5. Dua tanda kuning, tiga tanda merah.</li>
+              <li><b>Beban latihan:</b> beban sesi = RPE (CR-10) × durasi (menit), dalam AU. ACWR = beban 7 hari ÷ rata-rata mingguan 28 hari (perlu ≥14 hari data dan ≥8 hari bersesi); kuning bila &gt;1,3 atau &lt;0,8, merah bila &gt;1,5. Monotoni = rata-rata harian ÷ simpangan baku 7 hari; kuning bila &gt;2. Untuk hitung sekali jalan, pakai kalkulator beban latihan di <a href="pengukuran.html">Pengukuran Lengkap</a>.</li>
+              <li><b>Mental:</b> kesiapan mental + ketenangan (masing-masing 1–5). Kuning bila ketenangan = 2, merah bila = 1, atau berdasarkan z-skor.</li>
+              <li><b>Status hari:</b> merah bila sakit/cedera atau ≥2 aspek merah; kuning bila 1 aspek merah atau ≥2 kuning; tiga hari kuning berturut-turut dianggap merah. Skor 0–100 = rata-rata berbobot (kondisi harian 25, pemulihan 20, tidur 15, mental 15, beban 15, hidrasi 10) dengan hijau 100, kuning 60, merah 20.</li>
+              <li><b>Berat badan (kelas tanding, dewasa):</b> laju turun = (rata-rata BB minggu lalu − minggu ini) ÷ minggu lalu. Aman ≤0,7%/minggu, cukup cepat 0,7–1,4%, terlalu cepat &gt;1,4%.</li>
+              <li><b>Ringkasan eksekutif:</b> dikirim ke email pelanggan setiap kali satu periode langganan 30 hari selesai: kepatuhan pengisian, jumlah hari hijau/kuning/merah, skor rata-rata dan arahnya, nadi, tidur, berat badan, beban mingguan, dan aspek yang paling sering merah.</li>
+            </ul>
+            <h3>Batasan</h3>
+            <ul>
+              <li>Skor kesiapan adalah alat bantu pemantauan, bukan diagnosis. Keputusan medis tetap oleh dokter tim.</li>
+              <li>Penilaian personal baru stabil setelah sekitar 14 hari pengisian rutin. Kepatuhan pengisian di bawah 60% membuat hasil kurang andal.</li>
+              <li>ACWR tidak dapat memprediksi cedera secara mandiri (Impellizzeri 2020); gunakan bersama penilaian pelatih.</li>
+              <li>Warna urin dipengaruhi vitamin B, obat, dan makanan tertentu. Atlet remaja tidak diberi target penurunan berat badan.</li>
+            </ul>
+            <h3>Rujukan</h3>
+            <ol>
+              <li>Hooper SL, Mackinnon LT. Monitoring overtraining in athletes. <em>Sports Med</em>. 1995;20(5):321–7. McLean BD, dkk. Neuromuscular, endocrine, and perceptual fatigue responses during different length between-match microcycles in professional rugby league players. <em>Int J Sports Physiol Perform</em>. 2010;5(3):367–83.</li>
+              <li>Saw AE, Main LC, Gastin PB. Monitoring the athlete training response: subjective self-reported measures trump commonly used objective measures. <em>Br J Sports Med</em>. 2016;50(5):281–91.</li>
+              <li>Plews DJ, Laursen PB, Stanley J, Kilding AE, Buchheit M. Training adaptation and heart rate variability in elite endurance athletes. <em>Sports Med</em>. 2013;43(9):773–81. Buchheit M. Monitoring training status with HR measures: do all roads lead to Rome? <em>Front Physiol</em>. 2014;5:73.</li>
+              <li>Foster C. Monitoring training in athletes with reference to overtraining syndrome. <em>Med Sci Sports Exerc</em>. 1998;30(7):1164–8. Foster C, dkk. A new approach to monitoring exercise training. <em>J Strength Cond Res</em>. 2001;15(1):109–15.</li>
+              <li>Gabbett TJ. The training–injury prevention paradox. <em>Br J Sports Med</em>. 2016;50:273–80. Impellizzeri FM, dkk. Acute:chronic workload ratio: conceptual issues and fundamental pitfalls. <em>Int J Sports Physiol Perform</em>. 2020;15(6):907–13.</li>
+              <li>Cheuvront SN, Kenefick RW. Am I drinking enough? Yes, no, and maybe. <em>J Am Coll Nutr</em>. 2016;35(2):185–92. Armstrong LE, dkk. Urinary indices of hydration status. <em>Int J Sport Nutr</em>. 1994;4:265–79.</li>
+              <li>Hirshkowitz M, dkk. National Sleep Foundation's sleep time duration recommendations. <em>Sleep Health</em>. 2015;1(1):40–3. Walsh NP, dkk. Sleep and the athlete: narrative review and 2021 expert consensus recommendations. <em>Br J Sports Med</em>. 2021;55:356–68.</li>
+              <li>Ricci AA, dkk. International Society of Sports Nutrition position stand: nutrition and weight cut strategies for mixed martial arts and other combat sports. <em>J Int Soc Sports Nutr</em>. 2025;22(1). Garthe I, dkk. Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. <em>Int J Sport Nutr Exerc Metab</em>. 2011;21(2):97–104.</li>
+            </ol>
+            <p class="disclaimer">Disusun oleh Assoc. Prof. Dr. Mury Kuswari, S.Pd., M.Si (Universitas Esa Unggul). Hasil bersifat edukatif dan tidak menggantikan pemeriksaan oleh tenaga kesehatan.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+
+  <script src="config.js"></script>
+  <script src="assets/js/main.js?v=2026q"></script>
+  <script src="assets/js/pendampingan-engine.js?v=1"></script>
+  <script src="assets/js/pendampingan.js?v=1"></script>
+</body>
+</html>

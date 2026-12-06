@@ -116,6 +116,7 @@ function matikanDemo() { PropertiesService.getScriptProperties().deleteProperty(
 const PAKET = [
   { id: 'cek-profil', nama: 'Cek profil & pengukuran lengkap', harga: 50000, deskripsi: 'Membuka semua kalkulator Pengukuran Lengkap dan menyimpan hasilnya di profil klien. Tanpa konsultasi.' },
   { id: 'ringkasan', nama: 'Executive summary & rekomendasi', harga: 250000, deskripsi: 'Telaah hasil pengukuran lengkap oleh Dr. Mury: ringkasan eksekutif dan rekomendasi tertulis.' },
+  { id: 'damping-bulanan', nama: 'Pendampingan atlet bulanan', harga: 75000, deskripsi: 'Langganan 30 hari Pendampingan Atlet: cek kesiapan harian, dasbor tim, tautan isian atlet, dan ringkasan eksekutif bulanan via email.' },
   { id: 'konsul-telp', nama: 'Konsultasi detail via chat/telepon', harga: 999000, deskripsi: 'Konsultasi detail dengan Dr. Mury melalui chat atau telepon, termasuk pembahasan hasil pengukuran dan rencana gizi.' },
   { id: 'paket-4', nama: 'Pendampingan 4 minggu', harga: 750000, deskripsi: '2 sesi video call, evaluasi mingguan via WhatsApp, penyesuaian program tiap 2 minggu.' },
   { id: 'paket-12', nama: 'Pendampingan 12 minggu', harga: 1800000, deskripsi: '6 sesi video call, evaluasi mingguan, periodisasi gizi sampai kompetisi.' }
@@ -150,9 +151,11 @@ const KOLOM_TANYA = ['ID', 'Dibuat', 'Email', 'Nama', 'ID klien praktisi', 'Topi
 const TOPIK_AKSES = 'Akses pengukuran lengkap';
 const TOPIK_RINGKASAN = 'Executive summary & rekomendasi';
 const TOPIK_TELP = 'Konsultasi detail via chat/telepon';
+// Pendampingan Atlet (pendampingan.html, Pendampingan.gs): langganan 30 hari, aktif bila permintaan gratis/lunas.
+const TOPIK_DAMPING = 'Langganan pendampingan atlet';
 const KOLOM_UKUR = ['ID', 'Waktu', 'Email', 'Nama', 'ID klien praktisi', 'Nama klien praktisi', 'Modul', 'Ringkasan', 'Data (JSON)'];
 const MAX_UKUR_HARI = 40;
-const TOPIK = [TOPIK_AKSES, TOPIK_RINGKASAN, TOPIK_TELP, 'Performa & persiapan kompetisi', 'Komposisi tubuh (turun lemak / naik otot)', 'Membuat berat badan kelas tanding', 'Menu & pola makan harian', 'Suplemen', 'Cedera, pemulihan, atau keluhan kesehatan', 'Program untuk tim / klien', 'Lainnya'];
+const TOPIK = [TOPIK_AKSES, TOPIK_RINGKASAN, TOPIK_TELP, TOPIK_DAMPING, 'Performa & persiapan kompetisi', 'Komposisi tubuh (turun lemak / naik otot)', 'Membuat berat badan kelas tanding', 'Menu & pola makan harian', 'Suplemen', 'Cedera, pemulihan, atau keluhan kesehatan', 'Program untuk tim / klien', 'Lainnya'];
 
 const KOLOM_KLIEN = ['Email', 'Nama lengkap', 'Jenis kelamin', 'Tanggal lahir', 'Asal', 'WhatsApp', 'Cabang olahraga', 'Level', 'Terdaftar', 'Terakhir masuk', 'Jumlah konsultasi', 'Folder klien', 'Peran', 'Profesi & lisensi', 'Foto'];
 const KOLOM_KONS = ['ID', 'Waktu', 'Email', 'Nama', 'Cabang olahraga', 'Tujuan', 'Fase', 'BB (kg)', 'TB (cm)', '% lemak', 'FFM (kg)', 'Energi rata-rata (kkal)', 'KH rata-rata (g)', 'Protein (g)', 'Lemak (g)', 'EA (kkal/kg FFM)', 'Laju keringat (L/jam)', 'Tujuan konsultasi', 'Laporan', 'Data (JSON)', 'ID klien praktisi', 'Nama klien praktisi'];
@@ -181,6 +184,11 @@ function konsultasi_(d) {
     case 'kons-bayar-dompet': return konsBayarDompet_(d);
     case 'kons-konfirmasi': return konsKonfirmasi_(d);
     case 'kons-verifikasi': return konsVerifikasi_(d);
+    case 'kons-damping':
+    case 'kons-damping-simpan':
+    case 'kons-damping-tautan':
+    case 'kons-damping-atlet':
+    case 'kons-damping-atlet-simpan': return damping_(d); // Pendampingan.gs
     case 'kons-daftar': return konsDaftar_(d);           // Pendaftaran.gs
     case 'kons-daftar-admin': return konsDaftarAdmin_(d); // Pendaftaran.gs
     default: return { ok: false, pesan: 'Permintaan tidak dikenali.' };
@@ -702,7 +710,7 @@ function konsAdmin_(d) {
     out.push({ jenis: 'klien-praktisi', id: k.id, praktisiEmail: pem, praktisiNama: prak ? prak.nama : pem, email: k.email, nama: k.nama, jk: k.jk, tglLahir: k.tglLahir, wa: k.wa, cabor: k.cabor, caborLain: k.caborLain, level: k.level, catatan: k.catatan, terdaftar: String(k.dibuat), adaFoto: !!k.foto, folder: k.folder,
       riwayat: ringkasR((semua[pem] || {})[k.id] || []) });
   });
-  return { ok: true, peserta: out, pembayaran: semuaBayar_(), permintaan: semuaTanya_(), pengukuran: semuaUkur_(), paket: PAKET, bayarAktif: !!kunciMidtrans_(), dibuat: waktu_() };
+  return { ok: true, peserta: out, pembayaran: semuaBayar_(), permintaan: semuaTanya_(), pengukuran: semuaUkur_(), langganan: semuaLangganan_(), paket: PAKET, bayarAktif: !!kunciMidtrans_(), dibuat: waktu_() };
 }
 
 function cariKlienDariBaris_(email, r) {
@@ -838,6 +846,7 @@ function terapkanStatus_(orderId, m) {
     const t = tid ? cariTanya_(tid) : null;
     if (t && t.data.status === 'menunggu-bayar') {
       setTanya_(t.baris, { 'Status': 'lunas' });
+      if (t.data.topik === TOPIK_DAMPING) { try { langgananDamping_(t.data.email); } catch (e) { console.error(e); } return row; } // catat periode 30 hari sekarang
       try { kirimEmail_({ to: KONS.EMAIL_PEMILIK, name: 'Konsultasi Gizi murykuswari.com', demo: isDemo_(t.data.email), subject: 'Siap dijawab (lunas): ' + t.data.topik + ' – ' + t.data.nama, htmlBody: '<p>Permintaan dari <b>' + esc_(t.data.nama) + '</b> sudah dibayar dan siap Anda jawab di dashboard.</p><p><i>' + esc_(t.data.pertanyaan) + '</i></p><p>https://murykuswari.com/dashboard.html</p>' }); } catch (e) { console.error(e); }
     }
   }
@@ -847,10 +856,11 @@ function terapkanStatus_(orderId, m) {
 function kabariLunas_(r) {
   const email = String(r[2]).replace(/^'/, ''), nama = String(r[3]).replace(/^'/, ''), paket = String(r[4]).replace(/^'/, '');
   const rp = 'Rp' + Number(r[5]).toLocaleString('id-ID');
-  const jadwal = KONS.JADWAL_URL ? '<p>Pilih jadwal sesi Anda di sini: <a href="' + KONS.JADWAL_URL + '">' + KONS.JADWAL_URL + '</a></p>' : '<p>Tim Dr. Mury akan menghubungi Anda melalui email atau WhatsApp dalam 1×24 jam untuk menjadwalkan sesi.</p>';
+  const damping = paket === (PAKET.filter(function (p) { return p.id === PAKET_DAMPING_ID; })[0] || {}).nama;
+  const jadwal = damping ? '<p>Langganan <b>Pendampingan Atlet</b> Anda aktif ' + DAMPING.HARI + ' hari. Mulai pantau atlet di <a href="' + DAMPING.HALAMAN + '">' + DAMPING.HALAMAN + '</a>; ringkasan eksekutif dikirim ke email ini di akhir periode.</p>' : KONS.JADWAL_URL ? '<p>Pilih jadwal sesi Anda di sini: <a href="' + KONS.JADWAL_URL + '">' + KONS.JADWAL_URL + '</a></p>' : '<p>Tim Dr. Mury akan menghubungi Anda melalui email atau WhatsApp dalam 1×24 jam untuk menjadwalkan sesi.</p>';
   try {
     kirimEmail_({ to: email, replyTo: KONS.EMAIL_PEMILIK, name: 'Konsultasi Gizi murykuswari.com', subject: 'Pembayaran diterima – ' + paket,
-      htmlBody: '<p>Halo ' + esc_(nama) + ',</p><p>Pembayaran <b>' + esc_(paket) + '</b> sebesar <b>' + rp + '</b> (order ' + esc_(r[0]) + ') sudah kami terima dan terverifikasi.</p>' + jadwal + '<p>Sambil menunggu, perbarui data asesmen Anda di <a href="' + KONS.SITUS + '">' + KONS.SITUS + '</a> agar sesi lebih efektif.</p><p>Salam,<br>Assoc. Prof. Dr. Mury Kuswari</p>' });
+      htmlBody: '<p>Halo ' + esc_(nama) + ',</p><p>Pembayaran <b>' + esc_(paket) + '</b> sebesar <b>' + rp + '</b> (order ' + esc_(r[0]) + ') sudah kami terima dan terverifikasi.</p>' + jadwal + (damping ? '' : '<p>Sambil menunggu, perbarui data asesmen Anda di <a href="' + KONS.SITUS + '">' + KONS.SITUS + '</a> agar sesi lebih efektif.</p>') + '<p>Salam,<br>Assoc. Prof. Dr. Mury Kuswari</p>' });
     kirimEmail_({ to: KONS.EMAIL_PEMILIK, replyTo: email, name: 'Konsultasi Gizi murykuswari.com', subject: 'LUNAS: ' + paket + ' – ' + nama,
       htmlBody: '<p><b>' + esc_(nama) + '</b> (' + esc_(email) + ') membayar <b>' + esc_(paket) + '</b> ' + rp + '. Order ' + esc_(r[0]) + ', metode ' + esc_(r[7]) + '.</p><p>Catatan klien: ' + esc_(r[10]) + '</p><p>Lihat profil dan riwayatnya di dashboard: https://murykuswari.com/dashboard.html</p>' });
   } catch (e) { console.error(e); }
@@ -1083,6 +1093,11 @@ function konsTanya_(d) {
     if (ak === 'aktif') return { ok: false, pesan: 'Akses Pengukuran Lengkap Anda sudah aktif.' };
     if (ak === 'menunggu' || ak === 'menunggu-bayar') return { ok: false, pesan: 'Permintaan akses Anda sudah diajukan dan sedang diproses.' };
   }
+  if (topik === TOPIK_DAMPING) {
+    const lg = langgananDamping_(email);
+    if (lg.proses) return { ok: false, pesan: 'Permintaan langganan Anda sudah diajukan dan sedang diproses.' };
+    if (lg.status === 'aktif' && !lg.bolehPerpanjang) return { ok: false, pesan: 'Langganan masih aktif sampai ' + lg.berakhirTeks + '. Perpanjangan dapat diajukan ' + DAMPING.PERPANJANG_HARI + ' hari sebelum berakhir.' };
+  }
   const terbuka = daftarTanya_(email).filter(function (t) { return t.status === 'menunggu-keputusan'; }).length;
   if (terbuka >= 3) return { ok: false, pesan: 'Masih ada 3 permintaan yang menunggu ditinjau. Mohon tunggu jawabannya.' };
   const klienId = bersih_(d.klienId, 40);
@@ -1114,7 +1129,9 @@ function konsPutus_(d) {
   if (d.jenis === 'gratis') {
     nilai = { 'Status': 'gratis', 'Jenis': 'gratis', 'Paket': '', 'Harga (Rp)': 0, 'Catatan admin': catatan };
     subjek = 'Konsultasi Anda diterima (gratis)';
-    isi = '<p>Permintaan konsultasi Anda tentang <b>' + esc_(t.data.topik) + '</b> diterima tanpa biaya. Jawaban akan dikirim melalui email dan dapat dilihat di ' + KONS.SITUS + '.</p>';
+    isi = t.data.topik === TOPIK_DAMPING
+      ? '<p>Langganan <b>Pendampingan Atlet</b> Anda aktif tanpa biaya selama ' + DAMPING.HARI + ' hari. Mulai pantau atlet di <a href="' + DAMPING.HALAMAN + '">' + DAMPING.HALAMAN + '</a>. Ringkasan eksekutif dikirim ke email ini di akhir periode.</p>'
+      : '<p>Permintaan konsultasi Anda tentang <b>' + esc_(t.data.topik) + '</b> diterima tanpa biaya. Jawaban akan dikirim melalui email dan dapat dilihat di ' + KONS.SITUS + '.</p>';
   } else if (d.jenis === 'berbayar') {
     const pk = PAKET.filter(function (p) { return p.id === d.paket; })[0];
     const harga = Math.round(Number(d.harga || (pk && pk.harga) || 0));
