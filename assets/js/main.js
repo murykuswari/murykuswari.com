@@ -56,6 +56,7 @@
               ${email ? `<a href="akun.html"><b>Dashboard saya</b><small>Grafik perkembangan &amp; kartu profil untuk posting</small></a>` : ""}
               <a href="konsultasi/"><b>Masuk sebagai klien</b><small>Atlet, individu, pelatih &amp; ahli gizi</small></a>
               <a href="pengukuran.html"><b>Pengukuran Lengkap</b><small>Profil performa lengkap untuk klien terdaftar</small></a>
+              <a href="pendampingan.html"><b>Pendampingan Atlet</b><small>Cek kesiapan harian atlet · langganan Rp75.000/bulan</small></a>
               <a href="pendaftaran/"><b>Daftar klien baru</b><small>Belum punya akun? Daftar konsultasi Atlet atau Wellness Korporat</small></a>
               <a href="dashboard.html"><b>Masuk sebagai admin</b><small>Dashboard pengelola</small></a>
             </div>
@@ -138,6 +139,7 @@
               <li><a href="gizi.html">Atlet &amp; Fitness</a></li>
               <li><a href="adi.html">Indeks Kualitas Diet Atlet</a></li>
               <li><a href="pengukuran.html">Pengukuran Lengkap</a></li>
+              <li><a href="pendampingan.html">Pendampingan Atlet</a></li>
               <li><a href="wellness.html">Kalkulator Wellness Korporat</a></li>
               <li><a href="konsultasi/">Konsultasi Gizi Personal</a></li>
               <li><a href="${S.cv}" download>Unduh CV / Profil</a></li>
