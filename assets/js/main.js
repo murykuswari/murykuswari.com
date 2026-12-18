@@ -24,15 +24,13 @@
   const KAT_ICON = { Internasional: "globe", Media: "mic", Narasumber: "mic", Pengabdian: "heart", Mengajar: "book", Penghargaan: "trophy", "Pendampingan Atlet": "run" };
 
   const NAV = [
-    ["index.html", "Beranda"],
-    ["kegiatan.html", "Kegiatan"],
-    ["pembicara.html", "Pembicara"],
-    ["publikasi.html", "Karya Ilmiah"],
-    ["berita.html", "Berita"],
-    ["unduhan.html", "Unduhan"],
-    ["gizi.html", "Atlet & Fitness"],
-    ["wellness.html", "Wellness Korporat"],
-    ["konsultasi/", "Konsultasi"]
+    ["profil.html", "Profil"],
+    ["layanan.html", "Layanan"],
+    ["publikasi.html", "Riset"],
+    ["insight.html", "Artikel"],
+    ["berita.html", "Media"],
+    ["layanan.html#alat", "Alat digital"],
+    ["en.html", "EN"]
   ];
 
   function currentPage() {
@@ -79,7 +77,7 @@
           ${NAV.map(([href, label]) => `<a href="${href}"${href === cur ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
           ${menuAkun()}
           <button class="theme-toggle" type="button" aria-label="Ganti tema terang/gelap"></button>
-          <a class="btn btn-primary btn-sm" href="${S.cv}" download>${ICON.download} Unduh CV</a>
+          <a class="btn btn-primary btn-sm" href="pembicara.html">Undang saya</a>
         </nav>
       </div>`;
     const nav = el.querySelector(".nav");
@@ -88,7 +86,7 @@
       const open = nav.classList.toggle("open");
       tog.setAttribute("aria-expanded", open);
     });
-    nav.addEventListener("click", (e) => { if (e.target.closest("a")) nav.classList.remove("open"); });
+    nav.addEventListener("click", (e) => { if (e.target.closest("a")) { nav.classList.remove("open"); tog.setAttribute("aria-expanded","false"); } });
     setupTheme(el.querySelector(".theme-toggle"));
     const akun = el.querySelector(".nav-akun");
     document.addEventListener("click", (e) => { if (akun.open && !akun.contains(e.target)) akun.open = false; });
@@ -124,7 +122,7 @@
           <div>
             <a class="brand" href="index.html" style="color:#fff"><img class="brand-logo" src="assets/img/logo-mk.svg?v=6" alt="" width="40" height="40"><span>Mury Kuswari<small style="color:#9fb3c8">${S.tagline}</small></span></a>
             <p class="foot-nama">${S.nama}</p>
-            <p class="foot-sign">Standar dunia. Untuk Merah Putih.</p>
+            <p class="foot-sign">Dari riset untuk prestasi Indonesia.</p>
             <p style="max-width:420px">Menghubungkan riset gizi olahraga dengan prestasi atlet, kebugaran pekerja, dan kesehatan masyarakat Indonesia.</p>
             <a class="foot-ueu" href="https://www.esaunggul.ac.id" target="_blank" rel="noopener"><img src="assets/img/logo-esaunggul.png" alt="Universitas Esa Unggul" width="170" height="96"></a>
           </div>
@@ -157,7 +155,7 @@
         </div>
         <div class="foot-bottom">
           <span>© ${year} Mury Kuswari. Seluruh hak cipta dilindungi.</span>
-          <span><a href="input.html">Panduan update konten</a></span>
+          <span><a href="informasi.html">Data &amp; layanan</a> · <a href="media-kit.html">Kontak media</a></span>
         </div>
       </div>`;
   }
@@ -287,13 +285,9 @@
         <h3>${esc(k.judul)}</h3>
         ${k.peran ? `<div class="role">${esc(k.peran)}</div>` : ""}
         ${opts.short ? "" : `<p class="desc">${esc(k.deskripsi || "")}</p>`}
-        ${opts.short || !k.caption ? "" : `<details>
-            <summary style="cursor:pointer;font-weight:700;font-size:.88rem;color:var(--blue)">Caption media sosial</summary>
-            <div class="caption-box" id="${capId}">${esc(k.caption)}<div class="tags">${esc(hashtagText(k))}</div></div>
-          </details>`}
         <div class="act-actions">
           ${opts.short ? `<a class="btn btn-ghost btn-sm" href="kegiatan.html#${esc(k.id)}">Selengkapnya</a>` : ""}
-          ${!opts.short && k.caption ? `<button class="btn btn-ghost btn-sm" data-copy-caption="${esc(k.id)}">${ICON.copy} Salin caption</button>` : ""}
+          ${!opts.short ? `<button class="btn btn-ghost btn-sm" data-share-event="${esc(k.id)}">Salin tautan</button>` : ""}
           ${k.dokumentasi ? `<a class="btn btn-ghost btn-sm" href="${esc(k.dokumentasi)}" target="_blank" rel="noopener">${ICON.link} Dokumentasi</a>` : ""}
         </div>
       </div>
@@ -347,6 +341,8 @@
 
   function bindCopyCaption(root, list) {
     root.addEventListener("click", (e) => {
+      const share = e.target.closest("[data-share-event]");
+      if (share) return copyText(new URL("kegiatan.html#" + encodeURIComponent(share.dataset.shareEvent), document.baseURI).href);
       const b = e.target.closest("[data-copy-caption]");
       if (!b) return;
       const k = list.find((x) => x.id === b.dataset.copyCaption);
