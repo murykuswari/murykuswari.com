@@ -30,7 +30,8 @@
     ["insight.html", "Artikel"],
     ["berita.html", "Media"],
     ["layanan.html#alat", "Alat digital"],
-    ["en.html", "EN"]
+    ["kontak.html", "Kontak"],
+    [({"layanan.html":"services.html","publikasi.html":"research.html","pembicara.html":"speaking.html"})[location.pathname.split("/").pop()] || "en.html", "EN"]
   ];
 
   function currentPage() {
@@ -65,6 +66,13 @@
     const el = document.getElementById("site-header");
     if (!el) return;
     const cur = currentPage();
+    if(document.documentElement.lang==="en"){
+      el.className="site-header";
+      el.innerHTML=`<div class="wrap"><a class="brand" href="en.html"><img class="brand-logo" src="assets/img/logo-mk.svg" alt="" width="40" height="40">Mury Kuswari</a><button class="menu-toggle" aria-label="Menu" aria-expanded="false">${ICON.menu}</button><nav class="nav" aria-label="Primary"><a href="en.html">Profile</a><a href="research.html">Research</a><a href="services.html">Services</a><a href="speaking.html">Speaking</a><a href="${({"services.html":"layanan.html","research.html":"publikasi.html","speaking.html":"pembicara.html"})[cur] || "index.html"}">ID</a><a class="btn btn-primary btn-sm" href="mailto:mury@esaunggul.ac.id">Contact</a></nav></div>`;
+      const button=el.querySelector("button");
+      button.onclick=()=>button.setAttribute("aria-expanded",el.querySelector("nav").classList.toggle("open"));
+      return;
+    }
     el.className = "site-header";
     el.innerHTML = `
       <div class="wrap">
@@ -129,7 +137,7 @@
           <div>
             <h4>Jelajahi</h4>
             <ul>
-              <li><a href="kegiatan.html">Kabar Kegiatan</a></li>
+              <li><a href="bio.html">Tautan cepat</a></li><li><a href="dampak.html">Studi kasus</a></li><li><a href="kontak.html">Kerja sama</a></li><li><a href="insight.html#berlangganan">Ikuti artikel</a></li><li><a href="kegiatan.html">Kabar Kegiatan</a></li>
               <li><a href="pembicara.html">Portofolio Pembicara</a></li>
               <li><a href="publikasi.html">Penelitian, Buku &amp; Abdimas</a></li>
               <li><a href="berita.html">Berita &amp; Liputan Media</a></li>
@@ -417,9 +425,29 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     renderHeader();
-    renderFooter();
-    renderFab();
+    if(document.documentElement.lang==="en"){
+      document.getElementById("site-footer").innerHTML='<div class="wrap mkband">Dr. Mury Kuswari · <a href="mailto:mury@esaunggul.ac.id">mury@esaunggul.ac.id</a> · <a href="index.html">Bahasa Indonesia</a></div>';
+    } else {
+      renderFooter();
+      if(!["kontak.html","bio.html"].includes(currentPage()))renderFab();
+    }
     document.querySelectorAll("[data-cv]").forEach((a) => { a.href = S.cv; a.setAttribute("download", ""); });
     revealOnScroll();
   });
 })();
+
+// Only fixed interaction categories. No form fields, emails or destination URLs.
+if(document.querySelector('main.mk') || /pembicara|berita|publikasi/.test(location.pathname)){
+  const record = action => (window.dataLayer ||= []).push({event:'mk_action',action});
+  document.addEventListener('click', e=>{
+    const a=e.target.closest('a');
+    if(!a)return;
+    const path=a.pathname.split('/').pop();
+    if(a.protocol==='mailto:') record('email_open');
+    else if(a.hostname==='wa.me')record('whatsapp_open');
+    else if(path.endsWith('.pdf'))record('pdf_open');
+    else if(path==='kontak.html')record('brief_open');
+    else if(path==='feed.xml')record('feed_open');
+  });
+  document.querySelectorAll('video').forEach(v=>v.addEventListener('play',()=>record('profile_play'),{once:true}));
+}
