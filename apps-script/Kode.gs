@@ -41,6 +41,7 @@ function doGet() {
 function doPost(e) {
   try {
     const d = JSON.parse((e.postData && e.postData.contents) || '{}');
+    if (String(d.aksi || '').indexOf('mk3-') === 0) return json_(mk3Api_(d));
     if (String(d.aksi || '').indexOf('kons-') === 0) return json_(konsultasi_(d)); // Konsultasi.gs
     if (!d.aksi && d.order_id && d.signature_key && typeof midtransNotif_ === 'function') return json_(midtransNotif_(d)); // notifikasi Midtrans
     if (d.aksi === 'kirim') return json_(kirim_(d));

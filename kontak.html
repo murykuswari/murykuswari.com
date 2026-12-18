@@ -17,15 +17,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=mk261219b">
-  </head>
+  <link rel="stylesheet" href="assets/css/style.css?v=mk261219c">
+  <script defer src="assets/js/measure.js?v=3"></script></head>
 <body><header id="site-header"></header>
 <main class="mk"><div class="mkintro"><div class="wrap"><b class="mklabel">Dr. Mury Kuswari</b><h1>Rencanakan kerja sama</h1><p>Siapkan pesan untuk Dr. Mury Kuswari. Anda bisa memeriksa dan mengubahnya sebelum mengirim.</p></div></div>
 <div class="wrap request"><form id="brief"><label>Tujuan<select id="kind"><option value="seminar">Seminar atau pelatihan</option><option value="perusahaan">Program perusahaan</option><option value="atlet">Pendampingan atlet</option><option value="riset">Kerja sama riset</option><option value="media">Wawancara media</option></select></label>
 <label>Nama atau institusi<input id="who" required maxlength="90" placeholder="Nama panitia, klub, atau organisasi"></label>
 <label>Waktu dan lokasi<input id="when" maxlength="110" placeholder="Tanggal, zona waktu, kota atau daring"></label>
 <label>Gambaran kebutuhan<textarea rows="4" required maxlength="600" id="what" placeholder="Topik, tujuan, jumlah peserta dan durasi"></textarea></label>
-<p>Hindari data kesehatan, identitas atlet, dan kode masuk. Isian hanya diolah di perangkat ini. Tautan email dan WhatsApp akan membawa isi pesan ke aplikasi pilihan Anda.</p>
+<p>Hindari data kesehatan, identitas atlet, dan kode masuk. Pratinjau dibuat di perangkat ini. Pilih kirim ke pengelola jika ingin permintaan dicatat untuk tindak lanjut. Tautan email dan WhatsApp akan membawa isi pesan ke aplikasi pilihan Anda.</p>
 <button class="mkbtn" type="submit">Siapkan pesan →</button></form>
-<div><b class="mklabel">Pratinjau pesan</b><p id="draft" aria-live="polite">Setelah mengisi formulir, periksa pesan di sini. Anda yang memilih kapan mengirimkannya.</p><div id="send" hidden><div class="mkact"><a class="mkbtn" id="email">Buka email ↗</a><a class="mkbtn" id="wa" rel="noreferrer" target="_blank">Buka WhatsApp ↗</a><button type="button" class="mkbtn" id="copy">Salin</button></div></div><hr><p>Kontak langsung</p><a href="mailto:mury@esaunggul.ac.id">mury@esaunggul.ac.id</a></div></div>
-<script src="assets/js/brief.js" defer></script></main><footer id="site-footer"></footer><script src="config.js"></script><script src="assets/js/main.js?v=mk261219b"></script></body></html>
+<div><b class="mklabel">Pratinjau pesan</b><p id="draft" aria-live="polite">Setelah mengisi formulir, periksa pesan di sini. Pilih Kirim permintaan, email, atau WhatsApp.</p><div id="send" hidden><form class="mkform" id="savelead"><h3>Kirim ke pengelola</h3><label>Email untuk dihubungi<input type="email" required maxlength="200" autocomplete="email" id="leadmail"></label><input id="trap" class="mk-hidden" tabindex="-1" aria-hidden="true" autocomplete="off" type="text"><label class="mkcheck"><input type="checkbox" required id="leadok"> Saya mengizinkan pengelola menyimpan permintaan dan email untuk menindaklanjuti kerja sama ini.</label>
+<a href="informasi.html">Penggunaan data</a><button id="leadbtn" class="mkbtn" type="submit">Kirim permintaan →</button></form><p id="leadstatus" role="status"></p><p>Atau hubungi langsung tanpa pencatatan melalui formulir</p><div class="mkact"><a class="mkbtn" id="email">Buka email ↗</a><a class="mkbtn" id="wa" rel="noreferrer" target="_blank">Buka WhatsApp ↗</a><button type="button" class="mkbtn" id="copy">Salin</button></div></div><hr><p>Kontak langsung</p><a href="mailto:mury@esaunggul.ac.id">mury@esaunggul.ac.id</a></div></div>
+<script src="assets/js/brief.js?v=3" defer></script></main><footer id="site-footer"></footer><script src="config.js"></script><script src="assets/js/main.js?v=mk261219c"></script><script src="assets/js/marketing.js?v=3"></script></body></html>

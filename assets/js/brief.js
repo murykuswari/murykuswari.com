@@ -4,7 +4,7 @@
   const requested = new URLSearchParams(location.search).get('jenis');
   if ([...kind.options].some(o=>o.value===requested)) kind.value=requested;
   el('brief').addEventListener('input',()=>{
-    el('send').hidden=true;
+    el('send').hidden=true; el('leadok').checked=false;
     el('draft').textContent='Siapkan kembali pesan setelah mengubah isian.';
     for (const id of ['who','what']) el(id).setCustomValidity('');
   });
@@ -20,7 +20,7 @@
     el('wa').hidden=!window.SITE.whatsapp;
     el('wa').href=window.MK.waLink(msg);
     el('send').hidden=false;
-    el('email').focus();
+    el('leadmail').focus();
   });
   el('copy').onclick=()=>window.MK.copyText(el('draft').textContent);
 })();

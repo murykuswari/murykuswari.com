@@ -429,7 +429,7 @@
       document.getElementById("site-footer").innerHTML='<div class="wrap mkband">Dr. Mury Kuswari · <a href="mailto:mury@esaunggul.ac.id">mury@esaunggul.ac.id</a> · <a href="index.html">Bahasa Indonesia</a></div>';
     } else {
       renderFooter();
-      if(!["kontak.html","bio.html"].includes(currentPage()))renderFab();
+      if(!["kontak.html","bio.html","prospek.html","langganan.html"].includes(currentPage()))renderFab();
     }
     document.querySelectorAll("[data-cv]").forEach((a) => { a.href = S.cv; a.setAttribute("download", ""); });
     revealOnScroll();
@@ -438,7 +438,7 @@
 
 // Only fixed interaction categories. No form fields, emails or destination URLs.
 if(document.querySelector('main.mk') || /pembicara|berita|publikasi/.test(location.pathname)){
-  const record = action => (window.dataLayer ||= []).push({event:'mk_action',action});
+  const record = action => window.mkTrack?.(action);
   document.addEventListener('click', e=>{
     const a=e.target.closest('a');
     if(!a)return;

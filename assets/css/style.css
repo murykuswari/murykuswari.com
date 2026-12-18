@@ -1739,3 +1739,24 @@ body:has(main.mk) .fab{position:static;margin:15px auto}
 .mkfilm details{font-size:.94rem}
 .mkintro .mkact+.mkact a{background:transparent;color:white;border:none;padding:0 15px 0 0;text-decoration:underline;text-underline-offset:5px}
 #film{scroll-margin-top:65px}
+
+.measure{position:fixed;bottom:16px;left:16px;width:min(420px,calc(100% - 32px));background:var(--surface);color:var(--ink);padding:17px;border:1px solid var(--muted);border-radius:14px;box-shadow:var(--shadow);z-index:110;font-size:15px}
+.measure p{margin:0 0 12px}.measure button,.mksettings{border:1px solid var(--muted);color:var(--ink);background:var(--surface);border-radius:8px;padding:10px 17px;font:inherit;cursor:pointer;margin-right:10px}
+.mksettings{display:block;margin:14px auto 28px;font-size:.92rem}
+.mkform,.crmblock label{display:grid;gap:12px;max-width:620px}
+.mkform .mk-hidden{display:none}
+.mkform .mkcheck{display:flex;align-items:flex-start;gap:10px;font-weight:400}
+.mkcheck input[type=checkbox]{width:19px;min-width:19px;height:19px;margin-top:4px}
+.mkform input[type=email],.crmblock :is(input,select,textarea){display:block;width:100%;min-width:0;min-height:46px;background:var(--surface);color:var(--ink);border:1px solid var(--muted);padding:11px;font:inherit;border-radius:8px}
+.mkform .mkbtn,.crmblock .mkbtn{background:#ff9857;color:#081f34;justify-self:start}
+.mkform button:disabled,.crmblock button:disabled{opacity:.63;cursor:default}
+.crmblock{padding-block:36px}.crmblock section{padding:14px 0}.crmblock p,.mkform p,[role=status]{margin:14px 0}
+.crmactions,#metrics{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:16px 0}
+#metrics div,#records details{padding:17px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow-wrap:anywhere}
+#metrics strong{display:block;font-size:2rem}#records summary{cursor:pointer;font-weight:600}#records label{margin-block:15px}
+#crm[hidden],.mkform[hidden],.measure[hidden],#mkconfirm[hidden]{display:none}
+@media print{.measure,.mksettings,.mkform{display:none}}
+
+.measureHome{position:static;width:100%;border:none;border-radius:0;box-shadow:none;padding:15px max(20px,calc(50% - 560px));display:flex;align-items:center;gap:10px;background:var(--surface-2)}
+.measureHome p{margin:0 auto 0 0}.measureHome button{margin:0}
+@media(max-width:760px){.measureHome{display:block}.measureHome button{margin:10px 10px 0 0}.measure:not(.measureHome){bottom:8px;left:8px;width:calc(100% - 16px);font-size:14px}}
