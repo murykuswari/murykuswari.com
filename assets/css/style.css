@@ -1760,3 +1760,23 @@ body:has(main.mk) .fab{position:static;margin:15px auto}
 .measureHome{position:static;width:100%;border:none;border-radius:0;box-shadow:none;padding:15px max(20px,calc(50% - 560px));display:flex;align-items:center;gap:10px;background:var(--surface-2)}
 .measureHome p{margin:0 auto 0 0}.measureHome button{margin:0}
 @media(max-width:760px){.measureHome{display:block}.measureHome button{margin:10px 10px 0 0}.measure:not(.measureHome){bottom:8px;left:8px;width:calc(100% - 16px);font-size:14px}}
+
+/* Riset ke Lapangan */
+.m4grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.m4tile{display:grid;grid-template-columns:38% 1fr;align-items:center;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.m4tile img{width:100%;height:auto}.m4tile div{padding:20px}.m4tile h3{font-size:1.28rem;line-height:1.22}.m4tile .mklabel{font-size:.74rem;margin-bottom:9px}
+.m4tile p{font-size:.98rem;color:var(--ink-2);line-height:1.5;margin:10px 0}
+.m4tile strong{color:var(--blue)}.m4tile:hover{border-color:#e37337;text-decoration:none}
+.m4top{padding:50px 0;background:#071e33;color:#fff}
+.m4top a,.m4top nav{color:#ffae75}.m4top h1{font-size:clamp(2.15rem,4.3vw,3.75rem);color:#fff;line-height:1.08;max-width:920px;letter-spacing:-.035em;margin:24px 0}
+.m4top p{font-size:1.2rem;color:#e0edf5;max-width:780px;line-height:1.55}.m4top small{display:block;margin-top:22px;font-size:.94rem;color:#c6dbea}
+.m4layout{display:grid;grid-template-columns:235px minmax(0,720px);gap:6%;padding-block:55px;align-items:start}
+.m4layout nav{display:grid;gap:15px;position:sticky;top:98px;border-left:3px solid #ee864e;padding-left:17px}
+.m4copy{font-size:1.14rem;line-height:1.77;overflow-wrap:anywhere;color:var(--ink-2)}
+.m4copy p{margin:0 0 1.2em}.m4copy h2{font-size:1.65rem;letter-spacing:-.02em;margin:1.6em 0 .65em;line-height:1.25;scroll-margin-top:90px}
+.m4copy aside{padding:23px;margin-bottom:16px;border-left:4px solid #f5894b;background:var(--surface)}
+.m4copy aside p{margin:.5em 0 0}.m4copy ol{padding-left:24px}.m4copy li{margin-bottom:.7em}
+.m4copy .m4note,.m4copy li{font-size:1rem}.m4copy .m4note{margin-top:20px}.m4copy hr{border:0;border-top:1px solid var(--line);margin:28px 0}
+@media(max-width:1050px){.m4tile{display:block}.m4tile img{width:100%}}
+@media(max-width:800px){.m4layout{display:block;padding-block:30px}.m4layout nav{position:static;margin-bottom:30px;gap:10px}.m4top{padding:32px 0}.m4top p{font-size:1.07rem}}
+@media(max-width:650px){.m4grid{grid-template-columns:1fr}.m4copy{font-size:1.07rem}}
