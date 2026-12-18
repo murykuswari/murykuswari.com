@@ -37,7 +37,7 @@
    e.preventDefault();if(!get('brief').reportValidity())return;
    send(get('leadbtn'),get('leadstatus'),async()=>{
      await api('lead',{type:get('kind').value,who:get('who').value,when:get('when').value,what:get('what').value,email:get('leadmail').value,consent:get('leadok').checked,website:get('trap').value});
-     contact.hidden=true;get('leadstatus').textContent='Permintaan sudah tersimpan. Anda tidak perlu mengirim ulang melalui email atau WhatsApp.';
+     get('brief').querySelectorAll('input,select,textarea,button').forEach(control=>control.disabled=true);contact.hidden=true;get('leadstatus').textContent='Permintaan sudah tersimpan. Anda tidak perlu mengirim ulang melalui email atau WhatsApp.';
      window.mkTrack?.('generate_lead');
    });
  };
@@ -87,6 +87,16 @@
  get('filter').onchange=get('query').oninput=render;get('refreshcrm').onclick=()=>load();
  window.addEventListener('pagehide',()=>{rows=[];get('records').replaceChildren();get('crm').hidden=true;});
  window.addEventListener('pageshow',e=>{if(e.persisted)load();});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+ document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden && !token()){get('records').replaceChildren();rows=[];get('crm').hidden=true;get('loginmsg').textContent='Silakan masuk kembali.';}
+ });
+ setInterval(()=>{
+   let current;
+   try{current=JSON.parse(sessionStorage.getItem('mk-program-sesi'));}catch{}
+   if(!current || !current.token || current.sampai<=Date.now()){
+     rows=[];get('records').replaceChildren();get('crm').hidden=true;
+     get('loginmsg').textContent='Masuk melalui Dashboard Konsultasi untuk melihat prospek.';
+   }
+ },30000);
  load();
 })();
