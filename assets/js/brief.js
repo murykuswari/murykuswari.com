@@ -30,11 +30,20 @@
     el('what').value='Corporate Wellness · '+['Edukasi gizi 1 sesi','Partisipasi 4 minggu','Evaluasi 12 minggu'][i]+' untuk '+n+' pekerja. Mohon usulan jadwal, metode evaluasi dan biaya.'
    }
   }
+  const q12=new URLSearchParams(location.search),slot=q12.get('agenda'),minutes=q12.get('menit'),size=Number(q12.get('peserta'));
+  const sponsor=q12.get('mitra');
+  if(kind.value==='seminar'&&['0','1','2'].includes(slot)&&['30','60','90'].includes(minutes)&&Number.isInteger(size)&&size>=1&&size<=1000000){
+   el('duration6').value=minutes+' menit';el('size6').value=size;
+   el('format6').value=minutes==='90'?'Lokakarya':'Seminar';
+   el('what').value='Undangan pembicara · '+['Gizi di hari pertandingan','Menilai bukti penelitian','Evaluasi kebugaran pekerja'][slot]+'. Mohon informasi jadwal dan biaya.'
+  }
+  const partner=kind.value==='perusahaan'&&['0','1','2'].includes(sponsor)&&Number.isInteger(size)&&size>=1&&size<=1000000;
+  if(partner)el('what').value='Kemitraan edukasi · '+['Seri belajar mandiri','Lokakarya kasus','Program partisipasi pekerja'][sponsor]+'. Sasaran '+size+' orang. Mohon diskusi lingkup, biaya, pengungkapan sponsor dan hak penggunaan.';
   const local=new Date();
   el('date6').min=new Date(local.getTime()-local.getTimezoneOffset()*60000).toISOString().slice(0,10);
   function update(){
     for(const [id,type] of [['event6','seminar'],['org6','perusahaan']]){
-      el(id).disabled=el(id).hidden=kind.value!==type;
+      el(id).disabled=el(id).hidden=kind.value!==type||(partner&&id==='org6');
     }
     el('what').maxLength=kind.value==='perusahaan'?300:kind.value==='seminar'?420:600;
     el('what').placeholder=kind.value==='perusahaan'?'Kendala, periode dan tujuan tim':'Topik, tujuan atau kebutuhan khusus';
@@ -45,6 +54,7 @@
   update();
   function summary(){
     if(kind.value==='seminar')return [value('format'),value('duration'),value('size')?value('size')+' peserta':'',value('date'),value('time')?value('time')+' '+value('zone'):''].filter(Boolean).join(' · ');
+    if(kind.value==='perusahaan'&&partner)return '';
     if(kind.value==='perusahaan')return [value('goal'),value('people')+' pekerja',value('shift'),'Data hadir: '+value('data'),'Usulan: '+el('idea6').textContent].join(' · ');
     return '';
   }

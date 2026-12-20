@@ -1,0 +1,17 @@
+.grid12,.pair12,.zahlen12{display:grid;gap:22px;align-items:start;grid-template-columns:repeat(3,minmax(0,1fr));margin:26px 0}
+.pair12{grid-template-columns:1.2fr 1fr;align-items:center}.zahlen12{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card12,.box12{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:clamp(18px,2.4vw,34px);min-width:0;line-height:1.6;color:var(--ink)}
+.card12{height:100%;border-top:4px solid #ec864b}.card12 h3,.box12 h3{margin:8px 0 12px;font-size:1.35rem;line-height:1.25}
+.zahlen12 b{display:block;font-size:clamp(1.6rem,3.5vw,3rem);line-height:1.1;margin-bottom:10px}
+.box12 label{font-weight:600;display:block;margin-bottom:14px}
+.box12 :is(input,select){font:inherit;font-weight:400;width:100%;border:1px solid var(--muted);background:var(--surface-2);color:var(--ink);border-radius:9px;margin-top:6px;padding:11px}
+.box12 button,.card12 button{cursor:pointer}.box12 output{display:block;white-space:pre-line;line-height:1.6;margin-bottom:18px}
+.box12 .mkbtn,.card12 .mkbtn{white-space:normal}
+.b12{scroll-margin-top:90px}.b12 p{line-height:1.65;margin:12px 0}.b12 li{margin:12px 0}.b12 ol{padding-left:20px}
+.b12 a:not(.mkbtn){text-decoration:underline;text-underline-offset:4px}
+.photo12{display:block;width:100%;max-height:430px;object-fit:cover;object-position:50% 30%;border-radius:24px}
+.bar12{display:grid;grid-template-columns:55px 1fr 34px;gap:12px;align-items:center;margin:10px 0}.bar12 progress{width:100%;accent-color:#128691}
+#list12{max-height:445px;overflow:auto}.b12 .small12{font-size:.95rem}.box12[hidden],.b12 [hidden]{display:none!important}
+@media(max-width:850px){.grid12,.pair12{grid-template-columns:1fr}.zahlen12{grid-template-columns:1fr 1fr;gap:10px}.photo12{max-height:310px}.zahlen12 .card12{font-size:.9rem;padding:15px}}
+@media print{body.print12>*:not(#paper12){display:none!important}#paper12{white-space:pre-line;line-height:1.7;color:#082338;background:white;font:13pt/1.65 Arial;padding:25px}}
+@media screen{#paper12{display:none}}

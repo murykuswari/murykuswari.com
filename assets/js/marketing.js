@@ -161,6 +161,7 @@
 
  get('days7').onchange=()=>{overview();render8()};
  function draftFor(r){
+  if(r[2]==='perusahaan'&&String(r[6]).includes('Kemitraan edukasi'))return 'Terima kasih atas usulan kemitraan edukasi. Mohon lengkapi nama sponsor, sumber pendanaan, audiens, jadwal, dan hak penggunaan yang diharapkan. Kami akan meninjau kesesuaian serta independensi ilmiah. https://murykuswari.com/kemitraan.html';
   const topics={seminar:['kelas atau seminar','pusat-belajar.html#kelas','topik, audiens, dan pilihan jadwal'],perusahaan:['program perusahaan','corporate-wellness.html','sasaran program dan pola kerja tim'],riset:['kolaborasi riset','publikasi.html','pertanyaan penelitian dan rencana waktu'],atlet:['pendampingan atlet','layanan.html#atlet','tujuan pendampingan dan kalender latihan tanpa data pribadi atlet'],media:['wawancara','berita.html#redaksi','format wawancara dan tenggat redaksi']};
   const [name,path,detail]=topics[r[2]]||['kerja sama','layanan.html','tujuan kegiatan'];
   const ask=r[7]==='Proposal'?'Apakah ada bagian usulan yang perlu kami jelaskan atau sesuaikan?':'Untuk menyiapkan pembahasan, bolehkah kami mengonfirmasi '+detail+'?';
