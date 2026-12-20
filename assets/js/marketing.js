@@ -34,9 +34,9 @@
  }
  const contact=get('savelead');
  if(contact)contact.onsubmit=e=>{
-   e.preventDefault();if(!get('brief').reportValidity())return;
+   e.preventDefault();if(!get('brief').reportValidity() || !get('brief').dataset.detail)return;
    send(get('leadbtn'),get('leadstatus'),async()=>{
-     await api('lead',{type:get('kind').value,who:get('who').value,when:get('when').value,what:get('what').value,email:get('leadmail').value,consent:get('leadok').checked,website:get('trap').value});
+     await api('lead',{type:get('kind').value,who:get('who').value,when:get('when').value,what:get('brief').dataset.detail,email:get('leadmail').value,consent:get('leadok').checked,website:get('trap').value});
      get('brief').querySelectorAll('input,select,textarea,button').forEach(control=>control.disabled=true);contact.hidden=true;get('leadstatus').textContent='Permintaan sudah tersimpan. Anda tidak perlu mengirim ulang melalui email atau WhatsApp.';
      window.mkTrack?.('generate_lead');
    });

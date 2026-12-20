@@ -1,0 +1,4 @@
+.lab6 .mkcard{display:flex;flex-direction:column;gap:14px;align-items:stretch}.lab6 details{margin-top:auto;border-top:1px solid var(--line);padding:15px 0}.lab6 summary{cursor:pointer;font-weight:600}.lab6 details p{margin-top:12px}.lab6 a,.mkread a{overflow-wrap:anywhere}.mkread h2{scroll-margin-top:100px}.lab6 .mkcard p{font-size:1.07rem;line-height:1.6}
+#brief fieldset:not([hidden]){display:grid;gap:16px;min-width:0;margin:0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+#brief fieldset legend{padding-inline:8px;font-size:1.1rem}#brief fieldset label{min-width:0}
+#idea6{padding:15px;border-left:4px solid #ff8746;background:var(--surface)}#draft{white-space:pre-wrap;overflow-wrap:anywhere}
