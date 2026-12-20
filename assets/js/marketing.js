@@ -81,13 +81,45 @@
   const included=x=>{
    if(!days)return true;
    const s=String(x||'');
-   const iso=s.endsWith('Z')&&Number.isFinite(Date.parse(s))?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date(s)):s.slice(0,10);
+   const iso=/(?:Z|[+-]\d\d:\d\d)$/.test(s)&&Number.isFinite(Date.parse(s))?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date(s)):s.slice(0,10);
    return /^\d{4}-\d{2}-\d{2}$/.test(iso)&&iso>=start&&iso<=day()
   };
   const {orders,payments,requests}=business8;
   const paid=orders.filter(r=>r[1]==='Lunas'&&included(r[3]));
   const consult=payments.filter(r=>included(r[0]));
   const academy=paid.reduce((s,r)=>s+r[2],0),other=consult.reduce((s,r)=>s+r[1],0);
+  if(get('report11')){
+   const tz=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'});
+   const local=v=>{const s=String(v||'');return /(?:Z|[+-]\d\d:\d\d)$/.test(s)&&Number.isFinite(Date.parse(s))?tz.format(new Date(s)):s.slice(0,10)};
+   const prevStart=new Date(from.getTime()-days*86400000).toISOString().slice(0,10);
+   const previous=v=>days>0&&local(v)>=prevStart&&local(v)<start;
+   const prevA=orders.filter(r=>r[1]==='Lunas'&&previous(r[3])).reduce((a,x)=>a+x[2],0);
+   const prevB=payments.filter(r=>previous(r[0])).reduce((a,x)=>a+x[1],0);
+   const prev=prevA+prevB,total=academy+other,count=paid.length+consult.length;
+   const leads=rows.filter(r=>included(r[1])),won=leads.filter(r=>r[7]==='Sepakat').length;
+   const org=leads.filter(r=>r[2]==='perusahaan'||String(r[6]).includes('Institutional Academy'));
+   const pending=rows.filter(due).length,complete=paid.filter(r=>r[5]).length;
+   const ratio=(n,d)=>d?(100*n/d).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'—';
+   get('headline11').textContent=idr8(total)+' · '+count+' pembayaran lunas';
+   get('delta11').textContent=days?'Periode sebelumnya '+idr8(prev)+' · '+(prev?((total>=prev?'Naik ':'Turun ')+ratio(Math.abs(total-prev),prev)):'Persentase perubahan tidak tersedia karena periode sebelumnya nol.'):'Seluruh periode · Tidak ada periode pembanding.';
+   if(days&&total===prev)get('delta11').textContent='Tetap sama dengan periode sebelumnya · '+idr8(prev);
+   const bands=get('bands11');bands.replaceChildren();
+   for(const [label,value,detail] of [
+    ['Kontribusi Academy',ratio(academy,total),idr8(academy)+' dari pembayaran bruto'],
+    ['Rata-rata transaksi',count?idr8(Math.round(total/count)):'—','Seluruh pembayaran lunas dalam periode'],
+    ['Penyelesaian Academy',ratio(complete,paid.length),complete+' bersertifikat dari '+paid.length+' pesanan yang lunas dalam periode'],
+    ['Prospek organisasi',org.length,org.filter(r=>r[7]==='Sepakat').length+' sepakat · perusahaan dan permintaan berlabel Institutional Academy']
+   ]){const card=text('div','');card.append(text('p',label),text('h3',String(value)),text('small',detail));bands.append(card)}
+   get('action11').textContent='Seluruh periode · '+requests.length+' pengajuan perlu diperiksa dan '+pending+' tindak lanjut jatuh tempo.';
+   const lines=[['Indikator','Nilai'],['Awal',days?start:'Seluruh periode'],['Akhir',day()],['Pembayaran bruto IDR',total],['Academy IDR',academy],['Layanan IDR',other],['Jumlah transaksi',count],['Pesanan Academy lunas',paid.length],['Pesanan tersebut bersertifikat',complete],['Permintaan masuk',leads.length],['Sepakat',won],['Organisasi',org.length],['Tindak lanjut jatuh tempo semua periode',pending],['Pengajuan manual semua periode',requests.length]];
+   if(days)lines.push(['Bruto periode sebelumnya IDR',prev]);
+   get('csv11').onclick=()=>{
+    if(!token()||!business8||get('crm').hidden)return;
+    const href=URL.createObjectURL(new Blob(['\uFEFF'+lines.map(x=>x.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=text('a','CSV');
+    a.href=href;a.download='Ringkasan-Academy-'+day()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(href),10000)
+   };
+   get('report11').hidden=false
+  }
   const stats=get('stats8');stats.replaceChildren();
   if(business8.learning){
    const card=text('div','');card.append(text('p','Masterclass · Semua periode'),text('h3',business8.learning.join(' / ')),text('small','Jumlah pesanan lunas yang menuntaskan masing-masing latihan 1 hingga 4, termasuk akses yang telah berakhir.'));stats.append(card)
@@ -117,7 +149,7 @@
    }q.append(details)
   }
  }
- function reset8(){sequence8++;business8=null;get('stats8').replaceChildren();get('queue8').replaceChildren()}
+ function reset8(){if(get('report11')){get('report11').hidden=true;get('csv11').onclick=null;get('bands11').replaceChildren();for(const key of ['headline11','delta11','action11'])get(key).textContent=''}sequence8++;business8=null;get('stats8').replaceChildren();get('queue8').replaceChildren()}
  async function businessLoad8(){
   reset8();const seq=sequence8,session=token();get('status8').textContent='Memuat pembayaran…';
   try{

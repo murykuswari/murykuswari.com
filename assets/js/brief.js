@@ -23,6 +23,13 @@
     el('what').value='Institutional Academy · '+track+'. Mohon penawaran, pilihan jadwal, lembar praktik dan opsi akses Premium untuk peserta.'
    }
   }
+  if(kind.value==='perusahaan'){
+   const p=new URLSearchParams(location.search),n=Number(p.get('tim')),i=p.get('paket'),s=p.get('pola');
+   if(['0','1','2'].includes(i)&&['0','1','2'].includes(s)&&Number.isInteger(n)&&n>=1&&n<=1000000){
+    el('goal6').selectedIndex=Number(i);el('shift6').selectedIndex=Number(s);el('people6').selectedIndex=n<=30?1:n<=100?2:n<=500?3:4;
+    el('what').value='Corporate Wellness · '+['Edukasi gizi 1 sesi','Partisipasi 4 minggu','Evaluasi 12 minggu'][i]+' untuk '+n+' pekerja. Mohon usulan jadwal, metode evaluasi dan biaya.'
+   }
+  }
   const local=new Date();
   el('date6').min=new Date(local.getTime()-local.getTimezoneOffset()*60000).toISOString().slice(0,10);
   function update(){

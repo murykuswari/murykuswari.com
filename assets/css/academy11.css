@@ -1,0 +1,10 @@
+
+.flow10 video{width:100%;border-radius:14px;display:block;margin:20px 0;background:#071d32;aspect-ratio:16/9}
+.flow10 article{min-width:0}.flow10 summary{font-weight:600;cursor:pointer}
+.planner11{padding:clamp(18px,3vw,36px);border:1px solid var(--line);border-radius:20px;background:var(--surface);margin:24px 0}
+.planner11 label{display:block;font-weight:600;margin:14px 0}
+.planner11 :is(select,input){font:inherit;display:block;max-width:100%;background:var(--surface-2);color:var(--ink);padding:12px;border:1px solid var(--muted);border-radius:10px;margin-top:8px}
+.planner11 output,.planner11 p{display:block;line-height:1.65;margin:18px 0}
+.planner11 output{font-weight:600}.planner11 button{cursor:pointer}.planner11 .mkbtn{white-space:normal}
+#report11{border-top:4px solid #ed8847}#report11 h3{font-size:1.4rem}
+#report11[hidden]{display:none}

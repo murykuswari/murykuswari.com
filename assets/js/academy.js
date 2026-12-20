@@ -92,7 +92,9 @@ if($('score7')){
 if($('filter7')){
  const filter=$('filter7'),cards=[...document.querySelectorAll('[data-group]')];
  filter.closest('.v7filters').hidden=false;
- filter.onchange=()=>{let count=0;for(const c of cards){c.hidden=!!filter.selectedIndex&&+c.dataset.group!==filter.selectedIndex;if(!c.hidden)count++}$('count7').textContent=count+' pilihan'};
+ const find=$('find11');
+ filter.onchange=()=>{let count=0;const q=(find?.value||'').trim().toLowerCase();for(const c of cards){c.hidden=(!!filter.selectedIndex&&+c.dataset.group!==filter.selectedIndex)||!!q&&!c.textContent.toLowerCase().includes(q);if(!c.hidden)count++}$('count7').textContent=count+' pilihan';if($('empty11'))$('empty11').hidden=!!count};
+ if(find)find.oninput=filter.onchange;
  filter.onchange();
  for(const c of cards)c.onclick=()=>track(c.dataset.group==='1'?'store_download':['4','5'].includes(c.dataset.group)?'store_class':'store_service');
 }

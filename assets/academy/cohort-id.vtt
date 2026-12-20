@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:11.000
+Tim perusahaan mengadakan dua sesi. Berapa orang yang datang kembali?
+
+00:00:11.000 --> 00:00:23.000
+Senin dihadiri 40 orang dan Jumat 32 orang. Totalnya 72 kunjungan. Satu orang bisa tercatat dua kali.
+
+00:00:23.000 --> 00:00:36.000
+Penyelenggara mencocokkan kode peserta. Ada 24 orang yang hadir di kedua sesi. Laporkan hanya jumlah agregat.
+
+00:00:36.000 --> 00:00:46.000
+Kurangi 72 dengan 24 kunjungan berulang. Sebanyak 48 orang berbeda hadir setidaknya sekali.
+
+00:00:46.000 --> 00:00:59.000
+Dari 40 peserta Senin, 24 orang kembali pada hari Jumat. Tingkat kehadiran kembali sebesar 60%.
+
+00:00:59.000 --> 00:01:12.000
+Dari 48 orang yang pernah hadir, 24 orang mengikuti dua sesi. Proporsinya 50%.
+
+00:01:12.000 --> 00:01:24.000
+Data kehadiran belum menunjukkan perubahan kebugaran. Diperlukan pengukuran dan rencana perbandingan yang sesuai.
+
+00:01:24.000 --> 00:01:36.000
+Laporkan bahwa 24 dari 40 peserta pertama kembali. Tanyakan apakah jadwal Jumat sesuai bagi pekerja shift lain.
