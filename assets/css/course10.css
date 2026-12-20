@@ -1,0 +1,16 @@
+
+.lead10{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:6%}
+.lead10 img{width:100%;border-radius:20px;max-height:390px;object-fit:cover;object-position:center 28%}
+.mk .flow10{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:28px 0}
+.flow10 article,.sheet10{padding:clamp(20px,3vw,38px);border-radius:18px;border:1px solid var(--line);background:var(--surface)}
+.flow10 article h3{margin:14px 0;font-size:1.5rem;line-height:1.2}
+.flow10 p,.sheet10 p,.sheet10 li{line-height:1.65;margin:12px 0}
+.sheet10{max-width:890px}.sheet10 label{display:block;font-weight:600;margin:22px 0 8px}
+.sheet10 :is(textarea,input,select){display:block;border:1px solid var(--muted);padding:12px;width:100%;color:var(--ink);background:var(--surface-2);border-radius:10px;margin-top:7px;font:inherit;font-weight:400}
+.sheet10 textarea{min-height:105px;resize:vertical}
+.sheet10 output{display:block;font-size:1.15rem;margin-top:18px;font-weight:600}
+.sheet10 button{cursor:pointer}.sheet10 summary{cursor:pointer;font-weight:600;margin:20px 0}
+#paper10{display:none}.mkband[id]{scroll-margin-top:95px}
+@media(max-width:800px){.lead10,.mk .flow10{grid-template-columns:1fr;gap:20px}.lead10 img{max-height:270px}.lead10 .mkbtn{white-space:normal}}
+@media print{body *{display:none!important}body #paper10{display:block!important;color:#081d32;background:white;font:12pt/1.55 Arial;white-space:pre-wrap;overflow-wrap:anywhere}}
+.lead10>*{min-width:0}.lead10 h1{overflow-wrap:anywhere}.sheet10 .mkbtn{white-space:normal}

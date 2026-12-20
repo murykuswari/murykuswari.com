@@ -37,14 +37,14 @@
     // Explicit campaign codes only. Never forward arbitrary query or fragment data.
     const incoming=new URLSearchParams(location.search);
     const clean=new URL(location.pathname,location.origin);
-    const allowed={utm_source:['instagram','linkedin','whatsapp','tiktok','youtube'],utm_medium:['organic_social','messaging'],utm_campaign:['riset_lapangan_01'],utm_content:/^(makan|hidrasi|protein|kantor)_(story|carousel|video|post|pesan|bio)$/};
+    const allowed={utm_source:['instagram','linkedin','whatsapp','tiktok','youtube'],utm_medium:['organic_social','messaging'],utm_campaign:['riset_lapangan_01','academy_10'],utm_content:/^(makan|hidrasi|protein|kantor|masterclass|institusi)_(story|carousel|video|post|pesan|bio)$/};
     for(const [key,rule] of Object.entries(allowed)){
       const value=incoming.get(key);
       if(value && (Array.isArray(rule)?rule.includes(value):rule.test(value)))clean.searchParams.set(key,value);
     }
     gtag('config',id,{page_location:clean.href,page_referrer:ref,allow_google_signals:false,allow_ad_personalization_signals:false});
     window.mkTrack=action=>{
-      if(choice==='yes' && ['email_open','whatsapp_open','pdf_open','brief_open','feed_open','profile_play','generate_lead','newsletter_request','academy_pass','academy_finish','academy_profile','store_service','store_class','store_download'].includes(action))gtag('event',action);
+      if(choice==='yes' && ['email_open','whatsapp_open','pdf_open','brief_open','feed_open','profile_play','generate_lead','newsletter_request','academy_pass','academy_finish','academy_profile','store_service','store_class','store_download','masterclass_trial','institution_brief'].includes(action))gtag('event',action);
     };
     document.head.append(tag);
   }

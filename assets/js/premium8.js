@@ -7,7 +7,7 @@
  function link(url,label){const e=node('a',label);e.href=url;e.className='mkbtn';return e}
  function clear(){
   token='';user=null;try{sessionStorage.removeItem(session)}catch{}
-  $('account8').hidden=true;$('login8').hidden=false;$('content8').replaceChildren();$('print8').replaceChildren();$('code8').value='';
+  $('msg8').textContent='';$('account8').hidden=true;$('login8').hidden=false;$('content8').replaceChildren();$('print8').replaceChildren();$('code8').value='';
  }
  async function api(aksi,data={}){
   const res=await fetch(window.SITE.programEndpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({aksi,token,...data})});
@@ -45,6 +45,49 @@
     a.download='Modul-Premium-Mury-Kuswari.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),60000);
     return 'Modul siap. Periksa unduhan browser Anda.'
    });box.append(book);
+   const next=data.done.slice(0,target).indexOf(false);
+   if(next>=0)box.append(link('#case9-'+next,'Lanjutkan asesmen '+(next+1)));
+   const days=Math.ceil((Date.parse(data.until)-Date.now())/86400000);
+   box.append(node('p','Sisa akses sekitar '+days+' hari. '+(days<=5?'Unduh modul dan simpan hasil sebelum akses berakhir. Tidak ada penagihan otomatis.':'Pilih satu latihan setiap minggu.')));
+   const calendar=node('button','Unduh pengingat kalender (.ics)');
+   calendar.type='button';
+   calendar.onclick=()=>{
+    const date=ms=>new Date(ms+7*3600000).toISOString().slice(0,10).replace(/-/g,'');
+    const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+    const events=['Jadwal makan','Audit hidrasi','Pemulihan','Memo hasil','Akses berakhir dalam 3 hari'].map((title,i)=>{
+     const day=Date.parse(data.until)-[29,22,15,8,3][i]*86400000;
+     if(date(day)<date(Date.now()))return '';
+     return ['BEGIN:VEVENT','UID:mk10-'+date(day)+'-'+i+'@murykuswari.com','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+date(day),'DTEND;VALUE=DATE:'+date(day+86400000),'SUMMARY:Academy - '+title,'URL:https://murykuswari.com/premium.html#masuk','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT9H','DESCRIPTION:Academy - '+title,'END:VALARM','END:VEVENT'].join('\r\n')
+    }).filter(Boolean);
+    if(!events.length){$('notice8').textContent='Semua tanggal pengingat sudah lewat. Periksa batas akses di atas.';return}
+    const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mury Kuswari//Academy//ID',...events,'END:VCALENDAR',''].join('\r\n');
+    const href=URL.createObjectURL(new Blob([body],{type:'text/calendar'})),a=link(href,'Kalender');a.download='Agenda-Academy.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000)
+   };box.append(calendar,node('p','Impor satu kali ke aplikasi kalender untuk mengingat jadwal belajar dan batas akses. Hanya agenda yang belum lewat yang disertakan.'));
+   if(data.labs){
+    const part=node('section','');part.id='studio10';part.className='studio10';
+    const count=data.labs.filter(x=>x.when).length,first=data.labs.findIndex(x=>!x.when);
+    part.append(node('b','SPORTS NUTRITION MASTERCLASS'),node('h3',count+' dari 4 latihan selesai'),node('p','Latihan pendalaman pilihan. Syarat sertifikat mengikuti asesmen wajib pada akun Anda.'));
+    if(first>=0)part.append(link('#lab10-'+first,'Lanjutkan latihan '+(first+1)));
+    else part.append(node('p','Empat latihan tuntas. Simpan memo dan bandingkan dengan contoh pembahasan.' ));
+    part.append(link('masterclass.html#memo','Tulis memo dan cetak'));
+    data.labs.forEach((x,i)=>{
+     const details=node('details','');details.id='lab10-'+i;details.open=first===i;
+     details.append(node('summary',(x.when?'✓ ':'')+(i+1)+' · '+x.title),node('p',x.lesson),node('strong',x.problem));
+     if(x.when)details.append(node('p','Selesai '+fmt(x.when)),node('p',x.review),node('strong','Latihan mandiri'),node('p',x.practice));
+     else{
+      const msg=node('p','');msg.role='status';
+      const opts=x.options.map((label,k)=>{
+       const btn=node('button',label);btn.type='button';
+       btn.onclick=async()=>{
+        opts.forEach(o=>o.disabled=true);msg.textContent='Memeriksa pilihan…';
+        try{const result=await api('mk8-lab',{order:data.order,unit:i,choice:k});if(!token||user!==data)return;show(result);const d=$('lab10-'+i);if(d){d.open=true;d.scrollIntoView({block:'start'})}}
+        catch(e){msg.textContent=e.message;if(!token)$('notice8').textContent=e.message}finally{opts.forEach(o=>o.disabled=false)}
+       };return btn
+      });details.append(...opts,msg)
+     }
+     part.append(details)
+    });box.append(part)
+   }
    if(target===2)box.append(node('p','Pesanan edisi awal. Kasus 03–06 adalah latihan tambahan pilihan.'));
    const titles=['Audit catatan atlet','Partisipasi pekerja','Waktu makan','Laju keringat','Retensi kelas','Kekuatan klaim'];
    data.cases.forEach((unit,i)=>{
@@ -77,11 +120,29 @@
    f.append(l,consent,link('informasi.html#premium8','Penggunaan data'),submit);
    f.onsubmit=e=>{e.preventDefault();run(submit,async()=>show(await api('mk8-join',{name:n.value.trim(),agree:check.checked,fee:99000})))};box.append(f)
   }
+  if(data.history?.length){
+   const log=node('details','');log.append(node('summary','Riwayat periode belajar'));
+   for(const h of data.history)log.append(node('p',fmt(h.start)+' – '+fmt(h.end)+' · '+h.completed+'/'+h.total+' asesmen · '+h.labs+'/4 latihan Masterclass'));
+   box.append(log)
+  }
   for(const c of data.certs||[]){
    const b=node('button','Cetak atau simpan PDF');b.onclick=()=>printCert(c);
    box.append(node('h3','Sertifikat · '+fmt(c.issued)),node('p',c.name+' · '+c.code),b,link('sertifikat.html#'+c.code,'Verifikasi sertifikat'))
   }
  }
+ const stop=location.hash.match(/^#stop=([a-zA-Z0-9_-]{43})$/);
+ if(stop){
+  $('stop8').hidden=false;$('stop8').scrollIntoView();
+  $('cancel8').onclick=()=>run($('cancel8'),async()=>{
+   const r=await api('mk8-stop',{stop:stop[1]});history.replaceState(null,'',location.pathname);$('stop8').hidden=true;return r.info
+  })
+ }
+ for(const id of ['opt8','end8'])$(id).onclick=async()=>{
+  $('opt8').disabled=$('end8').disabled=true;
+  try{$('msg8').textContent=(await api('mk8-series',{on:id==='opt8'})).info}
+  catch(err){$('msg8').textContent=err.message}
+  finally{$('opt8').disabled=$('end8').disabled=false}
+ };
  $('ask8').onsubmit=e=>{e.preventDefault();run($('request8'),async()=>{
   mail=$('mail8').value.trim();await api('kons-kirim',{email:mail});$('confirm8').hidden=false;$('code8').focus();return 'Periksa email untuk kode masuk Program Gizi. Berlaku 10 menit.'
  })};
@@ -94,5 +155,5 @@
  $('exit8').onclick=()=>run($('exit8'),async()=>{try{await api('mk8-logout')}finally{clear();$('ask8').reset();$('confirm8').hidden=true}});
  window.addEventListener('pagehide',()=>{$('content8').replaceChildren();$('print8').replaceChildren()});
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
- run($('request8'),async()=>{cfg=await api('mk8-config');$('channel8').textContent=cfg.online?'Pembayaran melalui Midtrans Snap.':'Pembayaran melalui admin setelah pengajuan.';if(token)show(await api('mk8-me'))})
+ run($('request8'),async()=>{cfg=await api('mk8-config');$('series10').hidden=!cfg.series;$('channel8').textContent=cfg.online?'Pembayaran melalui Midtrans Snap.':'Pembayaran melalui admin setelah pengajuan.';if(token)show(await api('mk8-me'))})
 })();

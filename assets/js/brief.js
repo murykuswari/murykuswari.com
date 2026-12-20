@@ -14,6 +14,15 @@
    el('format6').value='Kelas privat';
    el('what').value=preset==='profesional'?'Academy Profesional · Mohon penawaran sesi pendalaman kasus.':'Academy Institusi · Mohon penawaran untuk kelas tim dan akses peserta.';
   }
+  if(kind.value==='seminar'&&preset==='institusi'){
+   const q=new URLSearchParams(location.search),track={kampus:'Kampus · telaah penelitian dan memo ilmiah',klub:'Klub · logistik latihan dan audit hidrasi',kantor:'Perusahaan · evaluasi program kebugaran'}[q.get('jalur')];
+   if(typeof track==='string'){
+    const size=Number(q.get('jumlah')),duration=q.get('durasi');
+    if(Number.isInteger(size)&&size>0&&size<=1000000)el('size6').value=size;
+    if(['60','90','120'].includes(duration))el('duration6').value=duration+' menit';
+    el('what').value='Institutional Academy · '+track+'. Mohon penawaran, pilihan jadwal, lembar praktik dan opsi akses Premium untuk peserta.'
+   }
+  }
   const local=new Date();
   el('date6').min=new Date(local.getTime()-local.getTimezoneOffset()*60000).toISOString().slice(0,10);
   function update(){
