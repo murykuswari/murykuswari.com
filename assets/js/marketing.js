@@ -89,6 +89,11 @@
   const consult=payments.filter(r=>included(r[0]));
   const academy=paid.reduce((s,r)=>s+r[2],0),other=consult.reduce((s,r)=>s+r[1],0);
   const stats=get('stats8');stats.replaceChildren();
+  if(business8.readiness){
+   const r=business8.readiness,panel=text('div','');
+   panel.append(text('p','Kesiapan pembayaran Academy'),text('h3',r.online?'Midtrans dikonfigurasi':'Konfirmasi admin'),text('small','Mode produksi '+(r.mode?'aktif':'belum aktif')+' · Kunci server '+(r.configured?'terisi':'belum terisi')+'. Status konfigurasi belum menjamin keberhasilan transaksi.'));
+   stats.append(panel)
+  }
   const cohort=orders.filter(r=>included(r[0])),converted=cohort.filter(r=>r[1]==='Lunas').length;
   const fraction=cohort.length?(100*converted/cohort.length).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'—';
   const cohortCard=text('div','');cohortCard.append(text('p','Konversi pesanan Academy'),text('h3',fraction),text('small',converted+' lunas dari '+cohort.length+' pesanan dibuat pada periode ini'));stats.append(cohortCard);

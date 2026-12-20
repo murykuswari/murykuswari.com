@@ -20,3 +20,11 @@ body:has(#print8:not(:empty))>*:not(#print8){display:none!important}
 #print8 h1{font:30pt Georgia}#print8 h2{font:bold 24pt Georgia;max-width:240mm}
 #print8 .mkbtn{display:block!important;font:11pt Arial;border:none;padding:0}#print8 b{letter-spacing:3px;color:#126174}
 }
+
+.tracks9{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 28px}
+.tracks9 a{padding:10px 15px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--surface);font-weight:600}
+.intro9,.refs9{max-width:780px;line-height:1.6;font-size:1.08rem}
+.refs9{margin-block:24px}.refs9 summary{font-weight:600;cursor:pointer}.refs9 ul{padding-left:20px}
+.room8>article,.assess8{scroll-margin-top:96px}
+.panel8 progress{width:100%;height:15px;accent-color:#149597;display:block;margin-bottom:15px}
+.room8 video::cue{font-size:80%;background-color:#071d32ee;color:#fff}

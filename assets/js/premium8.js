@@ -22,12 +22,12 @@
   const input=$('serial8');input.value=location.hash.slice(1).toUpperCase();
   $('verify8').onsubmit=e=>{e.preventDefault();$('result8').replaceChildren();run($('check8'),async()=>{
    const name=$('match8').value.trim(),data=await api('mk8-verify',{code:input.value.trim().toUpperCase(),name});
-   $('result8').append(node('h3','Sertifikat terdaftar'),node('p','Membaca Data Olahraga · Studi Kasus Lanjutan'),node('p',data.initials+' · '+fmt(data.issued)),node('strong',name?(data.match?'Nama cocok dengan catatan.':'Nama yang dimasukkan tidak cocok.'):'Masukkan nama untuk mencocokkan pemegangnya.'))
+   $('result8').append(node('h3','Sertifikat terdaftar'),node('p','Membaca Data Olahraga · Studi Kasus Lanjutan'),node('p',data.initials+' · '+fmt(data.issued)+' · '+(data.required||2)+' asesmen wajib'),node('strong',name?(data.match?'Nama cocok dengan catatan.':'Nama yang dimasukkan tidak cocok.'):'Masukkan nama untuk mencocokkan pemegangnya.'))
   })};$('verify8').oninput=()=>{$('result8').replaceChildren();$('notice8').textContent=''};return
  }
  function printCert(c){
   const plate=$('print8'),url='https://murykuswari.com/sertifikat.html#'+c.code;
-  plate.replaceChildren(node('b','MURY KUSWARI    /    ACADEMY'),node('h1','Sertifikat Penyelesaian'),node('p','Diberikan kepada'),node('h2',c.name),node('p','atas keberhasilan menyelesaikan dua asesmen pada kelas'),node('h3','Membaca Data Olahraga · Studi Kasus Lanjutan'),node('p','Audit catatan atlet dan evaluasi partisipasi pekerja'),node('p',fmt(c.issued)+'   ·   '+c.code),link(url,'Verifikasi di murykuswari.com/sertifikat.html'),node('small','Bukti penyelesaian kelas mandiri. Tidak menyatakan lisensi profesi atau kredit pendidikan.'));
+  plate.replaceChildren(node('b','MURY KUSWARI    /    ACADEMY'),node('h1','Sertifikat Penyelesaian'),node('p','Diberikan kepada'),node('h2',c.name),node('p','atas keberhasilan menyelesaikan '+(c.required===6?'enam':'dua')+' asesmen pada kelas'),node('h3','Membaca Data Olahraga · Studi Kasus Lanjutan'),node('p',c.required===6?'Pencatatan, gizi olahraga, hidrasi, evaluasi dan literasi riset':'Audit catatan atlet dan evaluasi partisipasi pekerja'),node('p',fmt(c.issued)+'   ·   '+c.code),link(url,'Verifikasi di murykuswari.com/sertifikat.html'),node('small','Bukti penyelesaian kelas mandiri. Tidak menyatakan lisensi profesi atau kredit pendidikan.'));
   window.print()
  }
  function show(data){
@@ -35,10 +35,21 @@
   const expired=!data.active&&['Lunas'].includes(data.status);
   box.append(node('h3',data.active?'Akses aktif hingga '+new Date(data.until).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB':expired?'Akses telah berakhir':data.status));
   if(data.active){
-   box.append(node('p',data.name+' · '+data.done.filter(Boolean).length+' dari 2 asesmen selesai. Kemajuan tersimpan di akun email Anda.'));
+   const target=data.required||2,passed=data.done.slice(0,target).filter(Boolean).length;
+   const progress=node('progress','');progress.max=target;progress.value=passed;progress.setAttribute('aria-label','Asesmen wajib selesai');
+   box.append(node('p',data.name+' · '+passed+' dari '+target+' asesmen wajib selesai. Kemajuan tersimpan di akun email Anda.'),progress);
+   const book=node('button','Unduh modul Premium · PDF');
+   book.type='button';book.onclick=()=>run(book,async()=>{
+    const result=await api('mk9-book'),bytes=Uint8Array.from(atob(result.pdf),x=>x.charCodeAt(0));
+    const href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),a=link(href,'Unduh');
+    a.download='Modul-Premium-Mury-Kuswari.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),60000);
+    return 'Modul siap. Periksa unduhan browser Anda.'
+   });box.append(book);
+   if(target===2)box.append(node('p','Pesanan edisi awal. Kasus 03–06 adalah latihan tambahan pilihan.'));
+   const titles=['Audit catatan atlet','Partisipasi pekerja','Waktu makan','Laju keringat','Retensi kelas','Kekuatan klaim'];
    data.cases.forEach((unit,i)=>{
-    const f=node('form','');f.className='assess8';
-    f.append(node('h3',(i?'02 / Partisipasi pekerja':'01 / Audit catatan atlet')+(data.done[i]?' ✓':'')),node('p',unit.intro));
+    const f=node('form','');f.className='assess8';f.id='case9-'+i;
+    f.append(node('h3',('0'+(i+1)+' / '+titles[i])+(data.done[i]?' ✓':'')),node('p',unit.intro));
     if(data.done[i])f.append(node('p',unit.task));else{
      const inputs=unit.questions.map(q=>{
        const label=node('label',q),input=node('input','');input.required=true;input.type='number';input.min='0';input.max='100000';input.step='1';label.append(input);f.append(label);return input
@@ -46,11 +57,11 @@
      const submit=node('button','Kirim jawaban'),message=node('p','');message.role='status';f.append(submit,message);
      f.onsubmit=async e=>{
       e.preventDefault();submit.disabled=true;message.textContent='Memeriksa…';
-      try{const result=await api('mk8-exam',{unit:i,answers:inputs.map(x=>Number(x.value))});show(result);$('notice8').textContent=result.code?'Kelas selesai. Sertifikat tersedia di bawah.':'Asesmen selesai dan tersimpan.'}
+      try{const result=await api('mk8-exam',{unit:i,answers:inputs.map(x=>Number(x.value))});show(result);$('case9-'+i)?.scrollIntoView({block:'center'});$('notice8').textContent=result.code?'Kelas selesai. Sertifikat tersedia di bawah.':'Asesmen selesai dan tersimpan.'}
       catch(err){message.textContent=err.message;if(!token)$('notice8').textContent=err.message}finally{submit.disabled=false}
      }
     }
-    box.append(f)
+    f.append(link('#video'+(i+1),'Tinjau video '+(i+1)));box.append(f)
    })
   }else if(data.status==='Menunggu'){
    box.append(node('p','Selesaikan pembayaran di Midtrans, lalu kembali ke sini dan pilih Periksa status. Nomor pesanan '+data.order));
