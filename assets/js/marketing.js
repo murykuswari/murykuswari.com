@@ -98,6 +98,9 @@
    const prev=prevA+prevB,total=academy+other,count=paid.length+consult.length;
    const leads=rows.filter(r=>included(r[1])),won=leads.filter(r=>r[7]==='Sepakat').length;
    const org=leads.filter(r=>r[2]==='perusahaan'||String(r[6]).includes('Institutional Academy'));
+   const speakerRequests=leads.filter(r=>r[2]==='seminar'&&String(r[6]).includes('Undangan pembicara'));
+   const partnershipRequests=leads.filter(r=>r[2]==='perusahaan'&&String(r[6]).includes('Kemitraan edukasi'));
+   const pressRequests=leads.filter(r=>r[2]==='media');
    const pending=rows.filter(due).length,complete=paid.filter(r=>r[5]).length;
    const ratio=(n,d)=>d?(100*n/d).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'—';
    get('headline11').textContent=idr8(total)+' · '+count+' pembayaran lunas';
@@ -108,10 +111,14 @@
     ['Kontribusi Academy',ratio(academy,total),idr8(academy)+' dari pembayaran bruto'],
     ['Rata-rata transaksi',count?idr8(Math.round(total/count)):'—','Seluruh pembayaran lunas dalam periode'],
     ['Penyelesaian Academy',ratio(complete,paid.length),complete+' bersertifikat dari '+paid.length+' pesanan yang lunas dalam periode'],
+    ['Undangan pembicara',speakerRequests.length,speakerRequests.filter(r=>r[7]==='Sepakat').length+' sepakat · hanya pesan berlabel Undangan pembicara'],
+    ['Kemitraan edukasi',partnershipRequests.length,partnershipRequests.filter(r=>r[7]==='Sepakat').length+' sepakat · bagian dari prospek organisasi dengan label kemitraan'],
+    ['Permintaan media',pressRequests.length,'Hanya formulir tersimpan, tanpa email dan WhatsApp langsung'],
     ['Prospek organisasi',org.length,org.filter(r=>r[7]==='Sepakat').length+' sepakat · perusahaan dan permintaan berlabel Institutional Academy']
    ]){const card=text('div','');card.append(text('p',label),text('h3',String(value)),text('small',detail));bands.append(card)}
    get('action11').textContent='Seluruh periode · '+requests.length+' pengajuan perlu diperiksa dan '+pending+' tindak lanjut jatuh tempo.';
    const lines=[['Indikator','Nilai'],['Awal',days?start:'Seluruh periode'],['Akhir',day()],['Pembayaran bruto IDR',total],['Academy IDR',academy],['Layanan IDR',other],['Jumlah transaksi',count],['Pesanan Academy lunas',paid.length],['Pesanan tersebut bersertifikat',complete],['Permintaan masuk',leads.length],['Sepakat',won],['Organisasi',org.length],['Tindak lanjut jatuh tempo semua periode',pending],['Pengajuan manual semua periode',requests.length]];
+   lines.push(['Undangan berlabel pembicara',speakerRequests.length],['Kemitraan berlabel edukasi',partnershipRequests.length],['Permintaan media',pressRequests.length]);
    if(days)lines.push(['Bruto periode sebelumnya IDR',prev]);
    get('csv11').onclick=()=>{
     if(!token()||!business8||get('crm').hidden)return;
