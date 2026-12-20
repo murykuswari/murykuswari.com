@@ -1780,3 +1780,55 @@ body:has(main.mk) .fab{position:static;margin:15px auto}
 @media(max-width:1050px){.m4tile{display:block}.m4tile img{width:100%}}
 @media(max-width:800px){.m4layout{display:block;padding-block:30px}.m4layout nav{position:static;margin-bottom:30px;gap:10px}.m4top{padding:32px 0}.m4top p{font-size:1.07rem}}
 @media(max-width:650px){.m4grid{grid-template-columns:1fr}.m4copy{font-size:1.07rem}}
+
+/* Academy and shared editorial surfaces */
+@media screen{
+.mkhero,.mkintro,.m4top,.v7promo{background:radial-gradient(ellipse at 86% 8%,#124666 0,transparent 61%),linear-gradient(119deg,#051526,#092941);color:#fcfbf7}
+.mkhero figure:before{border-color:#e6ac78}
+.mkhero img,.mk .mkcard,.mk .m4tile{box-shadow:0 12px 36px #05192d0a}
+.mk .mkcard,.mk .m4tile{border-radius:19px;transition:transform .2s,box-shadow .2s}
+.mk .mkcard:hover,.mk .m4tile:hover{transform:translateY(-3px);box-shadow:0 10px 32px #06264017,0 0 0 1px #d1925c}
+.mkband>.wrap>.mklabel:before,.mkhero .mklabel:before,.mkintro .mklabel:before{content:"";display:inline-block;width:26px;border-top:2px solid #e69760;vertical-align:middle;margin-right:12px}
+.mk :is(h1,h2,h3){text-wrap:balance}
+.mk a:focus-visible,.mk button:focus-visible,.mk summary:focus-visible{outline:3px solid #d77727;outline-offset:4px}
+.mk .mkbtn{border-radius:12px;min-height:46px}
+.v7hero{display:grid;grid-template-columns:1.55fr 1fr;gap:6%;align-items:center}
+.v7hero img{width:100%;max-width:420px;height:auto;justify-self:end}
+.v7promo{border-radius:24px;padding:clamp(24px,4vw,56px)}
+.v7promo .mklabel,.v7nav a[aria-current]{color:#ffb581}
+.v7promo p{color:#deebf4;line-height:1.65}
+.v7nav,#next7,.v7filters{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.v7nav{margin-bottom:34px;padding-bottom:18px;border-bottom:1px solid #ffffff38}
+.v7nav a{color:#ecf5fc;font-weight:500}
+.v7nav a[aria-current]{text-decoration:underline;text-underline-offset:6px}
+.v7 [hidden]{display:none!important}
+.v7 .mkband p,.v7body{max-width:760px;font-size:1.08rem;line-height:1.65}
+.lesson7,.v7meter,.v7panel,.insight7{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;margin:18px 0;overflow-wrap:anywhere}
+.lesson7,#next7,.v7panel{scroll-margin-top:96px}
+.lesson7 summary{cursor:pointer;padding:22px;font-size:1.2rem;font-weight:600}
+.lesson7 summary span{color:var(--blue);margin:0 14px 0 6px;font-size:.95rem}
+.lesson7 small{float:right;font-weight:500;color:var(--muted)}
+.v7body,.v7meter,.v7panel,.insight7{padding:clamp(17px,3vw,30px)}
+.lesson7[open] summary{border-bottom:1px solid var(--line)}
+.v7body blockquote{padding:16px 22px;border-left:4px solid #ef9756;background:var(--surface-2);margin:20px 0}
+.quiz7 fieldset{border:none;margin:18px 0;padding:0;min-width:0}
+.quiz7 legend{font-weight:600;margin-bottom:9px}
+.quiz7 label{display:block;margin:5px 0;padding:10px 14px;cursor:pointer;border:1px solid var(--line);border-radius:9px}
+.quiz7 label:has(:checked){background:var(--surface-2);border-color:var(--blue)}
+.quiz7 input{margin-right:9px;accent-color:#176393}
+.v7 button,.v7 select,.insight7 select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--muted);border-radius:9px;padding:12px;max-width:100%;cursor:pointer}
+.v7 button.mkbtn,.v7 #next7 a.mkbtn{background:#ffa16b;color:#07182a;font-weight:600;border:none}
+.v7panel select,.v7filters select{display:block;margin:8px 0}
+.v7panel{max-width:680px;display:grid;gap:16px;justify-items:start}
+.v7 progress,.insight7 progress{display:block;accent-color:#159783;width:100%;height:14px;margin:12px 0}
+.v7filters{margin-block:20px}
+.v7 .mkcard[hidden]{display:none}
+#next7 h3{width:100%}
+.insight7{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px}
+.insight7 p{margin:5px 0}
+@media(max-width:760px){.v7hero{grid-template-columns:1fr;gap:0}.v7hero img{display:none}.lesson7 small{display:block;float:none;margin-top:6px}.v7nav{gap:12px;font-size:.94rem}.v7 .mkintro h1{font-size:2.3rem}}
+@media(prefers-reduced-motion:reduce){.mk .mkcard,.mk .m4tile{transition:none;transform:none}}
+}
+@media(min-width:1181px) and (max-width:1440px){.site-header .nav>a:not(.btn){padding-inline:6px;font-size:.84rem}.site-header .wrap{gap:8px}}
+#plan7{border-top:1px solid var(--line);padding-top:20px}#plan7 a{margin:8px 6px 0 0}
+@media(min-width:1181px){.site-header .nav>a:not(.btn){padding-inline:6px;font-size:.84rem}.site-header .brand{white-space:nowrap}}

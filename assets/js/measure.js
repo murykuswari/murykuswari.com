@@ -44,7 +44,7 @@
     }
     gtag('config',id,{page_location:clean.href,page_referrer:ref,allow_google_signals:false,allow_ad_personalization_signals:false});
     window.mkTrack=action=>{
-      if(choice==='yes' && ['email_open','whatsapp_open','pdf_open','brief_open','feed_open','profile_play','generate_lead','newsletter_request'].includes(action))gtag('event',action);
+      if(choice==='yes' && ['email_open','whatsapp_open','pdf_open','brief_open','feed_open','profile_play','generate_lead','newsletter_request','academy_pass','academy_finish','academy_profile','store_service','store_class','store_download'].includes(action))gtag('event',action);
     };
     document.head.append(tag);
   }

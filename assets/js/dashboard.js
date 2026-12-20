@@ -361,7 +361,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const ringkas = `<div class="db-bsum">
       <div><strong>Rp${f0(lunas.reduce((a, b) => a + b.jumlah, 0))}</strong><span>Total diterima · ${lunas.length} transaksi</span></div>
       <div><strong>Rp${f0(lunas.filter((b) => String(b.dibayar).slice(0, 7) === bln).reduce((a, b) => a + b.jumlah, 0))}</strong><span>Bulan ini</span></div>
-      ${Object.keys(perDompet).map((n) => `<div><strong>Rp${f0(perDompet[n])}</strong><span>${esc(n)}</span></div>`).join("")}
+      <div><strong>${lunas.length?'Rp'+f0(Math.round(lunas.reduce((sum,b)=>sum+Number(b.jumlah),0)/lunas.length)):'—'}</strong><span>Rata-rata transaksi lunas</span></div>
+        ${Object.keys(perDompet).map((n) => `<div><strong>Rp${f0(perDompet[n])}</strong><span>${esc(n)}</span></div>`).join("")}
       <div class="${V.some((b) => b.status === "dicek") ? "warn" : ""}"><strong>${V.filter((b) => b.status === "dicek").length}</strong><span>Perlu dikonfirmasi</span></div>
     </div>`;
     const kartu = V.length ? `<h4 style="margin:0 0 8px">Cocokkan di aplikasi e-wallet Anda, lalu konfirmasi</h4><div class="db-verif">${V.map((b) => {

@@ -30,7 +30,7 @@
     ["insight.html", "Artikel"],
     ["berita.html", "Media"],
     ["layanan.html#alat", "Alat digital"],
-    ["kontak.html", "Kontak"],
+    ["academy.html", "Academy"], ["kontak.html", "Kontak"],
     [({"hidrasi-olahraga-laju-keringat.html":"athlete-sweat-rate.html","pusat-belajar.html":"learning.html","durasi-tele-exercise.html":"workplace-tele-exercise.html","layanan.html":"services.html","publikasi.html":"research.html","pembicara.html":"speaking.html"})[location.pathname.split("/").pop()] || "en.html", "EN"]
   ];
 
@@ -68,7 +68,7 @@
     const cur = currentPage();
     if(document.documentElement.lang==="en"){
       el.className="site-header";
-      el.innerHTML=`<div class="wrap"><a class="brand" href="en.html"><img class="brand-logo" src="assets/img/logo-mk.svg" alt="" width="40" height="40">Mury Kuswari</a><button class="menu-toggle" aria-label="Menu" aria-expanded="false">${ICON.menu}</button><nav class="nav" aria-label="Primary"><a href="en.html">Profile</a><a href="research.html">Research</a><a href="services.html">Services</a><a href="speaking.html">Speaking</a><a href="${({"athlete-sweat-rate.html":"hidrasi-olahraga-laju-keringat.html","learning.html":"pusat-belajar.html","workplace-tele-exercise.html":"durasi-tele-exercise.html","services.html":"layanan.html","research.html":"publikasi.html","speaking.html":"pembicara.html"})[cur] || "index.html"}">ID</a><a class="btn btn-primary btn-sm" href="mailto:mury@esaunggul.ac.id">Contact</a></nav></div>`;
+      el.innerHTML=`<div class="wrap"><a class="brand" href="en.html"><img class="brand-logo" src="assets/img/logo-mk.svg" alt="" width="40" height="40">Mury Kuswari</a><button class="menu-toggle" aria-label="Menu" aria-expanded="false">${ICON.menu}</button><nav class="nav" aria-label="Primary"><a href="en.html">Profile</a><a href="learning.html">Learn</a><a href="research.html">Research</a><a href="services.html">Services</a><a href="speaking.html">Speaking</a><a href="${({"athlete-sweat-rate.html":"hidrasi-olahraga-laju-keringat.html","learning.html":"pusat-belajar.html","workplace-tele-exercise.html":"durasi-tele-exercise.html","services.html":"layanan.html","research.html":"publikasi.html","speaking.html":"pembicara.html"})[cur] || "index.html"}">ID</a><a class="btn btn-primary btn-sm" href="mailto:mury@esaunggul.ac.id">Contact</a></nav></div>`;
       const button=el.querySelector("button");
       button.onclick=()=>button.setAttribute("aria-expanded",el.querySelector("nav").classList.toggle("open"));
       return;
@@ -137,7 +137,7 @@
           <div>
             <h4>Jelajahi</h4>
             <ul>
-              <li><a href="bio.html">Tautan cepat</a></li><li><a href="dampak.html">Studi kasus</a></li><li><a href="kontak.html">Kerja sama</a></li><li><a href="insight.html#berlangganan">Ikuti artikel</a></li><li><a href="kegiatan.html">Kabar Kegiatan</a></li>
+              <li><a href="academy.html">Mury Kuswari Academy</a></li><li><a href="membership.html">Keanggotaan</a></li><li><a href="toko.html">Toko digital</a></li><li><a href="bio.html">Tautan cepat</a></li><li><a href="dampak.html">Studi kasus</a></li><li><a href="kontak.html">Kerja sama</a></li><li><a href="insight.html#berlangganan">Ikuti artikel</a></li><li><a href="kegiatan.html">Kabar Kegiatan</a></li>
               <li><a href="pembicara.html">Portofolio Pembicara</a></li>
               <li><a href="publikasi.html">Penelitian, Buku &amp; Abdimas</a></li>
               <li><a href="berita.html">Berita &amp; Liputan Media</a></li>

@@ -48,9 +48,41 @@
  const text=(tag,value)=>{const node=document.createElement(tag);node.textContent=value;return node;};
  const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date());
  const due=r=>r[9] && r[9]<=day() && !stages.slice(3).includes(r[7]);
+ const channels={seminar:'Seminar dan kelas',perusahaan:'Perusahaan',atlet:'Atlet',media:'Media',riset:'Riset'};
+ function overview(){
+  const list=get('summary7'),days=Number(get('days7').value);
+  const from=new Date(day()+'T00:00:00Z');from.setUTCDate(from.getUTCDate()-days+1);
+  const start=from.toISOString().slice(0,10);
+  const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'});
+  const cohort=rows.filter(r=>!days||(Number.isFinite(Date.parse(r[1]))&&fmt.format(new Date(r[1]))>=start));
+  const won=cohort.filter(r=>r[7]==='Sepakat').length;
+  const open=cohort.filter(r=>!stages.slice(3).includes(r[7]));
+  const ratio=cohort.length?(100*won/cohort.length).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'—';
+  list.replaceChildren();
+  const totals=text('div','');totals.append(text('h3','Konversi '+ratio),text('p',won+' sepakat dari '+cohort.length+' permintaan'),text('p',open.length+' masih terbuka'),text('p',open.filter(r=>!r[9]).length+' tanpa tanggal tindak lanjut'));
+  list.append(totals);
+  for(const [title,keys,index] of [['Status saat ini',stages,7],['Jenis permintaan',Object.keys(channels),2]]){
+   const box=text('div','');box.append(text('h3',title));
+   for(const k of keys){
+    const n=cohort.filter(r=>r[index]===k).length;
+    const p=text('p',(channels[k]||k)+' · '+n),meter=document.createElement('progress');
+    meter.max=cohort.length||1;meter.value=n;meter.setAttribute('aria-label',channels[k]||k);p.append(meter);box.append(p);
+   }
+   list.append(box);
+  }
+ }
+ get('days7').onchange=overview;
+ function draftFor(r){
+  const topics={seminar:['kelas atau seminar','pusat-belajar.html#kelas','topik, audiens, dan pilihan jadwal'],perusahaan:['program perusahaan','corporate-wellness.html','sasaran program dan pola kerja tim'],riset:['kolaborasi riset','publikasi.html','pertanyaan penelitian dan rencana waktu'],atlet:['pendampingan atlet','layanan.html#atlet','tujuan pendampingan dan kalender latihan tanpa data pribadi atlet'],media:['wawancara','berita.html#redaksi','format wawancara dan tenggat redaksi']};
+  const [name,path,detail]=topics[r[2]]||['kerja sama','layanan.html','tujuan kegiatan'];
+  const ask=r[7]==='Proposal'?'Apakah ada bagian usulan yang perlu kami jelaskan atau sesuaikan?':'Untuk menyiapkan pembahasan, bolehkah kami mengonfirmasi '+detail+'?';
+  return ['Selamat siang,','Terima kasih atas permintaan terkait '+name+'. '+ask,'Bahan rujukan untuk diskusi kita tersedia di https://murykuswari.com/'+path,'Salam,','Tim Mury Kuswari'].join('\n\n');
+ }
+
+
  function render(){
    const q=get('query').value.trim().toLowerCase(),sel=get('filter').value,box=get('records');box.replaceChildren();
-   const matches=rows.filter(r=>(!sel||(sel==='due'?due(r):r[7]===sel))&&r.slice(2,7).join(' ').toLowerCase().includes(q));
+   const matches=rows.filter(r=>(!sel||(sel==='missing'?(!r[9]&&!stages.slice(3).includes(r[7])):sel==='due'?due(r):r[7]===sel))&&r.slice(2,7).join(' ').toLowerCase().includes(q));
    get('total').textContent=matches.length+' permintaan';
    for(const r of matches){
      const el=document.createElement('details'), summary=text('summary',r[3]+' · '+r[2]+' · '+r[7]+(due(r)?' · Jatuh tempo':''));
@@ -67,6 +99,13 @@
        await api('edit',{token:token(),id:r[0],version:r[11],status:status.value,note:note.value,next:next.value});
        await load('Perubahan disimpan.');
      });
+     if(!stages.slice(3).includes(r[7])){
+       const draft=text('details','');draft.append(text('summary','Draf tindak lanjut'));
+       const copy=text('textarea','');copy.value=draftFor(r);copy.rows=9;copy.setAttribute('aria-label','Draf untuk disalin');
+       const copyButton=text('button','Salin draf');copyButton.className='mkbtn';copyButton.type='button';
+       copyButton.onclick=()=>window.MK.copyText(copy.value);
+       draft.append(text('p','Tinjau dan sesuaikan sebelum menghubungi pemohon. Draf ini tidak disimpan atau dikirim otomatis.'),copy,copyButton);el.append(draft);
+     }
      box.append(el);
    }
  }
@@ -76,16 +115,16 @@
      if(!token())throw Error('Masuk di Dashboard Konsultasi, lalu pilih Prospek di tab yang sama.');
      const data=await api('list',{token:token()});rows=data.rows;
      const metrics=get('metrics');metrics.replaceChildren();
-     for(const [label,value] of [['Prospek',rows.length],['Baru',rows.filter(r=>r[7]==='Baru').length],['Jatuh tempo',rows.filter(due).length],['Sepakat',rows.filter(r=>r[7]==='Sepakat').length],['Pelanggan aktif',data.active],['Menunggu konfirmasi',data.pending]]){
+     for(const [label,value] of [['Prospek',rows.length],['Baru',rows.filter(r=>r[7]==='Baru').length],['Jatuh tempo',rows.filter(due).length],['Sepakat',rows.filter(r=>r[7]==='Sepakat').length],['Newsletter aktif',data.active],['Menunggu konfirmasi',data.pending]]){
        const card=text('div',label);card.append(text('strong',value));metrics.append(card);
      }
      get('schedule').textContent='Newsletter · '+(data.timer?'Otomatis, sekitar pukul 08 WIB':'Pemicu belum aktif')+' · '+(data.last||'Belum ada laporan kirim');
-     get('crm').hidden=false;get('loginmsg').textContent=message;render();
-   }catch(e){rows=[];get('records').replaceChildren();get('loginmsg').textContent=e.message||'Tidak dapat memuat data.';}
+     overview();get('crm').hidden=false;get('loginmsg').textContent=message;render();
+   }catch(e){rows=[];get('summary7').replaceChildren();get('records').replaceChildren();get('loginmsg').textContent=e.message||'Tidak dapat memuat data.';}
  }
  stages.forEach(v=>get('filter').add(new Option(v,v)));
  get('filter').onchange=get('query').oninput=render;get('refreshcrm').onclick=()=>load();
- window.addEventListener('pagehide',()=>{rows=[];get('records').replaceChildren();get('crm').hidden=true;});
+ window.addEventListener('pagehide',()=>{rows=[];get('summary7').replaceChildren();get('records').replaceChildren();get('crm').hidden=true;});
  window.addEventListener('pageshow',e=>{if(e.persisted)load();});
  document.addEventListener('visibilitychange',()=>{
    if(!document.hidden && !token()){get('records').replaceChildren();rows=[];get('crm').hidden=true;get('loginmsg').textContent='Silakan masuk kembali.';}
@@ -94,7 +133,7 @@
    let current;
    try{current=JSON.parse(sessionStorage.getItem('mk-program-sesi'));}catch{}
    if(!current || !current.token || current.sampai<=Date.now()){
-     rows=[];get('records').replaceChildren();get('crm').hidden=true;
+     rows=[];get('summary7').replaceChildren();get('records').replaceChildren();get('crm').hidden=true;
      get('loginmsg').textContent='Masuk melalui Dashboard Konsultasi untuk melihat prospek.';
    }
  },30000);
