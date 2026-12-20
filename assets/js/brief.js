@@ -10,6 +10,10 @@
     el('duration6').value=preset==='tim'?'90 menit':'60 menit';
     el('what').value=preset==='tim'?'Gizi di hari latihan untuk pelatih. Mohon penawaran kelas.':'Dari jurnal ke praktik untuk kampus. Mohon penawaran kelas.';
   }
+  if(kind.value==='seminar'&&['profesional','institusi'].includes(preset)){
+   el('format6').value='Kelas privat';
+   el('what').value=preset==='profesional'?'Academy Profesional · Mohon penawaran sesi pendalaman kasus.':'Academy Institusi · Mohon penawaran untuk kelas tim dan akses peserta.';
+  }
   const local=new Date();
   el('date6').min=new Date(local.getTime()-local.getTimezoneOffset()*60000).toISOString().slice(0,10);
   function update(){

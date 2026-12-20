@@ -94,6 +94,6 @@ if($('filter7')){
  filter.closest('.v7filters').hidden=false;
  filter.onchange=()=>{let count=0;for(const c of cards){c.hidden=!!filter.selectedIndex&&+c.dataset.group!==filter.selectedIndex;if(!c.hidden)count++}$('count7').textContent=count+' pilihan'};
  filter.onchange();
- for(const c of cards)c.onclick=()=>track(c.dataset.group==='1'?'store_download':c.dataset.group==='4'?'store_class':'store_service');
+ for(const c of cards)c.onclick=()=>track(c.dataset.group==='1'?'store_download':['4','5'].includes(c.dataset.group)?'store_class':'store_service');
 }
 })();

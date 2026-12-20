@@ -1,7 +1,7 @@
 (() => {
  const get=id=>document.getElementById(id);
  const api=async(aksi,payload={})=>{
-   const r=await fetch(window.SITE.programEndpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({aksi:'mk3-'+aksi,...payload}),credentials:'omit',referrerPolicy:'no-referrer'});
+   const r=await fetch(window.SITE.programEndpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({aksi:aksi.startsWith('mk8-')?aksi:'mk3-'+aksi,...payload}),credentials:'omit',referrerPolicy:'no-referrer'});
    if(!r.ok)throw Error();
    const j=await r.json();
    if(!j.ok)throw new Error(j.pesan||'Layanan belum siap.');
@@ -71,7 +71,55 @@
    list.append(box);
   }
  }
- get('days7').onchange=overview;
+ const idr8=n=>n.toLocaleString('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0});
+ let business8,sequence8=0;
+ function render8(){
+  if(!business8)return;
+  const days=Number(get('days7').value),from=new Date(day()+'T00:00:00Z');
+  from.setUTCDate(from.getUTCDate()-days+1);
+  const start=from.toISOString().slice(0,10);
+  const included=x=>{
+   if(!days)return true;
+   const s=String(x||'');
+   const iso=s.endsWith('Z')&&Number.isFinite(Date.parse(s))?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta'}).format(new Date(s)):s.slice(0,10);
+   return /^\d{4}-\d{2}-\d{2}$/.test(iso)&&iso>=start&&iso<=day()
+  };
+  const {orders,payments,requests}=business8;
+  const paid=orders.filter(r=>r[1]==='Lunas'&&included(r[3]));
+  const consult=payments.filter(r=>included(r[0]));
+  const academy=paid.reduce((s,r)=>s+r[2],0),other=consult.reduce((s,r)=>s+r[1],0);
+  const stats=get('stats8');stats.replaceChildren();
+  const cohort=orders.filter(r=>included(r[0])),converted=cohort.filter(r=>r[1]==='Lunas').length;
+  const fraction=cohort.length?(100*converted/cohort.length).toLocaleString('id-ID',{maximumFractionDigits:1})+'%':'—';
+  const cohortCard=text('div','');cohortCard.append(text('p','Konversi pesanan Academy'),text('h3',fraction),text('small',converted+' lunas dari '+cohort.length+' pesanan dibuat pada periode ini'));stats.append(cohortCard);
+  for(const [title,value,desc] of [['Pembayaran tercatat',idr8(academy+other),'Berdasarkan tanggal pelunasan'],['Academy',idr8(academy),paid.length+' pembayaran'],['Konsultasi dan layanan',idr8(other),consult.length+' transaksi pada tabel pembayaran'],['Akses aktif',orders.filter(r=>r[4]).length,'Semua periode · '+orders.filter(r=>r[5]).length+' sertifikat']]){
+   const card=text('div','');card.append(text('p',title),text('h3',value),text('small',desc));stats.append(card)
+  }
+  const q=get('queue8');q.replaceChildren(text('h3','Konfirmasi manual · '+requests.length));
+  for(const [order,name,email,created] of requests){
+   const details=text('details','');details.append(text('summary',name+' · '+created.slice(0,10)),text('p',email+' · '+order),text('p','Cocokkan mutasi pembayaran Rp99.000 dan nomor pesanan di rekening penerima. Persetujuan membuka akses selama 30 hari.'));
+   for(const choice of ['yes','no']){
+    const b=text('button',choice==='yes'?'Konfirmasi dana masuk':'Tolak pengajuan');b.type='button';b.className='mkbtn';
+    b.onclick=async()=>{
+     if(!window.confirm((choice==='yes'?'Dana Rp99.000 sudah diterima dan akses akan diaktifkan untuk ':'Tolak pengajuan ')+name+' ('+order+')?'))return;
+     b.disabled=true;
+     try{await api('mk8-decision',{token:token(),choice,order,amount:99000});await businessLoad8()}
+     catch(e){get('status8').textContent=e.message;b.disabled=false}
+    };details.append(b)
+   }q.append(details)
+  }
+ }
+ function reset8(){sequence8++;business8=null;get('stats8').replaceChildren();get('queue8').replaceChildren()}
+ async function businessLoad8(){
+  reset8();const seq=sequence8,session=token();get('status8').textContent='Memuat pembayaran…';
+  try{
+   const result=await api('mk8-business',{token:session});if(seq!==sequence8||session!==token())return;
+   business8=result;get('status8').textContent='Hanya pembayaran berstatus lunas. Transaksi demo dan pesanan yang sedang ditinjau dikecualikan.';render8()
+  }catch(e){if(seq===sequence8)get('status8').textContent='Data pembayaran belum tersedia. Muat ulang atau masuk kembali.'}
+ }
+
+
+ get('days7').onchange=()=>{overview();render8()};
  function draftFor(r){
   const topics={seminar:['kelas atau seminar','pusat-belajar.html#kelas','topik, audiens, dan pilihan jadwal'],perusahaan:['program perusahaan','corporate-wellness.html','sasaran program dan pola kerja tim'],riset:['kolaborasi riset','publikasi.html','pertanyaan penelitian dan rencana waktu'],atlet:['pendampingan atlet','layanan.html#atlet','tujuan pendampingan dan kalender latihan tanpa data pribadi atlet'],media:['wawancara','berita.html#redaksi','format wawancara dan tenggat redaksi']};
   const [name,path,detail]=topics[r[2]]||['kerja sama','layanan.html','tujuan kegiatan'];
@@ -119,21 +167,21 @@
        const card=text('div',label);card.append(text('strong',value));metrics.append(card);
      }
      get('schedule').textContent='Newsletter · '+(data.timer?'Otomatis, sekitar pukul 08 WIB':'Pemicu belum aktif')+' · '+(data.last||'Belum ada laporan kirim');
-     overview();get('crm').hidden=false;get('loginmsg').textContent=message;render();
-   }catch(e){rows=[];get('summary7').replaceChildren();get('records').replaceChildren();get('loginmsg').textContent=e.message||'Tidak dapat memuat data.';}
+     overview();businessLoad8();get('crm').hidden=false;get('loginmsg').textContent=message;render();
+   }catch(e){rows=[];reset8();get('summary7').replaceChildren();get('records').replaceChildren();get('loginmsg').textContent=e.message||'Tidak dapat memuat data.';}
  }
  stages.forEach(v=>get('filter').add(new Option(v,v)));
  get('filter').onchange=get('query').oninput=render;get('refreshcrm').onclick=()=>load();
- window.addEventListener('pagehide',()=>{rows=[];get('summary7').replaceChildren();get('records').replaceChildren();get('crm').hidden=true;});
+ window.addEventListener('pagehide',()=>{rows=[];reset8();get('summary7').replaceChildren();get('records').replaceChildren();get('crm').hidden=true;});
  window.addEventListener('pageshow',e=>{if(e.persisted)load();});
  document.addEventListener('visibilitychange',()=>{
-   if(!document.hidden && !token()){get('records').replaceChildren();rows=[];get('crm').hidden=true;get('loginmsg').textContent='Silakan masuk kembali.';}
+   if(!document.hidden && !token()){get('records').replaceChildren();rows=[];reset8();get('crm').hidden=true;get('loginmsg').textContent='Silakan masuk kembali.';}
  });
  setInterval(()=>{
    let current;
    try{current=JSON.parse(sessionStorage.getItem('mk-program-sesi'));}catch{}
    if(!current || !current.token || current.sampai<=Date.now()){
-     rows=[];get('summary7').replaceChildren();get('records').replaceChildren();get('crm').hidden=true;
+     rows=[];reset8();get('summary7').replaceChildren();get('records').replaceChildren();get('crm').hidden=true;
      get('loginmsg').textContent='Masuk melalui Dashboard Konsultasi untuk melihat prospek.';
    }
  },30000);
