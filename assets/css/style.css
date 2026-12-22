@@ -1851,6 +1851,11 @@ body:has(main.mk) .fab{position:static;margin:15px auto}
 #dv-siklus .dj-row { grid-template-columns: 92px minmax(0, 1.6fr) minmax(0, 1.6fr) 130px 150px; }
 .ds-ok { background: #dff5ec; color: #0b6049; } .ds-tunda { background: #fff3cd; color: #7a4f00; }
 @media (max-width: 760px) { #dv-siklus .dj-row { grid-template-columns: minmax(0, 1fr) auto; } #dv-siklus .dj-filter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+button.db-k { display: flex; flex-direction: column; align-items: flex-start; width: 100%; border: 0; font: inherit; line-height: 1.4; text-align: left; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
+button.db-k small { line-height: 1.4; } button.db-k em { margin-top: auto; padding-top: 12px; font-style: normal; font-weight: 700; font-size: .8rem; }
+button.db-k:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(0,0,0,.22); } button.db-k:active { transform: none; }
+button.db-k:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { button.db-k { transition: none; } button.db-k:hover { transform: none; } }
 .ds-foto { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; margin: 10px 0 0; }
 .ds-foto[hidden] { display: none; }
 /* Siklus Juara: grup, pesan, dan program di dashboard pengelola */

@@ -92,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ["Punya program", L(n(T, (x) => x.program > 0)), "Atlet dengan program latihan", "k2"],
       ["Sudah mencatat", L(catat), `${T.reduce((a, x) => a + (x.hari || 0), 0)} hari latihan tercatat`, "k4"],
       ["Belum mulai", L(belum), "Atlet yang perlu dihubungi", "k5"]
-    ].map(([l, v, s, c]) => `<div class="db-k ${c}"><span>${l}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join("");
+    ].map(([l, v, s, c], i) => `<button type="button" class="db-k ${c}" data-kartu="${i}" aria-haspopup="dialog"><span>${l}</span><b>${esc(v)}</b><small>${esc(s)}</small><em>${i === 3 ? "Buka program" : i === 4 ? "Buka catatan" : "Lihat daftar"} ›</em></button>`).join("");
     const bar = (l, v, max, s) => `<div class="ds-bar"><span>${esc(l)}${s ? `<br><small>${esc(s)}</small>` : ""}</span><b>${v}</b><i><u style="width:${max ? Math.round(v / max * 100) : 0}%"></u></i></div>`;
     const tahap = [["Mendaftar", T.length], ["Terhubung ke pelatih", T.length - tanpa - nanti]].concat(st.lengkap ? [["Punya program", n(T, (x) => x.program > 0)], ["Mencatat latihan", catat], ["Target disahkan pelatih", n(T, (x) => x.sah > 0)]] : []);
     $("ds-tahap").innerHTML = T.length ? tahap.map(([l, v]) => bar(l, v, T.length)).join("") : '<p class="note">Belum ada atlet.</p>';
@@ -195,6 +195,33 @@ document.addEventListener("DOMContentLoaded", () => {
   ["ds-cari", "ds-peran", "ds-status"].forEach((id) => $(id).addEventListener("input", daftar));
   $("ds-list").addEventListener("click", (e) => { const b = e.target.closest("[data-ds]"); if (b) { e.stopPropagation(); buka(b.dataset.ds, b); } });
 
+  /* ---------- Kartu angka: daftar orang di baliknya ---------- */
+  const atl = (x) => x.peran === "atlet";
+  const KARTU = [
+    ["Pelatih", (x) => x.peran === "pelatih", "Ketuk nama pelatih untuk melihat atlet dan programnya.", "Belum ada pelatih yang mendaftar."],
+    ["Atlet", atl, "Ketuk nama atlet untuk melihat program dan latihannya.", "Belum ada atlet yang mendaftar."],
+    ["Aktif 7 hari", aktif7, "Anggota yang membuka atau mengisi dasbor dalam 7 hari terakhir.", "Belum ada yang membuka dasbor dalam 7 hari terakhir."],
+    ["Punya program", (x) => atl(x) && x.program > 0, "Ketuk nama atlet untuk membuka program latihannya.", "Belum ada atlet yang punya program latihan.", 3],
+    ["Sudah mencatat", (x) => atl(x) && x.hari > 0, "Ketuk nama atlet untuk melihat latihan yang dijalankan.", "Belum ada atlet yang mencatat latihan.", 2],
+    ["Belum mulai", (x) => atl(x) && !mulai(x), "Belum punya program dan belum mencatat latihan. Ketuk nama untuk menghubungi.", "Semua atlet sudah mulai.", 3]
+  ];
+  const isiKartu = (i) => st.A.filter(KARTU[i][1]).sort((a, b) => i === 0 ? atletnya(b.id).length - atletnya(a.id).length : i === 4 ? b.hari - a.hari : String(b.aktif).localeCompare(String(a.aktif)));
+  const tutupModal = (asal) => { $("d-modal").hidden = true; document.body.style.overflow = ""; if (asal && asal.isConnected) asal.focus(); };
+  function kartu(i, asal, daftarnya) {
+    const [judul, , ket, kosong, tpl] = KARTU[i], L = isiKartu(i);
+    if (L.length === 1 && !daftarnya) return buka(L[0].id, asal, i);
+    const baris = (x) => { const s = status(x), kiri = [i === 2 || !x.peran ? PERAN[x.peran] : "", CABANG[x.cabang], x.klub].filter(Boolean).join(" · "); return `<button type="button" class="ds-ang" data-ds="${esc(x.id)}"><span><strong>${esc(x.nama || x.email)}</strong><small>${esc(kiri)}</small><small>${esc([isi(x), st.lengkap ? "aktif " + lalu(x.aktif).toLowerCase() : ""].filter(Boolean).join(" · "))}</small></span><span class="dj-tag ${s[2]}">${s[1]}</span></button>`; };
+    const perlu = tpl != null && (i === 5 ? L.length : i === 4 ? st.A.some((x) => atl(x) && !x.hari) : st.A.some((x) => atl(x) && !x.program));
+    $("d-detail").innerHTML = `<button type="button" class="db-x" id="ds-tutup" aria-label="Tutup">×</button>
+      <div class="dj-dhead"><span class="eyebrow">Siklus Juara · ${L.length} orang</span><h2 id="dm-nama">${judul}</h2></div>
+      <div class="db-dbody"><p class="note">${L.length ? ket : kosong}</p><div class="ds-gd">${L.map(baris).join("")}</div>
+        ${perlu ? `<div class="db-info"><button type="button" class="btn btn-ghost pg-sm" id="ds-ingat">${i === 4 ? "Tulis pesan ke atlet yang belum mencatat" : "Tulis pesan ke atlet yang belum punya program"}</button></div>` : ""}</div>`;
+    $("d-detail").querySelectorAll("[data-ds]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); buka(b.dataset.ds, asal, i); }; });
+    if (perlu) $("ds-ingat").onclick = () => { tutupModal(); pakai(tpl); $("ds-p-judul").scrollIntoView({ block: "center" }); $("ds-p-isi").focus({ preventScroll: true }); };
+    $("d-modal").hidden = false; $("d-modal").scrollTop = 0; document.body.style.overflow = "hidden"; $("ds-tutup").onclick = () => tutupModal(asal); $("ds-tutup").focus();
+  }
+  $("ds-kpi").addEventListener("click", (e) => { const b = e.target.closest("[data-kartu]"); if (b) { e.stopPropagation(); kartu(+b.dataset.kartu, b); } });
+
   /* ---------- Rincian satu anggota ---------- */
   function sapaan(x) {
     const h = `Halo ${x.nama.split(" ")[0]}, terima kasih sudah mendaftar uji coba Siklus Juara. `;
@@ -203,19 +230,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (x.peran === "atlet" && !mulai(x)) return h + "Langkah berikutnya: isi cabang dan tanggal lomba agar program latihannya tersusun, lalu catat latihan pertama. Ada yang membingungkan?";
     return h + "Bagaimana pengalaman Anda sejauh ini? Apa yang membantu, dan apa yang masih membingungkan?";
   }
-  function buka(id, asal) {
+  function buka(id, asal, dari) {
     const x = st.A.find((a) => a.id === id); if (!x) return;
     const s = status(x), D = [["Status", s[1]], ["Email", x.email], ["WhatsApp", x.wa ? "+" + x.wa : ""], ["Kota", x.kota], ["Cabang", CABANG[x.cabang]], ["Klub atau instansi", x.klub], ["Grup", (c => c ? namaGrup(c) : "")(st.A.find((c) => c.peran === "pelatih" && c.id === (x.peran === "pelatih" ? x.id : x.pelatih)))], ["Pelatih", x.namaPelatih], ["Menunggu validasi", x.minta], ["Terdaftar", x.terdaftar]];
     const U = x.peran === "pelatih" ? [["Terakhir aktif", lalu(x.aktif)], ["Atlet", atletnya(x.id).map((a) => a.nama).join(", ") || "Belum ada"], ["Verifikasi", x.vf ? "Terverifikasi" : "Belum diverifikasi"], ["Konfirmasi akses", { ya: "Sudah dikirim", belum: "Belum dikirim" }[x.akses]], ["Foto profil", x.foto ? "" : "Belum ada"]]
       : x.peran === "atlet" ? [["Terakhir aktif", lalu(x.aktif)], ["Program", x.program], ["Hari latihan tercatat", x.hari], ["Catatan terakhir", x.catatan || "Belum ada"], ["Target", x.target ? `${x.target} target, ${x.sah} disahkan, ${x.tunggu} menunggu` : "Belum ada"]] : [["Terakhir aktif", lalu(x.aktif)]];
     const dl = (r) => `<dl class="dj-dl">${r.filter((q) => q[1] !== "" && q[1] != null).map((q) => `<div><dt>${esc(q[0])}</dt><dd>${esc(q[1])}</dd></div>`).join("")}</dl>`;
     const atur = x.peran === "pelatih" ? [!x.vf, x.vf ? "Batalkan verifikasi" : "Verifikasi pelatih"] : x.peran === "pengurus" ? [x.status !== "aktif", x.status === "aktif" ? "Cabut akses" : "Setujui pengurus"] : null;
-    const muda = sapaan(x);
+    const muda = sapaan(x), pakaiHtml = st.lengkap ? `<h3>Pemakaian</h3>${dl(U)}` : "";
+    const progHtml = x.peran === "atlet" ? '<h3>Program dan latihan</h3><div id="ds-program"><p class="note">Memuat program…</p></div>' : x.peran === "pelatih" && atletnya(x.id).length ? `<h3>Atlet dan programnya</h3><div class="ds-gd">${atletnya(x.id).map(barisAtlet).join("")}</div>` : "";
+    const kembali = dari != null && !(isiKartu(dari).length === 1 && isiKartu(dari)[0].id === id);
     $("d-detail").innerHTML = `
       <button type="button" class="db-x" id="ds-tutup" aria-label="Tutup">×</button>
       <div class="dj-dhead"><span class="eyebrow">Siklus Juara · ${esc(PERAN[x.peran])}</span>${x.foto ? '<img class="ds-foto" id="ds-foto" alt="" hidden>' : ""}<h2 id="dm-nama">${esc(x.nama || x.email)}</h2></div>
       <div class="db-dbody">
-        ${st.lengkap ? `<h3>Pemakaian</h3>${dl(U)}` : ""}${x.peran === "atlet" ? '<h3>Program dan latihan</h3><div id="ds-program"><p class="note">Memuat program…</p></div>' : x.peran === "pelatih" && atletnya(x.id).length ? `<h3>Program atletnya</h3><div class="ds-gd">${atletnya(x.id).map(barisAtlet).join("")}</div>` : ""}<h3>Data anggota</h3>${dl(D)}
+        ${kembali ? `<button type="button" class="btn btn-ghost pg-sm" id="ds-kembali">‹ Kembali ke daftar ${esc(KARTU[dari][0])}</button>` : ""}
+        ${dari === 0 || dari === 3 || dari === 4 ? progHtml + pakaiHtml : pakaiHtml + progHtml}<h3>Data anggota</h3>${dl(D)}
         <h3>Tindak lanjut</h3><p class="note">Pesannya sudah terisi sesuai kondisi anggota dan masih bisa Anda ubah sebelum dikirim.</p>
         <div class="db-info">
           ${x.wa ? `<a class="btn btn-primary pg-sm" href="https://wa.me/${esc(x.wa)}?text=${encodeURIComponent(muda)}" target="_blank" rel="noopener">Hubungi lewat WhatsApp</a>` : ""}
@@ -225,10 +255,11 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>`;
     if (x.peran === "atlet") muatProgram(x);
-    $("d-detail").querySelectorAll(".ds-gd [data-ds]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); buka(b.dataset.ds, asal); }; });
+    $("d-detail").querySelectorAll(".ds-gd [data-ds]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); buka(b.dataset.ds, asal, dari); }; });
+    if (kembali) $("ds-kembali").onclick = (e) => { e.stopPropagation(); kartu(dari, asal, true); };
     if (x.foto && !st.demo) api({ aksi: "kons-sj-berkas", token: st.token, id: x.foto }).then((j) => { const g = $("ds-foto"); if (j.ok && g && /^image\/(jpeg|png|webp)$/.test(j.tipe)) { g.src = `data:${j.tipe};base64,${j.isi}`; g.alt = "Foto " + x.nama; g.hidden = false; } }).catch(() => {});
-    const tutup = () => { $("d-modal").hidden = true; document.body.style.overflow = ""; if (asal && asal.isConnected) asal.focus(); };
-    $("d-modal").hidden = false; document.body.style.overflow = "hidden"; $("ds-tutup").onclick = tutup; $("ds-tutup").focus();
+    const tutup = () => tutupModal(asal);
+    $("d-modal").hidden = false; $("d-modal").scrollTop = 0; document.body.style.overflow = "hidden"; $("ds-tutup").onclick = tutup; $("ds-tutup").focus();
     if (atur) $("ds-atur").onclick = async () => {
       const b = $("ds-atur");
       if (!atur[0] && !b.dataset.ya) { b.dataset.ya = 1; b.textContent = "Tekan lagi untuk " + atur[1].toLowerCase(); return; }
