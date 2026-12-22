@@ -1851,3 +1851,5 @@ body:has(main.mk) .fab{position:static;margin:15px auto}
 #dv-siklus .dj-row { grid-template-columns: 92px minmax(0, 1.6fr) minmax(0, 1.6fr) 130px 150px; }
 .ds-ok { background: #dff5ec; color: #0b6049; } .ds-tunda { background: #fff3cd; color: #7a4f00; }
 @media (max-width: 760px) { #dv-siklus .dj-row { grid-template-columns: minmax(0, 1fr) auto; } #dv-siklus .dj-filter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.ds-foto { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; margin: 10px 0 0; }
+.ds-foto[hidden] { display: none; }

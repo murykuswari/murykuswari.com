@@ -140,14 +140,14 @@ document.addEventListener("DOMContentLoaded", () => {
   function buka(id, asal) {
     const x = st.A.find((a) => a.id === id); if (!x) return;
     const s = status(x), D = [["Status", s[1]], ["Email", x.email], ["WhatsApp", x.wa ? "+" + x.wa : ""], ["Kota", x.kota], ["Cabang", CABANG[x.cabang]], ["Klub atau instansi", x.klub], ["Pelatih", x.namaPelatih], ["Terdaftar", x.terdaftar]];
-    const U = x.peran === "pelatih" ? [["Terakhir aktif", lalu(x.aktif)], ["Atlet", atletnya(x.id).map((a) => a.nama).join(", ") || "Belum ada"], ["Verifikasi", x.vf ? "Terverifikasi" : "Belum diverifikasi"]]
+    const U = x.peran === "pelatih" ? [["Terakhir aktif", lalu(x.aktif)], ["Atlet", atletnya(x.id).map((a) => a.nama).join(", ") || "Belum ada"], ["Verifikasi", x.vf ? "Terverifikasi" : "Belum diverifikasi"], ["Foto profil", x.foto ? "" : "Belum ada"]]
       : x.peran === "atlet" ? [["Terakhir aktif", lalu(x.aktif)], ["Program", x.program], ["Hari latihan tercatat", x.hari], ["Catatan terakhir", x.catatan || "Belum ada"], ["Target", x.target ? `${x.target} target, ${x.sah} disahkan, ${x.tunggu} menunggu` : "Belum ada"]] : [["Terakhir aktif", lalu(x.aktif)]];
     const dl = (r) => `<dl class="dj-dl">${r.filter((q) => q[1] !== "" && q[1] != null).map((q) => `<div><dt>${esc(q[0])}</dt><dd>${esc(q[1])}</dd></div>`).join("")}</dl>`;
     const atur = x.peran === "pelatih" ? [!x.vf, x.vf ? "Batalkan verifikasi" : "Verifikasi pelatih"] : x.peran === "pengurus" ? [x.status !== "aktif", x.status === "aktif" ? "Cabut akses" : "Setujui pengurus"] : null;
     const muda = sapaan(x);
     $("d-detail").innerHTML = `
       <button type="button" class="db-x" id="ds-tutup" aria-label="Tutup">×</button>
-      <div class="dj-dhead"><span class="eyebrow">Siklus Juara · ${esc(PERAN[x.peran])}</span><h2 id="dm-nama">${esc(x.nama || x.email)}</h2></div>
+      <div class="dj-dhead"><span class="eyebrow">Siklus Juara · ${esc(PERAN[x.peran])}</span>${x.foto ? '<img class="ds-foto" id="ds-foto" alt="" hidden>' : ""}<h2 id="dm-nama">${esc(x.nama || x.email)}</h2></div>
       <div class="db-dbody">
         ${st.lengkap ? `<h3>Pemakaian</h3>${dl(U)}` : ""}<h3>Data anggota</h3>${dl(D)}
         <h3>Tindak lanjut</h3><p class="note">Pesannya sudah terisi sesuai kondisi anggota dan masih bisa Anda ubah sebelum dikirim.</p>
@@ -158,6 +158,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ${atur ? `<button type="button" class="btn btn-ghost pg-sm" id="ds-atur">${atur[1]}</button>` : ""}
         </div>
       </div>`;
+    if (x.foto && !st.demo) api({ aksi: "kons-sj-berkas", token: st.token, id: x.foto }).then((j) => { const g = $("ds-foto"); if (j.ok && g && /^image\/(jpeg|png|webp)$/.test(j.tipe)) { g.src = `data:${j.tipe};base64,${j.isi}`; g.alt = "Foto " + x.nama; g.hidden = false; } }).catch(() => {});
     const tutup = () => { $("d-modal").hidden = true; document.body.style.overflow = ""; if (asal && asal.isConnected) asal.focus(); };
     $("d-modal").hidden = false; document.body.style.overflow = "hidden"; $("ds-tutup").onclick = tutup; $("ds-tutup").focus();
     if (atur) $("ds-atur").onclick = async () => {

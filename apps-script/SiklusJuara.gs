@@ -45,6 +45,10 @@ const SJ_CABOR = { sepakbola: 'sepakbola', futsal: 'sepakbola', basket: 'basket'
 // Ringkasan pemakaian per anggota, supaya dashboard pengelola tidak perlu membuka berkas data satu per satu.
 const TAB_SJA = 'Siklus Juara Aktivitas';
 const KOLOM_SJA = ['ID', 'Nama', 'Terakhir aktif', 'Program', 'Hari tercatat', 'Catatan terakhir', 'Target', 'Target menunggu', 'Target disahkan'];
+const TAB_SJD = 'Siklus Juara Jadwal';
+const KOLOM_SJD = ['ID', 'ID pelatih', 'Jenis', 'Judul', 'Tanggal', 'Jam', 'Durasi (menit)', 'Lokasi', 'Catatan', 'Untuk (ID atlet)', 'Ulang mingguan sampai', 'Diisi oleh', 'Diperbarui'];
+const TAB_SJN = 'Siklus Juara Notifikasi';
+const KOLOM_SJN = ['ID', 'Untuk', 'Kunci', 'Jenis', 'Judul', 'Isi', 'Tujuan', 'Waktu', 'Dibaca'];
 const SJ_JENIS = ['plans', 'logs', 'tests', 'evals'];
 
 function siapkanSiklusJuara() {
@@ -75,6 +79,9 @@ function siklusJuara_(d) {
 /* ---------- Anggota ---------- */
 
 function sjId_(email) { return 'u' + hash_('sj:' + email).replace(/[^A-Za-z0-9]/g, '').slice(0, 20); }
+/** Zona waktu berkas Sheet. Tanggal yang dibaca dari sel harus ditulis kembali dengan zona yang sama, bukan selalu WIB. */
+let SJ_ZONA_ = '';
+function sjZona_() { if (!SJ_ZONA_) SJ_ZONA_ = ss_().getSpreadsheetTimeZone() || 'Asia/Jakarta'; return SJ_ZONA_; }
 function sjTeks_(v) { return String(v == null ? '' : v).replace(/^'/, ''); }
 
 function sjAnggota_() {
@@ -83,7 +90,7 @@ function sjAnggota_() {
   return sh.getRange(2, 1, n - 1, KOLOM_SJ.length).getValues().map(function (r, i) {
     let p = {}; try { p = JSON.parse(sjTeks_(r[21]) || '{}'); } catch (e) { p = {}; }
     return { baris: i + 2, id: String(r[0]), email: sjTeks_(r[1]).toLowerCase(), nama: sjTeks_(r[2]), peran: String(r[3]), status: String(r[4]), vf: r[5] === 'Ya', klub: sjTeks_(r[7]), pelatih: String(r[8] || ''),
-      wa: String(r[10]).replace(/\D/g, ''), jk: String(r[11] || ''), lahir: r[12] instanceof Date ? Utilities.formatDate(r[12], 'Asia/Jakarta', 'yyyy-MM-dd') : sjTeks_(r[12]), kota: sjTeks_(r[13]),
+      wa: String(r[10]).replace(/\D/g, ''), jk: String(r[11] || ''), lahir: r[12] instanceof Date ? Utilities.formatDate(r[12], sjZona_(), 'yyyy-MM-dd') : sjTeks_(r[12]), kota: sjTeks_(r[13]),
       setuju: r[14] === 'Ya', wali: r[15] === 'Ya', terdaftar: r[16], folder: String(r[19] || ''), berkas: String(r[20] || ''), p: p };
   });
 }
@@ -142,7 +149,7 @@ function sjMuat_(email) {
     t[k] = x;
   });
   const akun = cariKlien_(email);
-  return { ok: true, id: id, email: email, admin: admin,
+  return { ok: true, id: id, email: email, admin: admin, jadwal: sjJadwal_(aktif), notif: aktif ? sjNotif_(id) : [], surel: !(aktif && aktif.p.nosurel),
     orang: sjTerlihat_(aktif, semua, tim, admin).map(function (x) { return { id: x.id, st: x.status, vf: x.vf, d: x.p }; }), tim: t,
     pribadi: aktif ? { wa: aktif.wa, jk: aktif.jk, lahir: aktif.lahir, kota: aktif.kota, setuju: aktif.setuju, wali: aktif.wali } : null,
     akun: akun ? { nama: akun.data.nama, wa: akun.data.wa, jk: akun.data.jk, lahir: akun.data.tglLahir, kota: akun.data.asal } : null,
@@ -187,11 +194,12 @@ function sjProfil_(email, d) {
   if (q.setuju !== true) return { ok: false, pesan: 'Setujui penyimpanan data untuk melanjutkan.' };
   if (usia < 18 && q.wali !== true) return { ok: false, pesan: 'Atlet di bawah 18 tahun perlu persetujuan orang tua atau wali.' };
 
-  let kabar = null;
+  let kabar = null, berita = [];
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const u = sjPastikan_(email), semua = sjAnggota_();
     const c = x.coach ? sjCari_(semua, x.coach) : null;
+    if (u.p && u.p.nosurel) x.nosurel = 1;
     if (!c || c.peran !== 'pelatih' || c.id === u.id) x.coach = '';
     if (peran === 'asisten' && !x.coach) return { ok: false, pesan: 'Asisten perlu memilih pelatih utama.' };
     if (peran === 'pengurus' && x.club.length < 2) return { ok: false, pesan: 'Isi klub, kampus, atau instansi yang Anda urus.' };
@@ -213,6 +221,9 @@ function sjProfil_(email, d) {
     const r = [u.id, aman_(email), aman_(x.name), peran, status, vf ? 'Ya' : 'Belum', x.sport, aman_(x.club), x.coach, c && x.coach ? aman_(c.nama) : '', "'" + wa, jk, lahir, aman_(bersih_(q.kota, 80)),
       'Ya', usia < 18 ? 'Ya' : '-', u.terdaftar || waktu_(), waktu_(), dok.length, f.getUrl(), u.berkas, aman_(JSON.stringify(x))];
     tab_(SJ.TAB, KOLOM_SJ).getRange(u.baris, 1, 1, r.length).setValues([r]);
+    if (peran === 'atlet' && x.coach && (u.peran !== 'atlet' || u.pelatih !== x.coach)) berita.push({ ke: x.coach, kunci: 'atlet:' + u.id, jenis: 'atlet', judul: 'Atlet baru: ' + x.name, isi: x.name + ' memilih Anda sebagai pelatih' + (x.club ? ' (' + x.club + ')' : '') + '. Isi target dan tes awalnya agar programnya tersusun.', tuju: { v: 'tahunan', a: u.id } });
+    if (!u.peran && peran === 'pelatih') sjAdminId_(semua).forEach(function (a) { berita.push({ ke: a.id, email: a.email, kunci: 'pelatih:' + u.id, jenis: 'pelatih', judul: 'Pelatih baru: ' + x.name, isi: x.name + ' mendaftar sebagai pelatih' + (x.club ? ' (' + x.club + ')' : '') + '. Periksa dokumennya, lalu verifikasi.', tuju: { v: 'tim' } }); });
+    berita = sjKabar_(berita, u.id);
   } finally { lock.releaseLock(); }
 
   // Akun murykuswari.com yang belum punya profil klien sekalian dibuatkan, supaya kalkulator dan dashboard langsung terbuka.
@@ -221,6 +232,7 @@ function sjProfil_(email, d) {
       peran: peran === 'atlet' ? 'atlet' : 'pelatih', profesi: peran === 'atlet' ? '' : SJ.NAMA_PERAN[peran] + (x.club ? ', ' + x.club : '') } });
   } catch (e) { console.error(e); }
   if (kabar && SJ.KABARI) sjKabari_(kabar);
+  sjSurel_(berita);
   return sjMuat_(email);
 }
 
@@ -297,6 +309,7 @@ function sjSimpan_(email, d) {
   if ((SJ_JENIS.indexOf(jenis) < 0 && jenis !== 'files') || !/^[\w-]{1,60}$/.test(id) || !sjKunciAman_(id)) return { ok: false, pesan: 'Data tidak dikenali.' };
   if (!d.hapus && (!ubah || ubah.length > 5000)) return { ok: false, pesan: 'Data tidak dikenali.' };
   if (jenis === 'files' && id !== 'certs') return { ok: false, pesan: 'Data tidak dikenali.' };
+  let berita = [], hasil = null;
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const saya = sjId_(email), milik = bersih_(d.pemilik, 40);
@@ -305,6 +318,7 @@ function sjSimpan_(email, d) {
     if (sjHak_(u, o, false) !== 'tulis' || (jenis === 'files' && milik !== saya)) return { ok: false, tolak: true, pesan: 'Tidak diizinkan mengubah data ini.' };
     const data = sjBaca_(o) || { v: 0 }, tgLama = jenis === 'plans' && data.plans && sjPunya_(data.plans, id) ? JSON.stringify(data.plans[id].tg || {}) : '{}', basi = d.v != null && Number(d.v) !== (data.v || 0);
     if (!data[jenis]) data[jenis] = {};
+    const sebelum = { ada: sjPunya_(data[jenis], id), tg: tgLama, res: jenis === 'tests' ? sjInti_(data, id) : '' };
     if (d.hapus) delete data[jenis][id];
     else {
       if (!sjPunya_(data[jenis], id)) data[jenis][id] = {};
@@ -324,8 +338,155 @@ function sjSimpan_(email, d) {
       if (jenis === 'plans' || jenis === 'logs') sjJejak_(o, sjRekap_(data), u.id === o.id ? waktu_() : '');
       if (u.id !== o.id || (jenis !== 'plans' && jenis !== 'logs')) sjJejak_(u, null, waktu_());
     } catch (e) { console.error(e); }
-    return { ok: true, v: data.v, basi: basi };
+    try { if (!d.hapus) berita = sjKabar_(sjBerita_(jenis, id, ubah, data, sebelum, u, o), u.id); } catch (e) { console.error(e); berita = []; }
+    hasil = { ok: true, v: data.v, basi: basi };
   } finally { lock.releaseLock(); }
+  sjSurel_(berita);
+  return hasil;
+}
+
+/* ---------- Jadwal bersama ---------- */
+
+function sjBarisJadwal_() {
+  const sh = tab_(TAB_SJD, KOLOM_SJD), n = sh.getLastRow(); if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, KOLOM_SJD.length).getValues().map(function (r, i) {
+    let a = []; try { a = JSON.parse(sjTeks_(r[9]) || '[]'); } catch (e) { a = []; }
+    return { baris: i + 2, pelatih: String(r[1]), id: String(r[0]), j: String(r[2]), n: sjTeks_(r[3]), d: sjJam_(r[4], 10), t: sjTeks_(r[5]), m: Number(r[6]) || 0, l: sjTeks_(r[7]), c: sjTeks_(r[8]), a: a, u: sjJam_(r[10], 10) };
+  }).filter(function (x) { return x.id; });
+}
+/** Pelatih dan asisten melihat semua jadwal timnya; atlet hanya jadwal untuk dirinya. */
+function sjJadwal_(u) {
+  const pid = u && u.status === 'aktif' ? sjTimMilik_(u) : ''; if (!pid) return [];
+  return sjBarisJadwal_().filter(function (x) { return x.pelatih === pid && (u.peran !== 'atlet' || !x.a.length || x.a.indexOf(u.id) >= 0); })
+    .map(function (x) { return { id: x.id, j: x.j, n: x.n, d: x.d, t: x.t, m: x.m, l: x.l, c: x.c, a: u.peran === 'atlet' ? [] : x.a, u: x.u }; });
+}
+function sjUbahJadwal_(email, d) {
+  const tgl = /^\d{4}-\d\d-\d\d$/, lock = LockService.getScriptLock(); let berita = [], hasil = null; lock.waitLock(20000);
+  try {
+    const semua = sjAnggota_(), u = sjCari_(semua, sjId_(email));
+    if (!u || u.status !== 'aktif' || (u.peran !== 'pelatih' && u.peran !== 'asisten')) return { ok: false, pesan: 'Jadwal diisi oleh pelatih.' };
+    const pid = sjTimMilik_(u), sh = tab_(TAB_SJD, KOLOM_SJD), semuaJ = sjBarisJadwal_(), milik = semuaJ.filter(function (x) { return x.pelatih === pid; });
+    const atlet = semua.filter(function (x) { return x.peran === 'atlet' && x.pelatih === pid && x.status === 'aktif'; });
+    if (d.hapus) {
+      const x = milik.filter(function (q) { return q.id === String(d.hapus); })[0]; if (!x) return { ok: false, pesan: 'Jadwal tidak ditemukan.' };
+      sh.deleteRow(x.baris);
+      if (x.d >= fmtTgl_(new Date()) || x.u) berita = sjUntukAtlet_(atlet, x.a).map(function (a) { return { ke: a.id, kunci: 'jadwal:' + x.id, jenis: 'jadwal', judul: 'Jadwal dibatalkan: ' + x.n, isi: x.n + ', ' + x.d + (x.t ? ' pukul ' + x.t : '') + ', dibatalkan oleh ' + u.nama + '.', tuju: { v: 'jadwal' } }; });
+    } else {
+      const q = d.item || {}, id = /^\w{6,40}$/.test(q.id || '') ? q.id : '', ada = milik.filter(function (x) { return x.id === id; })[0];
+      const x = { id: id || 'j' + Utilities.getUuid().replace(/-/g, '').slice(0, 18), j: ['latihan', 'tes', 'lomba', 'lain'].indexOf(q.j) >= 0 ? q.j : 'latihan', n: bersih_(q.n, 100), d: tgl.test(q.d || '') ? q.d : '', t: /^\d\d:\d\d$/.test(q.t || '') ? q.t : '', m: Math.min(900, Math.max(0, Math.round(Number(q.m) || 0))), l: bersih_(q.l, 120), c: bersih_(q.c, 400),
+        a: (Array.isArray(q.a) ? q.a : []).filter(function (i) { return atlet.some(function (a) { return a.id === i; }); }).slice(0, 200), u: tgl.test(q.u || '') && q.u > q.d ? q.u : '' };
+      if (x.n.length < 3) return { ok: false, pesan: 'Isi nama kegiatannya.' };
+      if (!x.d) return { ok: false, pesan: 'Isi tanggalnya.' };
+      if (Array.isArray(q.a) && q.a.length && !x.a.length) return { ok: false, pesan: 'Pilih atlet yang masih ada di tim Anda.' };
+      if (id && !ada && semuaJ.some(function (y) { return y.id === id; })) return { ok: false, pesan: 'Tidak diizinkan.' };
+      if (!ada && milik.length >= 400) return { ok: false, pesan: 'Jadwal sudah 400 baris. Hapus yang lama dulu.' };
+      const r = [x.id, pid, x.j, aman_(x.n), "'" + x.d, x.t ? "'" + x.t : '', x.m || '', aman_(x.l), aman_(x.c), JSON.stringify(x.a), x.u ? "'" + x.u : '', aman_(u.nama), "'" + waktu_()];
+      if (ada) sh.getRange(ada.baris, 1, 1, r.length).setValues([r]); else sh.appendRow(r);
+      const J = { latihan: 'latihan', tes: 'tes kebugaran', lomba: 'lomba', lain: 'kegiatan' }[x.j];
+      berita = sjUntukAtlet_(atlet, x.a).map(function (a) { return { ke: a.id, kunci: 'jadwal:' + x.id, jenis: 'jadwal', judul: (ada ? 'Jadwal ' + J + ' diubah: ' : 'Jadwal ' + J + ' baru: ') + x.n, isi: x.d + (x.t ? ' pukul ' + x.t : '') + (x.l ? ', ' + x.l : '') + (x.u ? ', setiap minggu sampai ' + x.u : '') + '. Dari ' + u.nama + '.', tuju: { v: 'jadwal' } }; });
+    }
+    berita = sjKabar_(berita, u.id);
+    hasil = { ok: true, jadwal: sjJadwal_(u) };
+  } finally { lock.releaseLock(); }
+  sjSurel_(berita);
+  return hasil;
+}
+function sjUntukAtlet_(atlet, a) { return a.length ? atlet.filter(function (x) { return a.indexOf(x.id) >= 0; }) : atlet; }
+
+/* ---------- Notifikasi ---------- */
+
+function sjAdminId_(semua) {
+  return KONS.ADMIN.map(function (e) { e = e.toLowerCase(); return { id: sjId_(e), email: e }; }).filter(function (a, i) { return sjCari_(semua, a.id) || i === 0; });
+}
+function sjInti_(data, id) { const t = ((data.tests || {})[id] || {}).tests || {}; return JSON.stringify(t.res || {}); }
+/** Apa yang perlu diketahui pihak lain dari satu penyimpanan. u = penulis, o = pemilik data. */
+function sjBerita_(jenis, id, ubah, data, lama, u, o) {
+  const out = [], sendiri = u.id === o.id, ke = function (x) { out.push(x); }, pel = o.peran === 'atlet' ? o.pelatih : '', dok = (data[jenis] || {})[id] || {};
+  if (jenis === 'plans') {
+    if (!lama.ada) { CacheService.getScriptCache().put('sjubah:' + o.id + id, '1', 1800); if (!sendiri) ke({ ke: o.id, kunci: 'program:' + id, jenis: 'program', judul: 'Program latihan baru', isi: u.nama + ' menyusun program latihan untuk Anda. Lihat minggu pertama dan targetnya.', tuju: { v: 'latihan' } }); else if (pel) ke({ ke: pel, kunci: 'program:' + id, jenis: 'program', judul: 'Program baru dari ' + o.nama, isi: o.nama + ' menyusun program latihan sendiri. Tinjau fase, beban, dan targetnya.', tuju: { v: 'tahunan', a: o.id } }); }
+    else if (!sendiri && ubah.some(function (x) { return ['updated', 'tg'].indexOf(x[0][0]) < 0; })) {
+      const c = CacheService.getScriptCache(), k = 'sjubah:' + o.id + id; // penyuntingan beruntun cukup satu kabar per 30 menit
+      if (!c.get(k)) { c.put(k, '1', 1800); ke({ ke: o.id, kunci: 'ubah:' + id, jenis: 'ubah', judul: 'Program Anda diperbarui', isi: u.nama + ' mengubah program latihan Anda. Periksa latihan berikutnya.', tuju: { v: 'latihan' } }); }
+    }
+    const L = JSON.parse(lama.tg || '{}'), T = dok.tg || {}; let usul = 0, sah = 0, rev = 0;
+    Object.keys(T).forEach(function (k) { const t = T[k] || {}, q = L[k] || {}; if (t.st === q.st && JSON.stringify([t.n, t.k, t.m, t.v]) === JSON.stringify([q.n, q.k, q.m, q.v])) return; if (t.st === 'usul') usul++; if (t.st === 'sah') sah++; if (t.st === 'revisi') rev++; });
+    if (sendiri && pel && usul) ke({ ke: pel, kunci: 'usul:' + o.id, jenis: 'target', judul: 'Target menunggu validasi', isi: o.nama + ' mengusulkan ' + usul + ' target. Validasi atau minta revisi.', tuju: { v: 'tahunan', a: o.id, g: 'tgs' } });
+    if (!sendiri && lama.ada && (sah || rev)) ke({ ke: o.id, kunci: 'target:' + id, jenis: 'target', judul: rev ? 'Target perlu direvisi' : 'Target disahkan', isi: u.nama + (rev ? ' meminta revisi pada ' + rev + ' target.' : ' mengesahkan ' + sah + ' target Anda.'), tuju: { v: 'tahunan', g: 'tgs' } });
+  }
+  if (jenis === 'logs' && sendiri && pel) {
+    const hari = {}; ubah.forEach(function (x) { if (x[0][0] === 'logs' && x[0][1]) hari[x[0][1]] = 1; else if (x[0].length === 1 && x[0][0] === 'logs') Object.keys(x[1] || {}).forEach(function (h) { hari[h] = 1; }); });
+    Object.keys(hari).filter(function (h) { return /^\d{4}-\d\d-\d\d$/.test(h) && dok.logs && dok.logs[h]; }).sort().slice(-3).forEach(function (h) {
+      const l = dok.logs[h]; ke({ ke: pel, kunci: 'log:' + o.id + ':' + h, jenis: 'laporan', judul: 'Laporan latihan: ' + o.nama, isi: h + ': ' + (l.dur ? Math.round(l.dur) + ' menit, RPE ' + String(l.rpe || '-').replace('.', ',') + (l.dev && l.dev.src && l.dev.src !== 'Manual' ? ', data jam pintar' : '') : 'tidak latihan') + '.', tuju: { v: 'catat', a: o.id, d: h } });
+    });
+  }
+  if (jenis === 'tests' && sjInti_(data, id) !== (lama.res || '{}') && sjInti_(data, id) !== '{}') {
+    if (sendiri && pel) ke({ ke: pel, kunci: 'tes:' + o.id, jenis: 'tes', judul: 'Hasil tes: ' + o.nama, isi: o.nama + ' mengisi hasil tes. Bandingkan dengan targetnya.', tuju: { v: 'tes', a: o.id } });
+    // Tes awal yang diisi bersamaan dengan program baru sudah termasuk dalam kabar programnya.
+    if (!sendiri && (lama.ada || !CacheService.getScriptCache().get('sjubah:' + o.id + id))) ke({ ke: o.id, kunci: 'tes:' + id, jenis: 'tes', judul: 'Hasil tes Anda sudah diisi', isi: u.nama + ' memasukkan hasil tes Anda.', tuju: { v: 'tes' } });
+  }
+  if (jenis === 'evals') {
+    const r = ubah.some(function (x) { return String(x[0][1] || Object.keys(x[1] || {})[0] || '').indexOf('r:') === 0; });
+    if (!sendiri) ke({ ke: o.id, kunci: (r ? 'rangkum:' : 'eval:') + id, jenis: 'evaluasi', judul: r ? 'Rangkuman baru dari pelatih' : 'Evaluasi baru dari pelatih', isi: u.nama + (r ? ' menulis rangkuman latihan Anda.' : ' mengisi evaluasi latihan Anda.'), tuju: { v: r ? 'rangkuman' : 'evaluasi' } });
+    else if (pel) ke({ ke: pel, kunci: 'eval:' + o.id, jenis: 'evaluasi', judul: 'Refleksi dari ' + o.nama, isi: o.nama + ' menulis refleksi latihannya.', tuju: { v: 'evaluasi', a: o.id } });
+  }
+  return out;
+}
+/** Panggil di dalam kunci. Kabar dengan kunci sama yang belum dibaca ditimpa, bukan ditumpuk. Mengembalikan daftar yang boleh dikirim lewat email. */
+function sjKabar_(L, penulis) {
+  L = L.filter(function (x) { return x.ke && x.ke !== penulis; }); if (!L.length) return [];
+  const sh = tab_(TAB_SJN, KOLOM_SJN); let n = sh.getLastRow();
+  if (n > 4000) { sh.deleteRows(2, 1500); n = sh.getLastRow(); }
+  const ada = {}; if (n > 1) sh.getRange(2, 1, n - 1, KOLOM_SJN.length).getValues().forEach(function (r, i) { if (!r[8]) ada[r[1] + '|' + r[2]] = i + 2; });
+  L.forEach(function (x) {
+    const b = ada[x.ke + '|' + x.kunci], r = ['n' + Utilities.getUuid().replace(/-/g, '').slice(0, 18), x.ke, x.kunci, x.jenis, aman_(bersih_(x.judul, 140)), aman_(bersih_(x.isi, 400)), JSON.stringify(x.tuju || {}), "'" + waktu_(), ''];
+    if (b) sh.getRange(b, 1, 1, r.length).setValues([r]); else sh.appendRow(r);
+  });
+  return L;
+}
+function sjNotif_(id) {
+  const sh = tab_(TAB_SJN, KOLOM_SJN), n = sh.getLastRow(); if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, KOLOM_SJN.length).getValues().filter(function (r) { return r[1] === id; }).slice(-60).map(function (r) {
+    let t = {}; try { t = JSON.parse(r[6] || '{}'); } catch (e) { t = {}; }
+    return { id: String(r[0]), j: String(r[3]), n: sjTeks_(r[4]), i: sjTeks_(r[5]), t: t, w: sjJam_(r[7]), b: !!r[8] };
+  }).sort(function (a, b) { return a.w < b.w ? 1 : -1; }).slice(0, 40);
+}
+function sjBaca2_(email, d) {
+  const id = sjId_(email), ids = Array.isArray(d.ids) ? d.ids.map(String) : [], lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = tab_(TAB_SJN, KOLOM_SJN), n = sh.getLastRow(), w = waktu_();
+    if (n > 1) sh.getRange(2, 1, n - 1, KOLOM_SJN.length).getValues().forEach(function (r, i) { if (r[1] === id && !r[8] && (d.semua || ids.indexOf(String(r[0])) >= 0)) sh.getRange(i + 2, 9).setValue("'" + w); });
+  } finally { lock.releaseLock(); }
+  return { ok: true, notif: sjNotif_(id) };
+}
+function sjAturSurel_(email, d) {
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const u = sjCari_(sjAnggota_(), sjId_(email)); if (!u || !u.peran) return { ok: false, pesan: 'Selesaikan pendaftaran dulu.' };
+    if (d.ya) delete u.p.nosurel; else u.p.nosurel = 1;
+    tab_(SJ.TAB, KOLOM_SJ).getRange(u.baris, 22).setValue(aman_(JSON.stringify(u.p)));
+  } finally { lock.releaseLock(); }
+  return { ok: true, surel: !!d.ya };
+}
+/** Email kabar, di luar kunci. Laporan harian dan perubahan program dibatasi satu email per jenis per 6 jam; sisanya tetap tampil di dasbor.
+    40 email terakhir dari kuota harian disisakan untuk kode login. */
+function sjSurel_(L) {
+  if (!L || !L.length || !SJ.KABARI) return;
+  try {
+    const semua = sjAnggota_(), c = CacheService.getScriptCache();
+    L.slice(0, 60).forEach(function (x) {
+      try {
+        const o = sjCari_(semua, x.ke), ke = o ? o.email : x.email; if (!ke || (o && o.p && o.p.nosurel)) return;
+        const k = 'sjsurel:' + x.ke + ':' + (['laporan', 'ubah', 'tes', 'evaluasi', 'target'].indexOf(x.jenis) >= 0 ? x.jenis : x.kunci);
+        if (c.get(k) || MailApp.getRemainingDailyQuota() < 40) return;
+        c.put(k, '1', 21600);
+        kirimEmail_({ to: ke, name: 'Siklus Juara · murykuswari.com', subject: bersih_(x.judul, 120),
+          htmlBody: '<div style="font-family:Arial,sans-serif;max-width:560px;color:#0b1e33"><h2 style="color:#003a63;margin:0 0 10px">' + esc_(x.judul) + '</h2><p style="font-size:16px;line-height:1.5">' + esc_(x.isi) + '</p>' +
+            '<p><a href="' + SJ.HALAMAN + '#notif" style="display:inline-block;background:#f05828;color:#2b0d00;font-weight:bold;text-decoration:none;border-radius:99px;padding:12px 22px">Buka Siklus Juara</a></p>' +
+            (['laporan', 'ubah'].indexOf(x.jenis) >= 0 ? '<p style="font-size:13px;color:#4b6178">Kabar sejenis dalam 6 jam ke depan hanya tampil di dasbor.</p>' : '') +
+            '<p style="font-size:12px;color:#4b6178">Email ini bisa dimatikan di menu Notifikasi.<br>www.murykuswari.com/siklusjuara</p></div>' });
+      } catch (e) { console.error(e); }
+    });
+  } catch (e) { console.error(e); }
 }
 
 /* ---------- Pemakaian (dashboard pengelola) ---------- */
@@ -337,7 +498,7 @@ function sjRekap_(data) {
   const h = Object.keys(hari).sort();
   return [Object.keys(plans).length, h.length, h.length ? h[h.length - 1] : '', target, tunggu, sah];
 }
-function sjJam_(v, n) { return (v instanceof Date ? Utilities.formatDate(v, 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss') : sjTeks_(v)).slice(0, n || 19); }
+function sjJam_(v, n) { return (v instanceof Date ? Utilities.formatDate(v, sjZona_(), 'yyyy-MM-dd HH:mm:ss') : sjTeks_(v)).slice(0, n || 19); }
 function sjAktivitas_() {
   const sh = tab_(TAB_SJA, KOLOM_SJA), n = sh.getLastRow(), o = {};
   if (n > 1) sh.getRange(2, 1, n - 1, KOLOM_SJA.length).getValues().forEach(function (r, i) { o[String(r[0])] = { baris: i + 2, r: r }; });
@@ -377,7 +538,7 @@ function sjPantau_(email) {
     tautan: { sheet: 'https://docs.google.com/spreadsheets/d/' + KONS.SHEET_ID, folder: 'https://drive.google.com/drive/folders/' + KONS.FOLDER_ID },
     anggota: semua.map(function (x) {
       const r = (akt[x.id] || {}).r || [];
-      return { id: x.id, email: x.email, nama: x.nama, peran: x.peran, status: x.status, vf: x.vf, cabang: (x.p && x.p.sport) || '', klub: x.klub, pelatih: x.pelatih, namaPelatih: nama[x.pelatih] || '', wa: x.wa, kota: x.kota,
+      return { id: x.id, email: x.email, nama: x.nama, peran: x.peran, status: x.status, vf: x.vf, cabang: (x.p && x.p.sport) || '', klub: x.klub, pelatih: x.pelatih, namaPelatih: nama[x.pelatih] || '', wa: x.wa, kota: x.kota, foto: (x.p && x.p.ph) || '',
         terdaftar: sjJam_(x.terdaftar), folder: x.folder, aktif: sjJam_(r[2]), program: Number(r[3]) || 0, hari: Number(r[4]) || 0, catatan: sjJam_(r[5], 10), target: Number(r[6]) || 0, tunggu: Number(r[7]) || 0, sah: Number(r[8]) || 0 };
     }) };
 }
@@ -397,6 +558,9 @@ function sjJagaTarget_(plan, lama, u, o) {
 /* ---------- Tim ---------- */
 
 function sjTim_(email, d) {
+  if (d.sub === 'jadwal') return sjUbahJadwal_(email, d);
+  if (d.sub === 'baca') return sjBaca2_(email, d);
+  if (d.sub === 'surel') return sjAturSurel_(email, d);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const semua = sjAnggota_(), u = sjCari_(semua, sjId_(email));

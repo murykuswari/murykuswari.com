@@ -13,8 +13,8 @@ const lanjut=()=>lanjutan||(lanjutan=(async()=>{const t=baca(localStorage,IK);if
 /* satu panggilan yang butuh login; sesi yang habis disambung sekali lewat "ingat perangkat" */
 async function api(aksi,p={}){if(!token()&&!await lanjut())throw gagal({ulang:1});let j=await kirim({aksi,token:token(),...p});if(!j.ok&&j.ulang){ingatan=null;tulis(sessionStorage,SK,null);if(await lanjut())j=await kirim({aksi,token:token(),...p})}if(!j.ok){if(j.ulang)A.habis?.();throw gagal(j)}return j}
 
-const A={id:null,admin:false,email:'',akun:null,pribadi:null,tautan:null,orang:[],tim:{}},R={},L=[];
-const terima=j=>{Object.assign(A,{id:j.id,admin:j.admin,email:j.email,akun:j.akun,pribadi:j.pribadi,tautan:j.tautan,orang:j.orang,tim:j.tim});siar('profiles');siar('teams')};
+const A={id:null,admin:false,email:'',akun:null,pribadi:null,tautan:null,orang:[],tim:{},jadwal:[],notif:[],surel:true},R={},L=[];
+const terima=j=>{Object.assign(A,{id:j.id,admin:j.admin,email:j.email,akun:j.akun,pribadi:j.pribadi,tautan:j.tautan,orang:j.orang,tim:j.tim,jadwal:j.jadwal||[],notif:j.notif||[],surel:j.surel!==false});siar('profiles');siar('teams')};
 const saya=()=>A.orang.find(x=>x.id===A.id),snap=c=>{const q=c.split('/');let o={};if(c==='profiles')A.orang.forEach(x=>o[x.id]={...x.d,st:x.st,vf:x.vf});else if(c==='teams')o=A.tim;else if(q[0]==='space')o=R[q[1]]?.data[q[2]]||{};return{metadata:{fromCache:false},docs:Object.keys(o).map(id=>({id,exists:true,data:()=>o[id]}))}};
 const siar=c=>L.forEach(l=>{if(l.c===c&&l.on)l.f(snap(c))});
 const tunggu={};
@@ -51,5 +51,8 @@ window.SJA={A,ambil,alamat,ruang,db,assets,downloads,
   async kode(email,hp){const j=await kirim({aksi:'kons-kirim',email,website:hp||''});if(!j.ok)throw gagal(j);return j},
   async masuk(email,otp,ingat){const j=await kirim({aksi:'kons-masuk',email,otp,ingat});if(!j.ok)throw gagal(j);catatSesi(j);if(j.ingat)tulis(localStorage,IK,{token:j.ingat.token,sampai:j.ingat.sampai,email});terima(await api('kons-sj-muat'))},
   async keluar(){const t=baca(localStorage,IK);kirim({aksi:'kons-keluar',token:token(),ingat:t?.token}).catch(()=>{});await new Promise(r=>setTimeout(r,350));ingatan=null;tulis(sessionStorage,SK,null);tulis(localStorage,IK,null)},
+  async jadwal(p){A.jadwal=(await api('kons-sj-tim',{sub:'jadwal',...p})).jadwal},
+  async baca(ids){A.notif.forEach(n=>{if(!ids||ids.includes(n.id))n.b=true});A.notif=(await api('kons-sj-tim',{sub:'baca',...(ids?{ids}:{semua:true})})).notif},
+  async aturSurel(ya){A.surel=(await api('kons-sj-tim',{sub:'surel',ya})).surel},
   async setujui(id,ya){terima(await api('kons-sj-setujui',{id,ya}))}};
 })();

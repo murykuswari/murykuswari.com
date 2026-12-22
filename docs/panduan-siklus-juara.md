@@ -36,3 +36,10 @@ Ganti peran, pelatih, atau klub membuat persetujuan diulang. Pengelola menyetuju
 ## Pemantauan pengelola
 - `dashboard.html#siklus` (`assets/js/dashboard-siklus.js`): jumlah anggota per peran, pemakaian 7 hari, tahap atlet, pelatih dan atletnya, CSV, verifikasi. Contoh: `dashboard.html?demo#siklus`.
 - Server: aksi `kons-sj-muat` dengan `pantau: true` (`sjPantau_`), hanya untuk `KONS.ADMIN`. Angkanya dari tab **Siklus Juara Aktivitas**, yang diisi saat anggota membuka dasbor atau menyimpan program dan catatan (server versi 13).
+
+## Jadwal, notifikasi, dan kerja pelatih (server versi 14)
+- `latih.js`: notifikasi, jadwal, rencana tahunan, periodisasi acuan, rangkuman, undangan (WhatsApp, tautan, barcode), serta langkah Target di program baru. `qrcode.js` adalah pustaka MIT dari Kazuhiko Arase.
+- Tab Sheet baru: **Siklus Juara Jadwal** dan **Siklus Juara Notifikasi**. Aksi server memakai `kons-sj-tim` dengan `sub`: `jadwal`, `baca`, `surel`, jadi `Konsultasi.gs` tidak berubah.
+- Email kabar: laporan, tes, evaluasi, target, dan perubahan program paling banyak satu per jenis per penerima tiap 6 jam. Berhenti bila sisa kuota harian di bawah 40, supaya kode login tetap terkirim.
+- Rangkuman atlet tersimpan di `evals` dengan kunci `r:tanggal`; rangkuman tim di `space/<pelatih>/evals/tim`.
+- Jam dibaca dengan zona waktu berkas Sheet (`sjZona_`). Sebelumnya jam tampil maju 15 jam karena berkas memakai zona Pasifik.
