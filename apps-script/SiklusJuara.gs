@@ -596,6 +596,70 @@ function sjPesan_(email, d) {
   return { ok: true, penerima: jml, surel: d.surel === false ? 0 : sjSurel_(berita) };
 }
 
+/* ---------- Email ajakan: program latihan dan konsultasi gizi ---------- */
+
+const TAB_SJE = 'Ajakan Email';
+const KOLOM_SJE = ['Email', 'Nama', 'Terakhir dikirim', 'Jumlah kirim', 'Berhenti (isi Ya)'];
+/** Semua orang yang bisa diajak: peserta program gizi (tab Klien) dan anggota Siklus Juara, satu baris per email. */
+function sjCalonAjak_() {
+  const peta = {}, urut = [], sah = /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i;
+  const ambil = function (em) { if (!sah.test(em) || isAdmin_(em) || isDemo_(em)) return null; if (!peta[em]) { peta[em] = { e: em, n: '', p: 'atlet', g: false, s: false, t: '', b: false }; urut.push(peta[em]); } return peta[em]; };
+  const shK = tab_('Klien', KOLOM_KLIEN), nK = shK.getLastRow();
+  (nK > 1 ? shK.getRange(2, 1, nK - 1, KOLOM_KLIEN.length).getValues() : []).forEach(function (r) {
+    const x = ambil(sjTeks_(r[0]).trim().toLowerCase()); if (!x) return;
+    x.g = true; x.n = sjTeks_(r[1]); if (r[12] === 'pelatih' || r[12] === 'ahligizi') x.p = 'pelatih';
+  });
+  sjAnggota_().forEach(function (o) {
+    if (o.status === 'ditolak' || o.peran === 'pengurus') return;
+    const x = ambil(o.email); if (!x) return;
+    x.s = true; if (o.nama) x.n = o.nama; if (o.peran) x.p = o.peran === 'atlet' ? 'atlet' : 'pelatih'; if (o.p && o.p.nosurel) x.b = true;
+  });
+  const sh = tab_(TAB_SJE, KOLOM_SJE), n = sh.getLastRow();
+  (n > 1 ? sh.getRange(2, 1, n - 1, KOLOM_SJE.length).getValues() : []).forEach(function (r, i) {
+    const x = peta[sjTeks_(r[0]).toLowerCase()]; if (!x) return;
+    x.baris = i + 2; x.t = sjJam_(r[2]); x.k = Number(r[3]) || 0; if (String(r[4]).trim().toLowerCase() === 'ya') x.b = true;
+  });
+  return urut;
+}
+function sjHtmlAjak_(nama, judul, isi) {
+  const tombol = function (u, t, w) { return '<a href="' + u + '" style="display:inline-block;background:' + w + ';font-weight:bold;text-decoration:none;border-radius:99px;padding:12px 22px;margin:0 8px 10px 0">' + t + '</a>'; };
+  return '<div style="font-family:Arial,sans-serif;max-width:560px;color:#0b1e33"><img src="https://murykuswari.com/assets/img/logo-mk-email.png" width="48" height="48" alt="MK" style="display:block;margin:0 0 14px"><h2 style="color:#003a63;margin:0 0 10px">' + esc_(judul) + '</h2>' +
+    '<p style="font-size:16px;line-height:1.55">Halo ' + esc_(nama || 'Bapak/Ibu') + ',</p><p style="font-size:16px;line-height:1.55">' + esc_(isi).replace(/\n/g, '<br>') + '</p><p style="margin:18px 0 6px">' +
+    tombol(SJ.HALAMAN + '#dasbor', 'Mulai program latihan', '#f05828;color:#2b0d00') + tombol(KONS.SITUS, 'Konsultasi gizi atlet', '#0070b8;color:#ffffff') + '</p>' +
+    '<p style="font-size:16px;line-height:1.55">Salam,<br>Mury Kuswari</p><p style="font-size:12px;color:#4b6178">Anda menerima email ini karena terdaftar di murykuswari.com. Balas email ini kalau tidak ingin menerima ajakan lagi.<br>www.murykuswari.com/siklusjuara</p></div>';
+}
+/** Pengelola saja. lihat: daftar penerima dan kuota. coba: satu contoh ke email pengelola sendiri. Selain itu kirim, satu email per orang. */
+function sjAjak_(email, d) {
+  if (!isAdmin_(email)) return { ok: false, pesan: 'Khusus pengelola.' };
+  const kuota = function () { return Math.max(0, MailApp.getRemainingDailyQuota() - 40); };
+  if (d.lihat) return { ok: true, kuota: kuota(), orang: sjCalonAjak_().map(function (x) { return { e: x.e, n: x.n, p: x.p, g: x.g, s: x.s, t: x.t, b: x.b }; }) };
+  const judul = bersih_(d.judul, 120).replace(/[\r\n]+/g, ' '), teks = { atlet: bersih_((d.teks || {}).atlet, 2000), pelatih: bersih_((d.teks || {}).pelatih, 2000) };
+  if (judul.length < 5) return { ok: false, pesan: 'Isi judul emailnya.' };
+  const kirim = function (ke, nama, p, awal) { kirimEmail_({ to: ke, replyTo: KONS.EMAIL_PEMILIK, name: 'Mury Kuswari', subject: (awal || '') + judul, htmlBody: sjHtmlAjak_(nama, judul, teks[p]) }); };
+  if (d.coba) {
+    const p = d.coba === 'pelatih' ? 'pelatih' : 'atlet';
+    if (teks[p].length < 10) return { ok: false, pesan: 'Tulis isi emailnya.' };
+    if (!kuota()) return { ok: false, pesan: 'Kuota email hari ini hampir habis. Coba lagi besok.' };
+    kirim(email, p === 'pelatih' ? 'Pelatih Contoh' : 'Atlet Contoh', p, '[Contoh] '); return { ok: true, ke: email };
+  }
+  const pilih = {}; (Array.isArray(d.ke) ? d.ke : []).slice(0, 500).forEach(function (e) { pilih[String(e).toLowerCase()] = 1; });
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return { ok: false, pesan: 'Server sedang sibuk. Coba lagi sebentar.' };
+  try {
+    const batas = Utilities.formatDate(new Date(Date.now() - 12 * 36e5), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss'), kini = waktu_();
+    const L = sjCalonAjak_().filter(function (x) { return pilih[x.e] && !x.b; }), siap = L.filter(function (x) { return !x.t || x.t < batas; });
+    if (!L.length) return { ok: false, pesan: 'Pilih paling sedikit satu penerima.' };
+    if (siap.some(function (x) { return teks[x.p].length < 10; })) return { ok: false, pesan: 'Tulis isi email untuk atlet dan pelatih.' };
+    if (siap.length && !kuota()) return { ok: false, pesan: 'Kuota email hari ini hampir habis. Coba lagi besok.' };
+    const sh = tab_(TAB_SJE, KOLOM_SJE), jatah = Math.min(50, kuota()), dikirim = []; let gagal = 0;
+    siap.slice(0, jatah).forEach(function (x) {
+      try { kirim(x.e, x.n, x.p); } catch (e) { console.error(e); gagal++; return; }
+      dikirim.push(x.e);
+      if (x.baris) sh.getRange(x.baris, 3, 1, 2).setValues([[kini, (x.k || 0) + 1]]); else sh.appendRow([aman_(x.e), aman_(x.n), kini, 1, '']);
+    });
+    return { ok: true, terkirim: dikirim.length, gagal: gagal, lewat: L.length - siap.length, sisa: Math.max(0, siap.length - jatah) };
+  } finally { lock.releaseLock(); }
+}
+
 /* ---------- Nama grup ---------- */
 
 /** Pelatih menamai grupnya langsung. Usulan atlet baru berlaku setelah divalidasi pelatih atau asistennya. */
@@ -706,6 +770,7 @@ function sjTim_(email, d) {
   if (d.sub === 'grup') return sjGrup_(email, d);
   if (d.sub === 'pesan') return sjPesan_(email, d);
   if (d.sub === 'akses') return sjAksesSusulan_(email);
+  if (d.sub === 'ajak') return sjAjak_(email, d);
   if (d.sub === 'surel') return sjAturSurel_(email, d);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {

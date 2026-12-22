@@ -1856,6 +1856,11 @@ button.db-k small { line-height: 1.4; } button.db-k em { margin-top: auto; paddi
 button.db-k:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(0,0,0,.22); } button.db-k:active { transform: none; }
 button.db-k:focus-visible { outline: 3px solid #ffd166; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { button.db-k { transition: none; } button.db-k:hover { transform: none; } }
+.aj-kepala { margin: 18px 0 4px; } .aj-kepala .dj-judul { margin: 0; }
+.aj-list { max-height: 300px; overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; padding: 0 14px; margin: 8px 0 14px; }
+.aj-list label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--line); cursor: pointer; } .aj-list label:first-child { border-top: 0; }
+.aj-list input { flex: none; width: 20px; height: 20px; accent-color: #f05828; } .aj-list span { min-width: 0; overflow-wrap: anywhere; } .aj-list small { display: block; color: var(--muted); }
+.db-dbody .db-info.aj-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
 .ds-foto { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; margin: 10px 0 0; }
 .ds-foto[hidden] { display: none; }
 /* Siklus Juara: grup, pesan, dan program di dashboard pengelola */

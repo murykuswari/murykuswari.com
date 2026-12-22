@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=mk11">
+  <link rel="stylesheet" href="assets/css/style.css?v=mk12">
 <meta name="robots" content="noindex,nofollow"></head>
 <body>
   <header id="site-header"></header>
@@ -128,7 +128,7 @@
             <select id="f-tujuan" aria-label="Tujuan"><option value="">Semua tujuan</option></select>
             <select id="f-urut" aria-label="Urutkan"><option value="baru">Konsultasi terbaru</option><option value="nama">Nama A–Z</option><option value="banyak">Konsultasi terbanyak</option><option value="risiko">Berisiko dulu</option></select>
           </div>
-          <h3 class="dj-judul">Peserta Program Gizi</h3>
+          <div class="db-tanya-head aj-kepala"><h3 class="dj-judul">Peserta Program Gizi</h3><button type="button" class="btn btn-primary pg-sm" data-ajak="gizi">Kirim email ajakan ke semua</button></div>
           <p class="note" id="d-jumlah"></p>
           <div class="db-grid" id="d-grid"></div>
           </div>
@@ -184,7 +184,7 @@
               <div class="ds-grup" id="ds-grup"></div>
             </div>
             <div class="card db-ch dj-daftar">
-              <div class="db-tanya-head"><h3>Semua anggota</h3><span class="note" id="ds-jumlah"></span></div>
+              <div class="db-tanya-head"><h3>Semua anggota</h3><span class="note" id="ds-jumlah"></span><button type="button" class="btn btn-primary pg-sm" data-ajak="siklus">Kirim email ajakan ke semua</button></div>
               <div class="dj-filter">
                 <input id="ds-cari" type="search" placeholder="Cari nama, email, klub, pelatih…" aria-label="Cari anggota Siklus Juara">
                 <select id="ds-peran" aria-label="Peran"><option value="">Semua peran</option><option value="pelatih">Pelatih</option><option value="atlet">Atlet</option><option value="asisten">Asisten pelatih</option><option value="pengurus">Pengurus</option></select>
@@ -212,5 +212,6 @@
   <script src="assets/js/dashboard.js?v=mk7"></script>
   <script src="assets/js/dashboard-jenis.js?v=2"></script>
   <script src="assets/js/dashboard-siklus.js?v=6"></script>
+  <script src="assets/js/dashboard-ajak.js?v=1"></script>
 </body>
 </html>

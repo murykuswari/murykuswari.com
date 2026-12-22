@@ -59,3 +59,10 @@ Ganti peran, pelatih, atau klub membuat persetujuan diulang. Pengelola menyetuju
 - **Mode pantau**: `siklus-juara.html?pantau=ID#dasbor` atau `?pantau=semua`, hanya untuk email di `KONS.ADMIN`, dan hanya baca. Server tetap menolak penulisan.
 - `telusur.js`: makro, meso, mikro, hari, sampai item. `saran.js`: tujuan, pemanasan, latihan utama, penutup, dan pilihan pengganti. Jam mulai: `t` di sesi, catatan harian, atau jadwal.
 - **Validasi pelatih atas atlet**: atlet yang memilih pelatih sendiri disimpan sebagai `minta` di Profil (JSON); `ID pelatih` baru terisi setelah pelatih menerima (`kons-sj-setujui`). Tautan undangan pelatih membawa `kode` (hash bergaram per pelatih), sehingga langsung terhubung. Tautan dari sesama atlet tidak membawa kode.
+
+## Email ajakan
+
+- Dashboard Pengelola, tombol **Kirim email ajakan ke semua** di Peserta Program Gizi dan di Semua anggota Siklus Juara (`assets/js/dashboard-ajak.js`). Server: `kons-sj-tim`, `sub: 'ajak'`, khusus pengelola; `lihat` = daftar penerima, `coba` = contoh ke pengelola.
+- Satu email per orang. Akun pengelola, akun demo, pengurus, anggota yang ditolak atau mematikan email tidak ikut. Email yang sama tidak dikirimi lagi dalam 12 jam.
+- Riwayat di tab **Ajakan Email**. Kalau seseorang membalas minta berhenti, isi `Ya` di kolom Berhenti.
+- Paling banyak 50 email per kirim dan selalu menyisakan 40 kuota harian untuk kode masuk.
