@@ -14,8 +14,8 @@ const lanjut=()=>lanjutan||(lanjutan=(async()=>{const t=baca(localStorage,IK);if
 async function api(aksi,p={}){if(!token()&&!await lanjut())throw gagal({ulang:1});let j=await kirim({aksi,token:token(),...p});if(!j.ok&&j.ulang){ingatan=null;tulis(sessionStorage,SK,null);if(await lanjut())j=await kirim({aksi,token:token(),...p})}if(!j.ok){if(j.ulang)A.habis?.();throw gagal(j)}return j}
 
 const LHT=/[?&]pantau=\w/.test(location.search)?{lihat:true}:{};
-const A={id:null,admin:false,email:'',akun:null,pribadi:null,tautan:null,orang:[],tim:{},jadwal:[],notif:[],surel:true},R={},L=[];
-const terima=j=>{Object.assign(A,{id:j.id,admin:j.admin,email:j.email,akun:j.akun,pribadi:j.pribadi,tautan:j.tautan,orang:j.orang,tim:j.tim,jadwal:j.jadwal||[],notif:j.notif||[],surel:j.surel!==false});siar('profiles');siar('teams')};
+const A={id:null,admin:false,email:'',akun:null,pribadi:null,tautan:null,orang:[],tim:{},jadwal:[],notif:[],surel:true,minta:[],kode:''},R={},L=[];
+const terima=j=>{Object.assign(A,{id:j.id,admin:j.admin,email:j.email,akun:j.akun,pribadi:j.pribadi,tautan:j.tautan,orang:j.orang,tim:j.tim,jadwal:j.jadwal||[],notif:j.notif||[],surel:j.surel!==false,minta:j.minta||[],kode:j.kode||''});siar('profiles');siar('teams')};
 const saya=()=>A.orang.find(x=>x.id===A.id),snap=c=>{const q=c.split('/');let o={};if(c==='profiles')A.orang.forEach(x=>o[x.id]={...x.d,st:x.st,vf:x.vf});else if(c==='teams')o=A.tim;else if(q[0]==='space')o=R[q[1]]?.data[q[2]]||{};return{metadata:{fromCache:false},docs:Object.keys(o).map(id=>({id,exists:true,data:()=>o[id]}))}};
 const siar=c=>L.forEach(l=>{if(l.c===c&&l.on)l.f(snap(c))});
 const tunggu={};

@@ -58,3 +58,4 @@ Ganti peran, pelatih, atau klub membuat persetujuan diulang. Pengelola menyetuju
 - **Penyusun program** disimpan di berkas data sebagai `jejak` (`o` penyusun, `a` pengubah terakhir).
 - **Mode pantau**: `siklus-juara.html?pantau=ID#dasbor` atau `?pantau=semua`, hanya untuk email di `KONS.ADMIN`, dan hanya baca. Server tetap menolak penulisan.
 - `telusur.js`: makro, meso, mikro, hari, sampai item. `saran.js`: tujuan, pemanasan, latihan utama, penutup, dan pilihan pengganti. Jam mulai: `t` di sesi, catatan harian, atau jadwal.
+- **Validasi pelatih atas atlet**: atlet yang memilih pelatih sendiri disimpan sebagai `minta` di Profil (JSON); `ID pelatih` baru terisi setelah pelatih menerima (`kons-sj-setujui`). Tautan undangan pelatih membawa `kode` (hash bergaram per pelatih), sehingga langsung terhubung. Tautan dari sesama atlet tidak membawa kode.

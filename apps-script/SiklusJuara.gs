@@ -152,7 +152,9 @@ function sjMuat_(email, d) {
   if (milik) { t[milik] = Object.assign({ teams: [], types: {}, nama: '', usul: [] }, t[milik] || {}, { jml: semua.filter(function (x) { return x.peran === 'atlet' && x.status === 'aktif' && x.pelatih === milik; }).length }); }
   const akun = cariKlien_(email);
   return { ok: true, id: id, email: email, admin: admin, jadwal: admin && d && d.lihat ? sjBarisJadwal_().map(function (x) { return { id: x.id, pl: x.pelatih, j: x.j, n: x.n, d: x.d, t: x.t, m: x.m, l: x.l, c: x.c, a: x.a, u: x.u }; }) : sjJadwal_(aktif), notif: aktif ? sjNotif_(id) : [], surel: !(aktif && aktif.p.nosurel),
-    orang: sjTerlihat_(aktif, semua, tim, admin).map(function (x) { return { id: x.id, st: x.status, vf: x.vf, d: x.p }; }), tim: t,
+    orang: sjTerlihat_(aktif, semua, tim, admin).map(function (x) { let q = x.p; if (q && q.minta && x.id !== id && q.minta !== id && !admin) { q = Object.assign({}, q); delete q.minta; } return { id: x.id, st: x.status, vf: x.vf, d: q }; }), tim: t,
+    minta: aktif && aktif.peran === 'pelatih' ? semua.filter(function (x) { return x.peran === 'atlet' && x.p && x.p.minta === id; }).map(function (x) { return { id: x.id, n: x.nama, s: x.p.sport || '', k: x.klub }; }) : [],
+    kode: aktif && aktif.status === 'aktif' && milik && aktif.peran !== 'atlet' ? sjKode_(milik) : '',
     pribadi: aktif ? { wa: aktif.wa, jk: aktif.jk, lahir: aktif.lahir, kota: aktif.kota, setuju: aktif.setuju, wali: aktif.wali } : null,
     akun: akun ? { nama: akun.data.nama, wa: akun.data.wa, jk: akun.data.jk, lahir: akun.data.tglLahir, kota: akun.data.asal } : null,
     tautan: admin ? { sheet: 'https://docs.google.com/spreadsheets/d/' + KONS.SHEET_ID, folder: 'https://drive.google.com/drive/folders/' + KONS.FOLDER_ID } : null };
@@ -204,6 +206,12 @@ function sjProfil_(email, d) {
     if (u.p && u.p.nosurel) x.nosurel = 1;
     if (u.p && u.p.akses === peran) x.akses = peran;
     if (!c || c.peran !== 'pelatih' || c.id === u.id) x.coach = '';
+    // Atlet yang memilih sendiri menunggu validasi pelatih; pelatih lamanya tetap sampai yang baru menerima. Tautan undangan pelatih membawa kode, jadi langsung terhubung.
+    const pilih = x.coach; let minta = null;
+    if (peran === 'atlet' && pilih && !(u.peran === 'atlet' && u.pelatih === pilih) && String(p.kode || '') !== sjKode_(pilih)) {
+      x.minta = pilih; x.coach = u.peran === 'atlet' ? u.pelatih : ''; minta = c;
+    }
+    const cn = x.coach ? sjCari_(semua, x.coach) : null;
     if (peran === 'asisten' && !x.coach) return { ok: false, pesan: 'Asisten perlu memilih pelatih utama.' };
     if (peran === 'pengurus' && x.club.length < 2) return { ok: false, pesan: 'Isi klub, kampus, atau instansi yang Anda urus.' };
     const dok = (((sjBaca_(u) || {}).files || {}).certs || {}).items || [];
@@ -223,9 +231,10 @@ function sjProfil_(email, d) {
     if (f.getName() !== nama) f.setName(nama);
     if (u.peran !== peran) f.moveTo(sjFolderPeran_(peran));
 
-    const r = [u.id, aman_(email), aman_(x.name), peran, status, vf ? 'Ya' : 'Belum', x.sport, aman_(x.club), x.coach, c && x.coach ? aman_(c.nama) : '', "'" + wa, jk, lahir, aman_(bersih_(q.kota, 80)),
+    const r = [u.id, aman_(email), aman_(x.name), peran, status, vf ? 'Ya' : 'Belum', x.sport, aman_(x.club), x.coach, cn ? aman_(cn.nama) : '', "'" + wa, jk, lahir, aman_(bersih_(q.kota, 80)),
       'Ya', usia < 18 ? 'Ya' : '-', u.terdaftar || waktu_(), waktu_(), dok.length, f.getUrl(), u.berkas, aman_(JSON.stringify(x))];
     tab_(SJ.TAB, KOLOM_SJ).getRange(u.baris, 1, 1, r.length).setValues([r]);
+    if (minta && !(u.peran === 'atlet' && u.p && u.p.minta === minta.id)) berita.push({ ke: minta.id, kunci: 'minta:' + u.id, jenis: 'minta', judul: x.name + ' ingin bergabung', isi: x.name + (x.club ? ' (' + x.club + ')' : '') + ' memilih Anda sebagai pelatih. Terima atau tolak di menu Tim. Datanya baru terbuka setelah Anda menerima.', tuju: { v: 'tim' } });
     if (peran === 'atlet' && x.coach && (u.peran !== 'atlet' || u.pelatih !== x.coach)) berita.push({ ke: x.coach, kunci: 'atlet:' + u.id, jenis: 'atlet', judul: 'Atlet baru: ' + x.name, isi: x.name + ' memilih Anda sebagai pelatih' + (x.club ? ' (' + x.club + ')' : '') + '. Isi target dan tes awalnya agar programnya tersusun.', tuju: { v: 'tahunan', a: u.id } });
     if (!u.peran && peran === 'pelatih') sjAdminId_(semua).forEach(function (a) { berita.push({ ke: a.id, email: a.email, kunci: 'pelatih:' + u.id, jenis: 'pelatih', judul: 'Pelatih baru: ' + x.name, isi: x.name + ' mendaftar sebagai pelatih' + (x.club ? ' (' + x.club + ')' : '') + '. Periksa dokumennya, lalu verifikasi.', tuju: { v: 'tim' } }); });
     berita = sjKabar_(berita, u.id);
@@ -259,8 +268,14 @@ function sjSetujui_(email, d) {
     if (o.peran === 'asisten' && u && u.peran === 'pelatih' && u.status === 'aktif' && o.pelatih === u.id) sh.getRange(o.baris, 5).setValue(d.ya ? 'aktif' : 'ditolak');
     else if (o.peran === 'pengurus' && admin) sh.getRange(o.baris, 5).setValue(d.ya ? 'aktif' : 'ditolak');
     else if (o.peran === 'pelatih' && admin) sh.getRange(o.baris, 6).setValue(d.ya ? 'Ya' : 'Belum');
+    else if (o.peran === 'atlet' && u && u.peran === 'pelatih' && u.status === 'aktif' && o.p && o.p.minta === u.id) {
+      delete o.p.minta;
+      if (d.ya) { o.p.coach = u.id; sh.getRange(o.baris, 9, 1, 2).setValues([[u.id, aman_(u.nama)]]); }
+      sh.getRange(o.baris, 22).setValue(aman_(JSON.stringify(o.p)));
+      berita = sjKabar_([{ ke: o.id, kunci: 'gabung:' + u.id, jenis: 'gabung', judul: d.ya ? u.nama + ' menerima Anda' : 'Permintaan belum diterima', isi: d.ya ? 'Anda sekarang terhubung dengan ' + u.nama + '. Program, jadwal, dan catatan latihan Anda dilihat bersama di dasbor yang sama.' : u.nama + ' belum menerima permintaan Anda. Hubungi pelatihnya, atau pilih pelatih lain di menu Tim.', tuju: { v: 'tim' } }], u.id);
+    }
     else return { ok: false, pesan: 'Tidak diizinkan.' };
-    if (d.ya) berita = sjBeriAkses_([Object.assign({}, o, o.peran === 'pelatih' ? { vf: true } : { status: 'aktif' })]);
+    if (d.ya && o.peran !== 'atlet') berita = sjBeriAkses_([Object.assign({}, o, o.peran === 'pelatih' ? { vf: true } : { status: 'aktif' })]);
   } finally { lock.releaseLock(); }
   sjSurel_(berita);
   return sjMuat_(email);
@@ -268,10 +283,13 @@ function sjSetujui_(email, d) {
 
 /* ---------- Konfirmasi akses ---------- */
 
+/** Kode di tautan undangan pelatih. Hanya diberikan kepada pelatih itu dan asistennya yang sudah disetujui. */
+function sjKode_(pid) { return hash_('sjundang:' + pid).replace(/[^A-Za-z0-9]/g, '').slice(0, 12); }
+
 /** Sah: pelatih sesudah diverifikasi; asisten dan pengurus sesudah disetujui; atlet begitu pendaftarannya lengkap. */
 function sjSah_(peran, status, vf) { return status === 'aktif' && (peran === 'pelatih' ? !!vf : !!peran); }
 function sjUndangan_(o) {
-  const t = function (r, pid) { return SJ.HALAMAN + '?daftar=' + r + (pid ? '&pelatih=' + pid : '') + '#dasbor'; };
+  const t = function (r, pid) { return SJ.HALAMAN + '?daftar=' + r + (pid ? '&pelatih=' + pid : '') + (pid && r === 'atlet' && o.peran !== 'atlet' ? '&kode=' + sjKode_(pid) : '') + '#dasbor'; };
   if (o.peran === 'pelatih') return [['Undang atlet', 'atlet', t('atlet', o.id)], ['Undang asisten', 'asisten pelatih', t('asisten', o.id)]];
   if (o.peran === 'asisten') return [['Undang atlet', 'atlet', t('atlet', o.pelatih)]];
   if (o.peran === 'atlet') return (o.pelatih ? [] : [['Undang pelatih', 'pelatih', t('pelatih')]]).concat([['Undang teman latihan', 'atlet', t('atlet', o.pelatih)]]);
@@ -663,7 +681,7 @@ function sjPantau_(email) {
     tautan: { sheet: 'https://docs.google.com/spreadsheets/d/' + KONS.SHEET_ID, folder: 'https://drive.google.com/drive/folders/' + KONS.FOLDER_ID },
     anggota: semua.map(function (x) {
       const r = (akt[x.id] || {}).r || [];
-      return { id: x.id, email: x.email, nama: x.nama, peran: x.peran, status: x.status, vf: x.vf, cabang: (x.p && x.p.sport) || '', klub: x.klub, pelatih: x.pelatih, namaPelatih: nama[x.pelatih] || '', wa: x.wa, kota: x.kota, foto: (x.p && x.p.ph) || '', akses: !sjSah_(x.peran, x.status, x.vf) ? '' : x.p && x.p.akses === x.peran ? 'ya' : 'belum',
+      return { id: x.id, email: x.email, nama: x.nama, peran: x.peran, status: x.status, vf: x.vf, cabang: (x.p && x.p.sport) || '', klub: x.klub, pelatih: x.pelatih, namaPelatih: nama[x.pelatih] || '', minta: (x.peran === 'atlet' && x.p && nama[x.p.minta]) || '', wa: x.wa, kota: x.kota, foto: (x.p && x.p.ph) || '', akses: !sjSah_(x.peran, x.status, x.vf) ? '' : x.p && x.p.akses === x.peran ? 'ya' : 'belum',
         terdaftar: sjJam_(x.terdaftar), folder: x.folder, aktif: sjJam_(r[2]), program: Number(r[3]) || 0, hari: Number(r[4]) || 0, catatan: sjJam_(r[5], 10), target: Number(r[6]) || 0, tunggu: Number(r[7]) || 0, sah: Number(r[8]) || 0 };
     }) };
 }

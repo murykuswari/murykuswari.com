@@ -64,3 +64,4 @@
 .asr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);line-height:1.35}#app .asr button{padding:8px 15px;font-size:15px;min-height:44px}#app .grp h2{margin:0}#app .jml{display:flex;justify-content:space-between;align-items:center;gap:12px;background:none!important;padding-inline:0}#app .jml input{width:140px;flex:none;background:var(--bg);text-align:center;font-weight:700}
 .nf .s{white-space:pre-line}#app .demo .btn{text-decoration:none}
 #app .stage+button{margin-top:18px}
+.mtk{border:2px solid var(--or)}.mtr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 14px;padding:12px 0;border-top:1px solid var(--line)}.mtr .row{margin:0}
