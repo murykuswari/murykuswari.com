@@ -299,7 +299,7 @@ function sjSimpan_(email, d) {
     if (milik === saya) sjPastikan_(email);
     const semua = sjAnggota_(), u = sjCari_(semua, saya), o = sjCari_(semua, milik);
     if (sjHak_(u, o, false) !== 'tulis' || (jenis === 'files' && milik !== saya)) return { ok: false, tolak: true, pesan: 'Tidak diizinkan mengubah data ini.' };
-    const data = sjBaca_(o) || { v: 0 }, basi = d.v != null && Number(d.v) !== (data.v || 0);
+    const data = sjBaca_(o) || { v: 0 }, tgLama = jenis === 'plans' && data.plans && sjPunya_(data.plans, id) ? JSON.stringify(data.plans[id].tg || {}) : '{}', basi = d.v != null && Number(d.v) !== (data.v || 0);
     if (!data[jenis]) data[jenis] = {};
     if (d.hapus) delete data[jenis][id];
     else {
@@ -313,10 +313,23 @@ function sjSimpan_(email, d) {
         if (ubah[i].length > 1) t[akhir] = ubah[i][1]; else delete t[akhir];
       }
     }
+    if (jenis === 'plans' && !d.hapus) sjJagaTarget_(data.plans[id], JSON.parse(tgLama), u, o);
     data.v = (data.v || 0) + 1; data.diperbarui = waktu_();
     if (!sjTulis_(o, data)) return { ok: false, penuh: true, pesan: 'Penyimpanan program penuh.' };
     return { ok: true, v: data.v, basi: basi };
   } finally { lock.releaseLock(); }
+}
+
+/** Atlet yang punya pelatih tidak bisa memvalidasi targetnya sendiri; mengubah target yang sudah sah membuatnya menunggu validasi lagi. */
+function sjJagaTarget_(plan, lama, u, o) {
+  if (!plan || !plan.tg || typeof plan.tg !== 'object' || u.id !== o.id || o.peran !== 'atlet' || !o.pelatih) return;
+  const inti = function (t) { return JSON.stringify([t.j, t.n || '', t.k || '', t.m || '', t.v == null ? '' : t.v]); };
+  Object.keys(plan.tg).forEach(function (k) {
+    const t = plan.tg[k], s = sjPunya_(lama, k) ? lama[k] : null;
+    if (!t || typeof t !== 'object') { delete plan.tg[k]; return; }
+    if (t.st === 'sah' && !(s && s.st === 'sah' && inti(s) === inti(t))) { t.st = 'usul'; t.vb = ''; }
+    else if (t.st === 'sah') t.vb = s.vb;
+  });
 }
 
 /* ---------- Tim ---------- */

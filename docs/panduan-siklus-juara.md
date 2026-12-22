@@ -26,3 +26,9 @@ Server sudah dipasang pada 22 Desember 2026 (versi 11). Selama server belum dipa
 | Pengelola (`KONS.ADMIN`) | Lihat semua, menyetujui pengurus, memverifikasi pelatih, membuka sertifikat |
 
 Ganti peran, pelatih, atau klub membuat persetujuan diulang. Pengelola menyetujui lewat menu **Tim** di Siklus Juara.
+
+## Isian cepat, target, dan kartu
+- `mudah.js`: catat cepat, ringkasan eksekutif, target, analisis, beranda per peran, program baru 4 langkah.
+- `bagikan.js`: kartu latihan, rekap minggu, profil, dan rekap tim (PNG, digambar di perangkat).
+- Target tersimpan di `plans/<id>/tg`. Status: `usul`, `sah`, `revisi`, `mandiri`. `sjJagaTarget_` di `SiklusJuara.gs` mencegah atlet yang punya pelatih mengesahkan targetnya sendiri (server versi 12).
+- Ringkasan eksekutif baru menilai setelah minimal 3 hari latihan tercatat dan separuh jadwal terisi.

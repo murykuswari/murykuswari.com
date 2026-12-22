@@ -1,8 +1,8 @@
 /* Gerak: masuk bertahap, geser searah, cincin dan grafik tumbuh. Mati bila pengguna memilih gerak minimal. */
 let vkey='',vdir=0,grow=true,segAt={},lastT=0;
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,EZ='cubic-bezier(.2,.8,.2,1)';
-const viewKey=()=>[G,V.view,V.wk,V.day,V.pg,V.ev.t,V.ev.k,V.log,V.pst,V.tkey,S.own].join('|');
-const DIR={wk:v=>+v,dsel:v=>+v-dayI(selW()),ld:v=>+v,ldd:v=>v>ld().d?1:-1,pst:v=>+v-(V.pst||0),nav:v=>{const n=NAV.map(x=>x[0]),a=n.indexOf(tabOf(V.view)),b=n.indexOf(tabOf(v));if(a===b&&GR[tabOf(v)]){const g=GR[tabOf(v)].map(x=>x[0]);return g.indexOf(v)-g.indexOf(V.view)}return b-a}};
+const viewKey=()=>[G,V.view,V.wk,V.day,V.pg,V.ev.t,V.ev.k,V.log,V.pst,V.ws,V.th,V.dr,V.pe,V.tkey,S.own].join('|');
+const DIR={wk:v=>+v,dsel:v=>+v-dayI(selW()),ld:v=>+v,ldd:v=>v>ld().d?1:-1,pst:v=>+v-(V.pst||0),ws:v=>+v-(V.ws||0),nav:v=>{const n=NAV.map(x=>x[0]),a=n.indexOf(tabOf(V.view)),b=n.indexOf(tabOf(v));if(a===b&&GR[tabOf(v)]){const g=GR[tabOf(v)].map(x=>x[0]);return g.indexOf(v)-g.indexOf(V.view)}return b-a}};
 function act(b){const a=b.dataset.a,f=DIR[a];vdir=f?Math.sign(f(b.dataset.v))||0:0;return ACT[a](b.dataset.v,b)}
 /* dipanggil setelah setiap render */
 function after(){const k=viewKey(),nw=k!==vkey,main=$('main');vkey=k;
