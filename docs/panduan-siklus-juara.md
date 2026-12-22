@@ -8,7 +8,7 @@ Halaman: `siklus-juara.html` (alias `/siklusjuara/`). Tampilan dan logika ada di
 3. Opsional: jalankan `siapkanSiklusJuara` sekali untuk membuat tab dan folder. Tanpa itu, keduanya dibuat saat pendaftaran pertama.
 4. **Deploy › Manage deployments › Edit › New version › Deploy.** URL tidak berubah.
 
-Selama server belum dipasang, halaman tetap terbuka dengan data contoh dan tulisan "Pendaftaran belum dibuka".
+Server sudah dipasang pada 22 Desember 2026 (versi 11). Selama server belum dipasang, halaman tetap terbuka dengan data contoh dan tulisan "Pendaftaran belum dibuka".
 
 > Proyek Apps Script yang aktif memuat `Academy.gs` dan `BukuPremium.gs` yang tidak ada di repo. `clasp push` menghapus berkas yang tidak ada di repo, jadi workflow `apps-script.yml` berhenti bila menemukan selisih. Salin dulu berkas itu ke repo sebelum mengaktifkan deploy otomatis.
 
