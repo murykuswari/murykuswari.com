@@ -42,6 +42,9 @@ const KOLOM_SJB = ['ID berkas', 'ID pemilik', 'Jenis', 'Nama', 'Tipe', 'ID Drive
 const SJ_CABOR = { sepakbola: 'sepakbola', futsal: 'sepakbola', basket: 'basket', voli: 'voli', rugby: 'hoki', bulutangkis: 'bulutangkis', tenis: 'tenis', tenismeja: 'tenis', silat: 'pencaksilat', taekwondo: 'taekwondo', karate: 'karate',
   judo: 'judo', tinju: 'tinju', lari: 'maraton', renang: 'renang', sepeda: 'sepeda', dayung: 'dayung', triatlon: 'sepeda', sprint: 'sprint', lompat: 'sprint', angkatbesi: 'angkatbesi', powerlifting: 'angkatbesi', lempar: 'angkatbesi',
   panahan: 'panahan', menembak: 'panahan', senam: 'senam' };
+// Ringkasan pemakaian per anggota, supaya dashboard pengelola tidak perlu membuka berkas data satu per satu.
+const TAB_SJA = 'Siklus Juara Aktivitas';
+const KOLOM_SJA = ['ID', 'Nama', 'Terakhir aktif', 'Program', 'Hari tercatat', 'Catatan terakhir', 'Target', 'Target menunggu', 'Target disahkan'];
 const SJ_JENIS = ['plans', 'logs', 'tests', 'evals'];
 
 function siapkanSiklusJuara() {
@@ -56,7 +59,7 @@ function siklusJuara_(d) {
   if (!email) return { ok: false, ulang: true, pesan: 'Sesi berakhir. Silakan masuk lagi.' };
   if (isDemo_(email)) return { ok: false, pesan: 'Akun demo tidak dapat dipakai di Siklus Juara.' };
   switch (d.aksi) {
-    case 'kons-sj-muat': return sjMuat_(email);
+    case 'kons-sj-muat': return d.pantau ? sjPantau_(email) : sjMuat_(email);
     case 'kons-sj-profil': return sjProfil_(email, d);
     case 'kons-sj-ruang': return sjRuang_(email, d);
     case 'kons-sj-simpan': return sjSimpan_(email, d);
@@ -130,6 +133,7 @@ function sjLihatFoto_(u, o, semua, admin) { return sjTerlihat_(u, semua, sjTimSe
 function sjMuat_(email) {
   const admin = isAdmin_(email), id = sjId_(email), semua = sjAnggota_(), u = sjCari_(semua, id), aktif = u && u.peran ? u : null, tim = sjTimSemua_();
   const t = {}, milik = sjTimMilik_(aktif);
+  if (aktif) sjHadir_(aktif);
   Object.keys(tim).forEach(function (k) {
     if (!admin && k !== milik) return;
     let x = tim[k].data;
@@ -316,8 +320,66 @@ function sjSimpan_(email, d) {
     if (jenis === 'plans' && !d.hapus) sjJagaTarget_(data.plans[id], JSON.parse(tgLama), u, o);
     data.v = (data.v || 0) + 1; data.diperbarui = waktu_();
     if (!sjTulis_(o, data)) return { ok: false, penuh: true, pesan: 'Penyimpanan program penuh.' };
+    try { // hanya catatan pemakaian; kegagalannya tidak boleh menggagalkan penyimpanan
+      if (jenis === 'plans' || jenis === 'logs') sjJejak_(o, sjRekap_(data), u.id === o.id ? waktu_() : '');
+      if (u.id !== o.id || (jenis !== 'plans' && jenis !== 'logs')) sjJejak_(u, null, waktu_());
+    } catch (e) { console.error(e); }
     return { ok: true, v: data.v, basi: basi };
   } finally { lock.releaseLock(); }
+}
+
+/* ---------- Pemakaian (dashboard pengelola) ---------- */
+
+function sjRekap_(data) {
+  const plans = (data && data.plans) || {}, logs = (data && data.logs) || {}, hari = {}; let target = 0, tunggu = 0, sah = 0;
+  Object.keys(logs).forEach(function (k) { Object.keys((logs[k] && logs[k].logs) || {}).forEach(function (h) { if (/^\d{4}-\d\d-\d\d$/.test(h)) hari[h] = 1; }); });
+  Object.keys(plans).forEach(function (k) { const tg = (plans[k] && plans[k].tg) || {}; Object.keys(tg).forEach(function (i) { if (!tg[i]) return; target++; if (tg[i].st === 'usul') tunggu++; if (tg[i].st === 'sah') sah++; }); });
+  const h = Object.keys(hari).sort();
+  return [Object.keys(plans).length, h.length, h.length ? h[h.length - 1] : '', target, tunggu, sah];
+}
+function sjJam_(v, n) { return (v instanceof Date ? Utilities.formatDate(v, 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss') : sjTeks_(v)).slice(0, n || 19); }
+function sjAktivitas_() {
+  const sh = tab_(TAB_SJA, KOLOM_SJA), n = sh.getLastRow(), o = {};
+  if (n > 1) sh.getRange(2, 1, n - 1, KOLOM_SJA.length).getValues().forEach(function (r, i) { o[String(r[0])] = { baris: i + 2, r: r }; });
+  return o;
+}
+/** Panggil di dalam kunci. rekap null berarti angka lama dipertahankan; aktif '' berarti jam lama dipertahankan. */
+function sjJejak_(x, rekap, aktif, peta) {
+  const ada = (peta || sjAktivitas_())[x.id], lama = ada ? ada.r : ['', '', '', '', '', '', '', '', ''];
+  const a = rekap || [lama[3], lama[4], sjJam_(lama[5], 10), lama[6], lama[7], lama[8]];
+  const r = [x.id, aman_(x.nama), aktif || sjJam_(lama[2]), a[0], a[1], a[2], a[3], a[4], a[5]], sh = tab_(TAB_SJA, KOLOM_SJA);
+  if (ada) sh.getRange(ada.baris, 1, 1, r.length).setValues([r]); else sh.appendRow(r);
+}
+/** Mencatat bahwa anggota membuka dasbor, paling sering sekali per 3 jam. Kegagalannya diabaikan. */
+function sjHadir_(u) {
+  try {
+    const c = CacheService.getScriptCache(), k = 'sjhadir:' + u.id; if (c.get(k)) return;
+    const lock = LockService.getScriptLock(); lock.waitLock(3000);
+    try { sjJejak_(u, null, waktu_()); c.put(k, '1', 3 * 3600); } finally { lock.releaseLock(); }
+  } catch (e) { console.error(e); }
+}
+/** Daftar anggota dan pemakaiannya, khusus email di KONS.ADMIN. */
+function sjPantau_(email) {
+  if (!isAdmin_(email)) return { ok: false, pesan: 'Khusus pengelola.' };
+  const semua = sjAnggota_(); let akt = sjAktivitas_();
+  // Anggota lama yang datanya tersimpan sebelum tab Aktivitas ada: dihitung sekali dari berkasnya, sedikit demi sedikit.
+  const lama = semua.filter(function (x) { return x.berkas && x.peran && (!akt[x.id] || akt[x.id].r[3] === ''); });
+  if (lama.length) {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      akt = sjAktivitas_();
+      lama.slice(0, 20).forEach(function (x) { try { const data = sjBaca_(x), a = akt[x.id]; sjJejak_(x, sjRekap_(data), a && a.r[2] ? '' : String((data && data.diperbarui) || ''), akt); } catch (e) { console.error(e); } });
+    } finally { lock.releaseLock(); }
+    akt = sjAktivitas_();
+  }
+  const nama = {}; semua.forEach(function (x) { nama[x.id] = x.nama; });
+  return { ok: true, pantau: 1, dibuat: waktu_(), sisa: Math.max(0, lama.length - 20),
+    tautan: { sheet: 'https://docs.google.com/spreadsheets/d/' + KONS.SHEET_ID, folder: 'https://drive.google.com/drive/folders/' + KONS.FOLDER_ID },
+    anggota: semua.map(function (x) {
+      const r = (akt[x.id] || {}).r || [];
+      return { id: x.id, email: x.email, nama: x.nama, peran: x.peran, status: x.status, vf: x.vf, cabang: (x.p && x.p.sport) || '', klub: x.klub, pelatih: x.pelatih, namaPelatih: nama[x.pelatih] || '', wa: x.wa, kota: x.kota,
+        terdaftar: sjJam_(x.terdaftar), folder: x.folder, aktif: sjJam_(r[2]), program: Number(r[3]) || 0, hari: Number(r[4]) || 0, catatan: sjJam_(r[5], 10), target: Number(r[6]) || 0, tunggu: Number(r[7]) || 0, sah: Number(r[8]) || 0 };
+    }) };
 }
 
 /** Atlet yang punya pelatih tidak bisa memvalidasi targetnya sendiri; mengubah target yang sudah sah membuatnya menunggu validasi lagi. */

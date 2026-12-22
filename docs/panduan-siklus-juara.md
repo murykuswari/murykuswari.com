@@ -32,3 +32,7 @@ Ganti peran, pelatih, atau klub membuat persetujuan diulang. Pengelola menyetuju
 - `bagikan.js`: kartu latihan, rekap minggu, profil, dan rekap tim (PNG, digambar di perangkat).
 - Target tersimpan di `plans/<id>/tg`. Status: `usul`, `sah`, `revisi`, `mandiri`. `sjJagaTarget_` di `SiklusJuara.gs` mencegah atlet yang punya pelatih mengesahkan targetnya sendiri (server versi 12).
 - Ringkasan eksekutif baru menilai setelah minimal 3 hari latihan tercatat dan separuh jadwal terisi.
+
+## Pemantauan pengelola
+- `dashboard.html#siklus` (`assets/js/dashboard-siklus.js`): jumlah anggota per peran, pemakaian 7 hari, tahap atlet, pelatih dan atletnya, CSV, verifikasi. Contoh: `dashboard.html?demo#siklus`.
+- Server: aksi `kons-sj-muat` dengan `pantau: true` (`sjPantau_`), hanya untuk `KONS.ADMIN`. Angkanya dari tab **Siklus Juara Aktivitas**, yang diisi saat anggota membuka dasbor atau menyimpan program dan catatan (server versi 13).

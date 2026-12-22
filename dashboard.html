@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=mk7">
+  <link rel="stylesheet" href="assets/css/style.css?v=mk8">
 <meta name="robots" content="noindex,nofollow"></head>
 <body>
   <header id="site-header"></header>
@@ -18,8 +18,8 @@
     <div class="db-hero">
       <div class="wrap">
         <span class="eyebrow" style="color:#ffd166">Khusus pengelola</span>
-        <h1>Dashboard Konsultasi</h1>
-        <p>Data Konsultasi Atlet dan Wellness Korporat dipisah dalam dua tampilan, masing-masing dengan angka, grafik, dan daftar pesertanya sendiri.</p>
+        <h1>Dashboard Pengelola</h1>
+        <p>Konsultasi Atlet, Wellness Korporat, dan Siklus Juara dipisah dalam tiga tampilan, masing-masing dengan angka, grafik, dan daftar pesertanya sendiri.</p>
       </div>
     </div>
 
@@ -64,6 +64,11 @@
               <span class="dj-ikon" aria-hidden="true">🏢</span>
               <span class="dj-teks"><b>Wellness Korporat</b><small>Karyawan, perusahaan, dan risiko gaya hidup</small></span>
               <span class="dj-n" id="dj-n-korporat">–</span>
+            </button>
+            <button type="button" class="dj-tab dj-siklus" role="tab" aria-selected="false" aria-controls="dv-siklus" data-jenis="siklus">
+              <span class="dj-ikon" aria-hidden="true">🏁</span>
+              <span class="dj-teks"><b>Siklus Juara</b><small>Pelatih, atlet, dan pemakaian dasbor latihan</small></span>
+              <span class="dj-n" id="dj-n-siklus">–</span>
             </button>
           </div>
 
@@ -151,6 +156,28 @@
               <div class="dj-list" id="jk-list"></div>
             </div>
           </div>
+
+          <!-- ===== Tampilan: Siklus Juara ===== -->
+          <div id="dv-siklus" class="dj-view" role="tabpanel" hidden>
+            <div class="card db-ch ds-ringkas" id="ds-ringkas" aria-live="polite"><p class="note">Memuat data Siklus Juara…</p></div>
+            <div class="db-kpi" id="ds-kpi"></div>
+            <div class="db-charts">
+              <div class="card db-ch db-ch-wide"><h3>Pendaftar baru, 14 hari terakhir</h3><div class="db-cv"><canvas id="ds-hari" role="img" aria-label="Grafik pendaftar pelatih dan atlet per hari"></canvas></div></div>
+              <div class="card db-ch"><h3>Cabang olahraga atlet</h3><div class="db-cv"><canvas id="ds-cabang" role="img" aria-label="Grafik jumlah atlet per cabang"></canvas></div></div>
+              <div class="card db-ch"><h3>Sampai mana atlet berjalan</h3><div id="ds-tahap"></div></div>
+              <div class="card db-ch db-ch-wide"><h3>Pelatih dan atletnya</h3><div id="ds-pelatih"></div></div>
+            </div>
+            <div class="card db-ch dj-daftar">
+              <div class="db-tanya-head"><h3>Semua anggota</h3><span class="note" id="ds-jumlah"></span></div>
+              <div class="dj-filter">
+                <input id="ds-cari" type="search" placeholder="Cari nama, email, klub, pelatih…" aria-label="Cari anggota Siklus Juara">
+                <select id="ds-peran" aria-label="Peran"><option value="">Semua peran</option><option value="pelatih">Pelatih</option><option value="atlet">Atlet</option><option value="asisten">Asisten pelatih</option><option value="pengurus">Pengurus</option></select>
+                <select id="ds-status" aria-label="Status pemakaian"><option value="">Semua status</option><option value="aktif">Aktif 7 hari</option><option value="belum">Belum mulai</option><option value="diam">Tidak aktif lebih dari 7 hari</option><option value="setuju">Menunggu persetujuan</option></select>
+                <button type="button" class="btn btn-ghost pg-sm" id="ds-csv">Unduh CSV</button>
+              </div>
+              <div class="dj-list" id="ds-list"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -167,6 +194,7 @@
   <script src="assets/js/program-engine.js?v=2"></script>
   <script src="assets/js/kartu-profil.js?v=3"></script>
   <script src="assets/js/dashboard.js?v=mk7"></script>
-  <script src="assets/js/dashboard-jenis.js?v=1"></script>
+  <script src="assets/js/dashboard-jenis.js?v=2"></script>
+  <script src="assets/js/dashboard-siklus.js?v=1"></script>
 </body>
 </html>

@@ -23,17 +23,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- Pilih tampilan ---------- */
   function pilih(jenis, simpan) {
-    st.jenis = jenis === "korporat" ? "korporat" : "atlet";
+    st.jenis = jenis === "korporat" || jenis === "siklus" ? jenis : "atlet";
     document.querySelectorAll(".dj-tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.jenis === st.jenis)));
     $("dv-atlet").hidden = st.jenis !== "atlet";
     $("dv-korporat").hidden = st.jenis !== "korporat";
+    $("dv-siklus").hidden = st.jenis !== "siklus";
     document.body.classList.toggle("dj-mode-korporat", st.jenis === "korporat");
     $("d-csv").hidden = st.jenis !== "atlet"; // CSV peserta program gizi hanya untuk tampilan atlet
+    window.dispatchEvent(new CustomEvent("mk-dash-jenis", { detail: st.jenis })); // dashboard-siklus.js
     if (simpan) { try { localStorage.setItem(JENIS_KEY, st.jenis); } catch (e) { /* abaikan */ } }
     if (st.jenis === "korporat" && st.dimuat) renderKorporat(); // grafik dibuat saat terlihat agar ukurannya benar
   }
   document.querySelectorAll(".dj-tab").forEach((t) => t.addEventListener("click", () => pilih(t.dataset.jenis, true)));
-  let awal = /wellness|korporat/i.test(location.hash) ? "korporat" : "";
+  let awal = /wellness|korporat/i.test(location.hash) ? "korporat" : /siklus/i.test(location.hash) ? "siklus" : "";
   if (!awal) { try { awal = localStorage.getItem(JENIS_KEY) || "atlet"; } catch (e) { awal = "atlet"; } }
   pilih(awal);
 

@@ -1170,7 +1170,7 @@ section[id] { scroll-margin-top: 72px; }
 }
 
 /* ===== Dashboard: pemisahan Konsultasi Atlet & Wellness Korporat ===== */
-.dj-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 4px 0 18px; }
+.dj-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 18px; }
 .dj-tab { --dj: #0070b8; display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
   background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 14px 16px; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
 .dj-tab.dj-korporat { --dj: #0f7b5f; }
@@ -1832,3 +1832,22 @@ body:has(main.mk) .fab{position:static;margin:15px auto}
 @media(min-width:1181px) and (max-width:1440px){.site-header .nav>a:not(.btn){padding-inline:6px;font-size:.84rem}.site-header .wrap{gap:8px}}
 #plan7{border-top:1px solid var(--line);padding-top:20px}#plan7 a{margin:8px 6px 0 0}
 @media(min-width:1181px){.site-header .nav>a:not(.btn){padding-inline:6px;font-size:.84rem}.site-header .brand{white-space:nowrap}}
+
+/* ---------- Dashboard pengelola: tampilan Siklus Juara ---------- */
+.dj-tab.dj-siklus, #dv-siklus .dj-row { --dj: #b83a12; }
+:root[data-theme="dark"] .dj-tab.dj-siklus, :root[data-theme="dark"] #dv-siklus .dj-row { --dj: #ff9a70; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dj-tab.dj-siklus, :root:not([data-theme="light"]) #dv-siklus .dj-row { --dj: #ff9a70; } }
+@media (max-width: 1240px) { .dj-tabs { grid-template-columns: minmax(0, 1fr); } }
+.ds-ringkas { margin-bottom: 18px; padding: 22px; }
+.ds-ringkas h3 { font-size: 1.35rem; line-height: 1.25; margin: 0 0 8px; }
+.ds-ringkas ul { margin: 0 0 14px; padding-left: 20px; }
+.ds-ringkas .db-info { display: flex; flex-wrap: wrap; gap: 8px; }
+.ds-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 9px 0; font-size: .92rem; }
+.ds-bar b { font-variant-numeric: tabular-nums; }
+.ds-bar i { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.ds-bar u { display: block; height: 100%; border-radius: 99px; background: #0070b8; }
+.ds-bar small { color: var(--muted); }
+#ds-pelatih { max-height: 300px; overflow-y: auto; }
+#dv-siklus .dj-row { grid-template-columns: 92px minmax(0, 1.6fr) minmax(0, 1.6fr) 130px 150px; }
+.ds-ok { background: #dff5ec; color: #0b6049; } .ds-tunda { background: #fff3cd; color: #7a4f00; }
+@media (max-width: 760px) { #dv-siklus .dj-row { grid-template-columns: minmax(0, 1fr) auto; } #dv-siklus .dj-filter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
