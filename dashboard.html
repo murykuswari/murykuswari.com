@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=mk9">
+  <link rel="stylesheet" href="assets/css/style.css?v=mk10">
 <meta name="robots" content="noindex,nofollow"></head>
 <body>
   <header id="site-header"></header>
@@ -167,6 +167,22 @@
               <div class="card db-ch"><h3>Sampai mana atlet berjalan</h3><div id="ds-tahap"></div></div>
               <div class="card db-ch db-ch-wide"><h3>Pelatih dan atletnya</h3><div id="ds-pelatih"></div></div>
             </div>
+            <div class="card db-ch ds-blok">
+              <div class="db-tanya-head"><h3>Kirim pesan ke pelatih dan atlet</h3><span class="note" id="ds-p-jml" aria-live="polite"></span></div>
+              <p class="note" style="margin-top:0">Pesan masuk ke notifikasi Siklus Juara dan email. Sapaan dengan nama penerima ditambahkan otomatis.</p>
+              <div class="ds-chips" id="ds-p-tpl"></div>
+              <div class="ds-form">
+                <label>Penerima<select id="ds-p-ke"><option value="">Semua pelatih dan atlet</option><option value="pelatih">Pelatih dan asisten</option><option value="atlet">Semua atlet</option><option value="belum">Atlet yang belum mencatat latihan</option><option value="tanpa">Atlet yang belum punya program</option></select></label>
+                <label>Judul<input id="ds-p-judul" maxlength="100"></label>
+                <label class="ds-lebar">Isi pesan<textarea id="ds-p-isi" rows="6" maxlength="1000"></textarea></label>
+              </div>
+              <div class="db-info"><button type="button" class="btn btn-primary pg-sm" id="ds-p-kirim">Kirim pesan</button><button type="button" class="btn btn-ghost pg-sm" id="ds-p-salin">Salin untuk grup WhatsApp</button></div>
+              <p class="note" id="ds-p-hasil" role="status"></p>
+            </div>
+            <div class="card db-ch ds-blok">
+              <div class="db-tanya-head"><h3>Grup pelatih dan atlet</h3><a class="btn btn-ghost pg-sm" href="siklus-juara.html?pantau=semua#dasbor">Lihat semua program</a></div>
+              <div class="ds-grup" id="ds-grup"></div>
+            </div>
             <div class="card db-ch dj-daftar">
               <div class="db-tanya-head"><h3>Semua anggota</h3><span class="note" id="ds-jumlah"></span></div>
               <div class="dj-filter">
@@ -195,6 +211,6 @@
   <script src="assets/js/kartu-profil.js?v=3"></script>
   <script src="assets/js/dashboard.js?v=mk7"></script>
   <script src="assets/js/dashboard-jenis.js?v=2"></script>
-  <script src="assets/js/dashboard-siklus.js?v=3"></script>
+  <script src="assets/js/dashboard-siklus.js?v=4"></script>
 </body>
 </html>

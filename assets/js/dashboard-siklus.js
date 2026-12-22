@@ -47,7 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const j = await api({ aksi: "kons-sj-muat", token: st.token, pantau: true });
       if (!j.ok) return gagal(j.pesan || "Data Siklus Juara belum bisa dimuat.");
-      st.lengkap = !!j.pantau; st.tautan = j.tautan || null; st.sisa = j.sisa || 0;
+      st.lengkap = !!j.pantau; st.tautan = j.tautan || null; st.sisa = j.sisa || 0; st.grup = j.grup || null;
       // Server lama hanya mengirim daftar orang tanpa data pemakaian.
       st.A = j.pantau ? j.anggota : (j.orang || []).map((o) => ({ id: o.id, status: o.st, vf: o.vf, nama: o.d.name, peran: o.d.role, cabang: o.d.sport, klub: o.d.club, pelatih: o.d.coach, namaPelatih: ((j.orang.find((q) => q.id === o.d.coach) || {}).d || {}).name || "", terdaftar: "", aktif: "" }));
       render();
@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("ds-tahap").innerHTML = T.length ? tahap.map(([l, v]) => bar(l, v, T.length)).join("") : '<p class="note">Belum ada atlet.</p>';
     const PL = P.map((p) => ({ p, a: atletnya(p.id) })).sort((x, y) => y.a.length - x.a.length), mx = Math.max(1, ...PL.map((x) => x.a.length));
     $("ds-pelatih").innerHTML = PL.length ? PL.map(({ p, a }) => bar(p.nama, a.length, mx, [p.klub, st.lengkap && a.length ? `${n(a, (x) => x.hari > 0)} dari ${a.length} atlet sudah mencatat` : a.length ? "" : "Belum ada atlet"].filter(Boolean).join(" · "))).join("") : '<p class="note">Belum ada pelatih.</p>';
-    daftar();
+    daftar(); grup(); penerima();
     if (st.tampil) grafik();
   }
   function grafik() {
@@ -114,6 +114,63 @@ document.addEventListener("DOMContentLoaded", () => {
     buat("ds-cabang", { type: "bar", data: { labels: E.map((e) => e[0]), datasets: [{ label: "Atlet", data: E.map((e) => e[1]), backgroundColor: "#2b8fd0", borderRadius: 4, maxBarThickness: 22 }] },
       options: { responsive: true, maintainAspectRatio: false, indexAxis: "y", plugins: { legend: { display: false } }, scales: { x: { ...sumbu(0), beginAtZero: true, suggestedMax: 4 }, y: sumbu(1) } } });
   }
+
+  /* ---------- Grup: pelatih, asisten, dan atletnya ---------- */
+  const namaGrup = (c) => (st.grup && st.grup[c.id] && st.grup[c.id].nama) || c.klub || "Tim " + c.nama;
+  const tandaAtlet = (a) => a.hari ? ["ds-ok", `${a.hari} hari tercatat`] : a.program ? ["ds-tunda", "Ada program, belum mencatat"] : ["dj-cek", "Belum ada program"];
+  const barisAtlet = (a) => { const t = tandaAtlet(a); return `<button type="button" class="ds-ang" data-ds="${esc(a.id)}"><span><strong>${esc(a.nama)}</strong><small>${esc(CABANG[a.cabang] || "")}</small></span>${st.lengkap ? `<span class="dj-tag ${t[0]}">${t[1]}</span>` : ""}</button>`; };
+  function grup() {
+    const P = st.A.filter((x) => x.peran === "pelatih").sort((a, b) => atletnya(b.id).length - atletnya(a.id).length), lepas = st.A.filter((x) => x.peran === "atlet" && !P.some((p) => p.id === x.pelatih));
+    $("ds-grup").innerHTML = P.map((p) => {
+      const a = atletnya(p.id), as = st.A.filter((x) => x.peran === "asisten" && x.pelatih === p.id && x.status === "aktif"), g = (st.grup && st.grup[p.id]) || {};
+      return `<section class="ds-g"><h4>${esc(namaGrup(p))}</h4><p class="note">${g.nama ? "" : "Nama grup belum diisi. "}${a.length} atlet, ${a.filter((x) => x.program > 0).length} punya program, ${a.filter((x) => x.hari > 0).length} sudah mencatat.${g.usul ? ` ${g.usul} usulan nama menunggu pelatih.` : ""}</p>
+        <button type="button" class="ds-ang" data-ds="${esc(p.id)}"><span><strong>${esc(p.nama)}</strong><small>Pelatih${as.length ? ", asisten " + esc(as.map((x) => x.nama).join(", ")) : ""}</small></span><span class="dj-tag">${p.vf ? "Terverifikasi" : "Belum diverifikasi"}</span></button>
+        ${a.map(barisAtlet).join("") || '<p class="note">Belum ada atlet.</p>'}${(g.tim || []).length ? `<p class="note">Tim di dalamnya: ${esc(g.tim.map((t) => `${t.n} (${t.ids.length})`).join(", "))}</p>` : ""}</section>`;
+    }).join("") + (lepas.length ? `<section class="ds-g"><h4>Belum bergabung ke grup</h4><p class="note">Atlet ini belum memilih pelatih di profilnya.</p>${lepas.map(barisAtlet).join("")}</section>` : "") || '<p class="note">Belum ada pelatih atau atlet.</p>';
+  }
+  $("ds-grup").addEventListener("click", (e) => { const b = e.target.closest("[data-ds]"); if (b) { e.stopPropagation(); buka(b.dataset.ds, b); } });
+
+  /* ---------- Pesan ke anggota ---------- */
+  const TPL = [
+    ["Isi jadwal dan latihan", "", "Isi jadwal dan catatan latihan di Siklus Juara", "Mohon lengkapi dasbor Siklus Juara Anda.\n\nUntuk pelatih: isi jadwal latihan (tanggal, jam, dan tempat) dan periksa program tiap atlet.\nUntuk atlet: catat setiap sesi latihan yang dijalankan, yaitu jam mulai, durasi, dan seberapa berat.\n\nCatatan yang lengkap membuat program bisa disesuaikan sampai hari lomba."],
+    ["Untuk pelatih: isi jadwal", "pelatih", "Isi jadwal latihan atlet Anda", "Mohon isi jadwal latihan minggu ini: tanggal, jam mulai, tempat, dan atletnya. Buka menu Latihan, lalu Jadwal.\n\nProgram dan rekomendasi sesi sudah tersusun otomatis, dan semuanya bisa Anda ubah."],
+    ["Untuk atlet: catat sesi", "belum", "Catat latihan Anda hari ini", "Mohon catat latihan yang sudah Anda jalankan: jam mulai, durasi, dan seberapa berat. Buka menu Catat, cukup beberapa ketukan.\n\nHari yang terlewat masih bisa diisi."],
+    ["Untuk atlet: buat program", "tanpa", "Susun program latihan Anda", "Program latihan Anda belum ada. Isi cabang olahraga dan tanggal lomba, lalu rencananya tersusun otomatis. Kalau Anda punya pelatih, minta beliau menyusunnya dari menu Tim."]
+  ];
+  const tujuan = () => { const k = $("ds-p-ke").value; return st.A.filter((x) => x.peran && x.status !== "ditolak" && (k === "pelatih" ? x.peran === "pelatih" || x.peran === "asisten" : k === "atlet" ? x.peran === "atlet" : k === "belum" ? x.peran === "atlet" && !x.hari : k === "tanpa" ? x.peran === "atlet" && !x.program : x.peran !== "pengurus")); };
+  function penerima() { const n = tujuan().length, b = $("ds-p-kirim"); $("ds-p-jml").textContent = `${n} penerima`; delete b.dataset.ya; b.textContent = "Kirim pesan"; b.disabled = !n; }
+  function pakai(i) { const t = TPL[i]; $("ds-p-ke").value = t[1]; $("ds-p-judul").value = t[2]; $("ds-p-isi").value = t[3]; $("ds-p-hasil").textContent = ""; $("ds-p-tpl").querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-pressed", k === i)); penerima(); }
+  $("ds-p-tpl").innerHTML = TPL.map((t, i) => `<button type="button" class="btn btn-ghost pg-sm" data-i="${i}">${esc(t[0])}</button>`).join("");
+  $("ds-p-tpl").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) pakai(+b.dataset.i); });
+  ["ds-p-ke", "ds-p-judul", "ds-p-isi"].forEach((id) => $(id).addEventListener("input", penerima));
+  $("ds-p-salin").onclick = async () => { try { await navigator.clipboard.writeText(`*${$("ds-p-judul").value.trim()}*\n\n${$("ds-p-isi").value.trim()}\n\nhttps://murykuswari.com/siklusjuara/`); MK.toast("Pesan disalin"); } catch (e) { MK.toast("Pesan belum tersalin. Pilih teksnya, lalu salin sendiri."); } };
+  $("ds-p-kirim").onclick = async () => {
+    const b = $("ds-p-kirim"), L = tujuan(), isi = $("ds-p-isi").value.trim(), h = $("ds-p-hasil");
+    if (isi.length < 10) { h.textContent = "Tulis isi pesannya dulu."; return; }
+    if (!b.dataset.ya) { b.dataset.ya = 1; b.textContent = `Tekan lagi untuk mengirim ke ${L.length} orang`; return; }
+    if (st.demo) { penerima(); h.textContent = "Mode contoh tidak mengirim pesan."; return; }
+    b.disabled = true; b.textContent = "Mengirim…";
+    try { const j = await api({ aksi: "kons-sj-tim", token: st.token, sub: "pesan", semua: true, ids: L.map((x) => x.id), judul: $("ds-p-judul").value.trim(), isi }); if (!j.ok) throw j; penerima(); h.textContent = `Terkirim ke ${j.penerima} anggota, ${j.surel} lewat email.${j.surel < j.penerima ? " Sisanya hanya di dasbor karena mematikan email atau kuota email harian hampir habis." : ""}`; } catch (er) { penerima(); h.textContent = er.pesan || "Pesan belum terkirim. Coba lagi."; }
+  };
+  pakai(0);
+
+  /* ---------- Program dan catatan satu atlet ---------- */
+  const tglI = (d) => /^\d{4}-\d\d-\d\d/.test(d || "") ? new Date(d.slice(0, 10) + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const LEVEL = { pemula: "Pemula", menengah: "Intermediet", elite: "Pro" }, FOKUS = { penuh: "Lengkap", fisik: "Fisik saja", kuat: "Kekuatan saja" };
+  function isiProgram(data) {
+    const pl = Object.entries(data.plans || {}).sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0)), or = (q) => `${q.n} (${(PERAN[q.p] || "Anggota").toLowerCase()}), ${tglI(q.w)}`;
+    if (!pl.length) return '<p class="note">Belum ada program yang disusun.</p>';
+    return pl.map(([id, p]) => {
+      const j = (data.jejak || {})[id] || {}, lo = ((data.logs || {})[id] || {}).logs || {}, h = Object.keys(lo).filter((k) => /^\d{4}-\d\d-\d\d$/.test(k)).sort().reverse(), c = (p.comps || [])[0] || {}, ub = Object.values(p.weeks || {}).filter((w) => w && (w.days || w.vol != null || w.int != null)).length, lat = h.filter((d) => lo[d].dur);
+      return `<div class="ds-prog"><strong>${esc(p.name || "Program latihan")}</strong><dl class="dj-dl">${[["Cabang", CABANG[p.sport] || p.sport], ["Level dan fokus", `${LEVEL[p.level] || "-"}, ${(FOKUS[p.focus] || "").toLowerCase()}`], ["Mulai", tglI(p.start)], ["Lomba utama", [c.n, tglI(c.d)].filter(Boolean).join(", ")], ["Beban puncak", `${p.hours} jam, ${p.days} hari per minggu`], ["Disusun oleh", j.o ? or(j.o) : "Belum tercatat"], ["Terakhir diubah", j.a ? or(j.a) : p.updated ? tglI(new Date(p.updated).toISOString()) : ""], ["Penyesuaian", ub ? `${ub} minggu diubah dari rencana otomatis` : "Belum ada, masih rencana otomatis"], ["Target", Object.keys(p.tg || {}).length]].filter((q) => q[1] !== "" && q[1] != null).map((q) => `<div><dt>${esc(q[0])}</dt><dd>${esc(q[1])}</dd></div>`).join("")}</dl>
+        <b>Latihan yang dijalankan</b>${h.length ? `<p class="note">${lat.length} hari latihan tercatat, total ${String(Math.round(lat.reduce((a, d) => a + (+lo[d].dur || 0), 0) / 6) / 10).replace(".", ",")} jam.</p><div class="ds-tab"><table><thead><tr><th>Tanggal</th><th>Mulai</th><th>Durasi</th><th>RPE</th></tr></thead><tbody>${h.slice(0, 10).map((d) => `<tr><td>${esc(tglI(d))}</td><td>${esc(lo[d].t || "–")}</td><td>${lo[d].dur ? esc(lo[d].dur) + " mnt" : "Tidak latihan"}</td><td>${lo[d].dur ? esc(String(lo[d].rpe || "–").replace(".", ",")) : "–"}</td></tr>`).join("")}</tbody></table></div>${h.length > 10 ? `<p class="note">Menampilkan 10 catatan terbaru dari ${h.length}.</p>` : ""}` : '<p class="note">Belum ada latihan yang dicatat.</p>'}</div>`;
+    }).join("");
+  }
+  async function muatProgram(x) {
+    const e = $("ds-program"); if (!e) return;
+    try { const j = st.demo ? { ok: true, data: contohProgram(x) } : await api({ aksi: "kons-sj-ruang", token: st.token, pemilik: x.id }); if (!j.ok) throw j; if ($("ds-program") === e) e.innerHTML = isiProgram(j.data) + (Object.keys(j.data.plans || {}).length && !st.demo ? `<div class="db-info"><a class="btn btn-primary pg-sm" href="siklus-juara.html?pantau=${encodeURIComponent(x.id)}#dasbor">Buka program lengkap</a></div>` : ""); } catch (er) { if ($("ds-program") === e) e.innerHTML = `<p class="note">${esc(er.pesan || "Program belum bisa dimuat. Tutup, lalu buka lagi.")}</p>`; }
+  }
+  const contohProgram = (x) => !x.program ? {} : { plans: { p: { name: x.nama, sport: x.cabang, level: "menengah", focus: "penuh", start: wib(Date.now() - 20 * 864e5), comps: [{ n: "Kejuaraan contoh", d: wib(Date.now() + 90 * 864e5) }], hours: 10, days: 6, weeks: { a: { vol: 60 } }, tg: { a: 1 } } }, jejak: { p: { o: { n: x.namaPelatih, p: "pelatih", w: x.terdaftar }, a: { n: x.namaPelatih, p: "pelatih", w: hariIni() } } }, logs: { p: { logs: Object.fromEntries(Array.from({ length: x.hari }, (_, i) => [wib(Date.now() - (i + 1) * 864e5), { t: "16:0" + i % 6, dur: 70 + i * 3 % 25, rpe: 5 + i % 3 }])) } } };
 
   /* ---------- Daftar anggota ---------- */
   function tersaring() {
@@ -147,7 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function buka(id, asal) {
     const x = st.A.find((a) => a.id === id); if (!x) return;
-    const s = status(x), D = [["Status", s[1]], ["Email", x.email], ["WhatsApp", x.wa ? "+" + x.wa : ""], ["Kota", x.kota], ["Cabang", CABANG[x.cabang]], ["Klub atau instansi", x.klub], ["Pelatih", x.namaPelatih], ["Terdaftar", x.terdaftar]];
+    const s = status(x), D = [["Status", s[1]], ["Email", x.email], ["WhatsApp", x.wa ? "+" + x.wa : ""], ["Kota", x.kota], ["Cabang", CABANG[x.cabang]], ["Klub atau instansi", x.klub], ["Grup", (c => c ? namaGrup(c) : "")(st.A.find((c) => c.peran === "pelatih" && c.id === (x.peran === "pelatih" ? x.id : x.pelatih)))], ["Pelatih", x.namaPelatih], ["Terdaftar", x.terdaftar]];
     const U = x.peran === "pelatih" ? [["Terakhir aktif", lalu(x.aktif)], ["Atlet", atletnya(x.id).map((a) => a.nama).join(", ") || "Belum ada"], ["Verifikasi", x.vf ? "Terverifikasi" : "Belum diverifikasi"], ["Konfirmasi akses", { ya: "Sudah dikirim", belum: "Belum dikirim" }[x.akses]], ["Foto profil", x.foto ? "" : "Belum ada"]]
       : x.peran === "atlet" ? [["Terakhir aktif", lalu(x.aktif)], ["Program", x.program], ["Hari latihan tercatat", x.hari], ["Catatan terakhir", x.catatan || "Belum ada"], ["Target", x.target ? `${x.target} target, ${x.sah} disahkan, ${x.tunggu} menunggu` : "Belum ada"]] : [["Terakhir aktif", lalu(x.aktif)]];
     const dl = (r) => `<dl class="dj-dl">${r.filter((q) => q[1] !== "" && q[1] != null).map((q) => `<div><dt>${esc(q[0])}</dt><dd>${esc(q[1])}</dd></div>`).join("")}</dl>`;
@@ -157,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <button type="button" class="db-x" id="ds-tutup" aria-label="Tutup">×</button>
       <div class="dj-dhead"><span class="eyebrow">Siklus Juara · ${esc(PERAN[x.peran])}</span>${x.foto ? '<img class="ds-foto" id="ds-foto" alt="" hidden>' : ""}<h2 id="dm-nama">${esc(x.nama || x.email)}</h2></div>
       <div class="db-dbody">
-        ${st.lengkap ? `<h3>Pemakaian</h3>${dl(U)}` : ""}<h3>Data anggota</h3>${dl(D)}
+        ${st.lengkap ? `<h3>Pemakaian</h3>${dl(U)}` : ""}${x.peran === "atlet" ? '<h3>Program dan latihan</h3><div id="ds-program"><p class="note">Memuat program…</p></div>' : x.peran === "pelatih" && atletnya(x.id).length ? `<h3>Program atletnya</h3><div class="ds-gd">${atletnya(x.id).map(barisAtlet).join("")}</div>` : ""}<h3>Data anggota</h3>${dl(D)}
         <h3>Tindak lanjut</h3><p class="note">Pesannya sudah terisi sesuai kondisi anggota dan masih bisa Anda ubah sebelum dikirim.</p>
         <div class="db-info">
           ${x.wa ? `<a class="btn btn-primary pg-sm" href="https://wa.me/${esc(x.wa)}?text=${encodeURIComponent(muda)}" target="_blank" rel="noopener">Hubungi lewat WhatsApp</a>` : ""}
@@ -166,6 +223,8 @@ document.addEventListener("DOMContentLoaded", () => {
           ${atur ? `<button type="button" class="btn btn-ghost pg-sm" id="ds-atur">${atur[1]}</button>` : ""}
         </div>
       </div>`;
+    if (x.peran === "atlet") muatProgram(x);
+    $("d-detail").querySelectorAll(".ds-gd [data-ds]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); buka(b.dataset.ds, asal); }; });
     if (x.foto && !st.demo) api({ aksi: "kons-sj-berkas", token: st.token, id: x.foto }).then((j) => { const g = $("ds-foto"); if (j.ok && g && /^image\/(jpeg|png|webp)$/.test(j.tipe)) { g.src = `data:${j.tipe};base64,${j.isi}`; g.alt = "Foto " + x.nama; g.hidden = false; } }).catch(() => {});
     const tutup = () => { $("d-modal").hidden = true; document.body.style.overflow = ""; if (asal && asal.isConnected) asal.focus(); };
     $("d-modal").hidden = false; document.body.style.overflow = "hidden"; $("ds-tutup").onclick = tutup; $("ds-tutup").focus();
@@ -192,7 +251,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (new URLSearchParams(location.search).has("demo")) {
     const h = (n) => wib(Date.now() - n * 864e5), y = (id, nama, peran, d, o) => ({ id, nama, peran, status: "aktif", vf: false, cabang: "bulutangkis", klub: "Klub contoh", pelatih: "", namaPelatih: "", wa: "", kota: "Jakarta", email: id + "@contoh.id", folder: "", terdaftar: h(d) + " 09:10:00", aktif: "", program: 0, hari: 0, catatan: "", target: 0, tunggu: 0, sah: 0, ...o });
     const c1 = { pelatih: "c1", namaPelatih: "Rina Wulandari" }, c2 = { pelatih: "c2", namaPelatih: "Dedi Hartono", cabang: "sprint" };
-    st.demo = true; st.lengkap = true;
+    st.demo = true; st.lengkap = true; st.grup = { c1: { nama: "Garuda Contoh", usul: 1, tim: [{ n: "Tunggal utama", ids: ["a1", "a2"] }] } };
     st.A = [y("c1", "Rina Wulandari", "pelatih", 11, { vf: true, aktif: h(0) }), y("c2", "Dedi Hartono", "pelatih", 8, { cabang: "sprint", aktif: h(3) }), y("c3", "Maya Sari", "pelatih", 2, { cabang: "renang", aktif: h(2) }),
       y("a1", "Bima Pratama", "atlet", 10, { ...c1, aktif: h(0), program: 1, hari: 9, catatan: h(0), target: 3, sah: 2, tunggu: 1 }), y("a2", "Laras Ayu", "atlet", 9, { ...c1, aktif: h(1), program: 1, hari: 6, catatan: h(1), target: 1, sah: 1 }), y("a3", "Yoga Saputra", "atlet", 9, { ...c1, aktif: h(9) }),
       y("a4", "Sari Melati", "atlet", 6, { ...c2, aktif: h(8), program: 1, hari: 2, catatan: h(8) }), y("a5", "Fajar Nugroho", "atlet", 5, { ...c2, aktif: h(4), program: 1 }), y("a6", "Nadia Putri", "atlet", 1, { cabang: "renang", aktif: h(1) }),

@@ -13,13 +13,14 @@ const lanjut=()=>lanjutan||(lanjutan=(async()=>{const t=baca(localStorage,IK);if
 /* satu panggilan yang butuh login; sesi yang habis disambung sekali lewat "ingat perangkat" */
 async function api(aksi,p={}){if(!token()&&!await lanjut())throw gagal({ulang:1});let j=await kirim({aksi,token:token(),...p});if(!j.ok&&j.ulang){ingatan=null;tulis(sessionStorage,SK,null);if(await lanjut())j=await kirim({aksi,token:token(),...p})}if(!j.ok){if(j.ulang)A.habis?.();throw gagal(j)}return j}
 
+const LHT=/[?&]pantau=\w/.test(location.search)?{lihat:true}:{};
 const A={id:null,admin:false,email:'',akun:null,pribadi:null,tautan:null,orang:[],tim:{},jadwal:[],notif:[],surel:true},R={},L=[];
 const terima=j=>{Object.assign(A,{id:j.id,admin:j.admin,email:j.email,akun:j.akun,pribadi:j.pribadi,tautan:j.tautan,orang:j.orang,tim:j.tim,jadwal:j.jadwal||[],notif:j.notif||[],surel:j.surel!==false});siar('profiles');siar('teams')};
 const saya=()=>A.orang.find(x=>x.id===A.id),snap=c=>{const q=c.split('/');let o={};if(c==='profiles')A.orang.forEach(x=>o[x.id]={...x.d,st:x.st,vf:x.vf});else if(c==='teams')o=A.tim;else if(q[0]==='space')o=R[q[1]]?.data[q[2]]||{};return{metadata:{fromCache:false},docs:Object.keys(o).map(id=>({id,exists:true,data:()=>o[id]}))}};
 const siar=c=>L.forEach(l=>{if(l.c===c&&l.on)l.f(snap(c))});
 const tunggu={};
 function ruang(id,baru){if(R[id]&&!baru)return Promise.resolve(R[id]);return tunggu[id]||(tunggu[id]=api('kons-sj-ruang',{pemilik:id,sejak:R[id]?.data.v}).then(j=>{if(!j.sama){R[id]={data:j.data,hak:j.hak};['plans','logs','tests','evals'].forEach(k=>siar(`space/${id}/${k}`))}return R[id]}).finally(()=>{delete tunggu[id]}))}
-const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),sama=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),urut=x=>Array.isArray(x)?x.map(urut):x&&typeof x==='object'?Object.keys(x).sort().reduce((o,k)=>(x[k]!==undefined&&(o[k]=urut(x[k])),o),{}):x,sama=(a,b)=>JSON.stringify(urut(a))===JSON.stringify(urut(b));
 /* beda dua dokumen, paling dalam 3 tingkat, supaya yang dikirim hanya bagian yang berubah */
 function beda(a,b,j=[],o=[]){for(const k in b)if(b[k]!==undefined&&!sama(a?.[k],b[k])){if(j.length<2&&obj(b[k])&&obj(a?.[k]))beda(a[k],b[k],[...j,k],o);else o.push([[...j,k],b[k]])}for(const k in a||{})if(!(k in b)||b[k]===undefined)o.push([[...j,k]]);return o}
 async function set(jalur,d){const q=jalur.split('/');d=salin(d);
@@ -43,15 +44,18 @@ window.SJA={A,ambil,alamat,ruang,db,assets,downloads,
   staf(){const p=saya();return!!p&&p.d.role!=='atlet'&&p.st==='aktif'},
   /* 'belum' = server Siklus Juara belum dipasang, 'keluar' = perlu login, 'masuk' */
   siap(){return siapP||(siapP=kirim({aksi:'kons-sj-cek'}).then(j=>!!j.sj).catch(e=>{siapP=null;throw e}))},
-  async mulai(){if(!token()&&!await lanjut())return false;terima(await api('kons-sj-muat'));return true},
-  async segar(id){terima(await api('kons-sj-muat'));if(id&&R[id])await ruang(id,true)},
-  async segarSemua(ids){terima(await api('kons-sj-muat'));ids.forEach(i=>{if(i!==A.id)delete R[i]});await this.siapkan(ids)},
+  async mulai(){if(!token()&&!await lanjut())return false;terima(await api('kons-sj-muat',LHT));return true},
+  async segar(id){terima(await api('kons-sj-muat',LHT));if(id&&R[id])await ruang(id,true)},
+  async segarSemua(ids){terima(await api('kons-sj-muat',LHT));ids.forEach(i=>{if(i!==A.id)delete R[i]});await this.siapkan(ids)},
   segarRuang:id=>R[id]?ruang(id,true):Promise.resolve(),
   async siapkan(ids){ids=ids.filter(i=>!R[i]);for(let i=0;i<ids.length;i+=10){const j=await api('kons-sj-ruang',{pemilik:ids.slice(i,i+10)});for(const k in j.ruang)if(j.ruang[k].ok)R[k]={data:j.ruang[k].data,hak:j.ruang[k].hak}}},
   async kode(email,hp){const j=await kirim({aksi:'kons-kirim',email,website:hp||''});if(!j.ok)throw gagal(j);return j},
-  async masuk(email,otp,ingat){const j=await kirim({aksi:'kons-masuk',email,otp,ingat});if(!j.ok)throw gagal(j);catatSesi(j);if(j.ingat)tulis(localStorage,IK,{token:j.ingat.token,sampai:j.ingat.sampai,email});terima(await api('kons-sj-muat'))},
+  async masuk(email,otp,ingat){const j=await kirim({aksi:'kons-masuk',email,otp,ingat});if(!j.ok)throw gagal(j);catatSesi(j);if(j.ingat)tulis(localStorage,IK,{token:j.ingat.token,sampai:j.ingat.sampai,email});terima(await api('kons-sj-muat',LHT))},
   async keluar(){const t=baca(localStorage,IK);kirim({aksi:'kons-keluar',token:token(),ingat:t?.token}).catch(()=>{});await new Promise(r=>setTimeout(r,350));ingatan=null;tulis(sessionStorage,SK,null);tulis(localStorage,IK,null)},
   async jadwal(p){A.jadwal=(await api('kons-sj-tim',{sub:'jadwal',...p})).jadwal},
+  async grup(p){terima(await api('kons-sj-tim',{sub:'grup',...p}))},
+  pesan:p=>api('kons-sj-tim',{sub:'pesan',...p}),
+  jejak:(id,plan)=>R[id]?.data.jejak?.[plan]||null,
   async baca(ids){A.notif.forEach(n=>{if(!ids||ids.includes(n.id))n.b=true});A.notif=(await api('kons-sj-tim',{sub:'baca',...(ids?{ids}:{semua:true})})).notif},
   async aturSurel(ya){A.surel=(await api('kons-sj-tim',{sub:'surel',ya})).surel},
   async setujui(id,ya){terima(await api('kons-sj-setujui',{id,ya}))}};

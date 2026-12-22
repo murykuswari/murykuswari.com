@@ -83,9 +83,9 @@ function autoDays(p,w){
     else if(c.pr==='B'){if(k>0&&pt[k-1]!=='.')pt[k-1]='L';if(k<6)pt[k+1]='.'}});
   w.c.forEach(c=>pt[diff(w.d,c.d)]='X');
   const sum=a=>a.reduce((x,c)=>x+(WT[c]||0),0),tot=sum(pt)||1,div=w.c.some(c=>c.pr==='A')?Math.max(tot,sum(PAT[p.days].split(''))):tot,cnt={};
-  return pt.map((c,i)=>{if(c==='.')return[];if(c==='X'){const e=w.c.find(e=>diff(w.d,e.d)===i);return[{k:'T',n:'Lomba: '+(e.n||'prioritas '+e.pr),m:60,r:9,w:'',it:[copy(WARM),it('Lomba','Sesuai jadwal','Maksimal'),it('Pendinginan','10 mnt','RPE 2')]}]}
+  return pt.map((c,i)=>{if(c==='.')return[];if(c==='X'){const e=w.c.find(e=>diff(w.d,e.d)===i);return[{k:'T',n:'Lomba: '+(e.n||'prioritas '+e.pr),m:60,r:9,w:'',it:[{...copy(WARM),b:'a'},it('Lomba','Sesuai jadwal','Maksimal'),{...it('Pendinginan','10 mnt','RPE 2'),b:'p'}]}]}
     const m=w.min*WT[c]/div,r=clamp(Math.round((w.rpe+({H:1.2,M:0,L:-2})[c])*2)/2,2,9),k=cnt[c]=(cnt[c]??-1)+1;
-    return sess(p,w,c,k+w.n%3).map((q,j)=>({k:q[0],n:q[1],m:r5(m*q[2]),r:q[0]==='R'?2:r,w:p.dbl&&c!=='L'?(j?'Sore':'Pagi'):'',it:(j===0||(p.dbl&&j===1&&c!=='L')?[copy(WARM)]:[]).concat(copy(q[3]))}))})}
+    return sess(p,w,c,k+w.n%3).map((q,j,a)=>{const dbl=p.dbl&&c!=='L',main=q[0]==='S'?q[3].find(x=>/% 1RM/.test(x.i)):null;return{k:q[0],n:q[1],m:r5(m*q[2]),r:q[0]==='R'?2:r,w:p.dbl&&c!=='L'?(j?'Sore':'Pagi'):'',it:[...(j===0||(dbl&&j===1)?awal(p,q[0],main):q[0]==='S'&&main?awal(p,'S',main).slice(-1):[]),...copy(q[3]),...(j===a.length-1||(dbl&&j===0)?penutup(q[0]):[])]}})})}
 const days=(p,w)=>(p.weeks[w.d]||{}).days||autoDays(p,w);
 const load=b=>b.reduce((a,q)=>a+q.m*q.r,0),mins=b=>b.reduce((a,q)=>a+q.m,0);
 function mono(a){const m=a.reduce((x,y)=>x+y,0)/a.length,s=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1));return s?m/s:null}

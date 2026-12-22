@@ -1853,3 +1853,20 @@ body:has(main.mk) .fab{position:static;margin:15px auto}
 @media (max-width: 760px) { #dv-siklus .dj-row { grid-template-columns: minmax(0, 1fr) auto; } #dv-siklus .dj-filter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .ds-foto { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; margin: 10px 0 0; }
 .ds-foto[hidden] { display: none; }
+/* Siklus Juara: grup, pesan, dan program di dashboard pengelola */
+.ds-blok { margin-bottom: 18px; padding: 22px; }
+.ds-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.ds-chips [aria-pressed="true"] { border-color: #f05828; box-shadow: inset 0 0 0 1px #f05828; }
+.ds-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.ds-form label { display: grid; gap: 6px; font-weight: 600; font-size: .92rem; }
+.ds-form input, .ds-form select, .ds-form textarea { width: 100%; font: inherit; font-weight: 400; }
+.ds-form .ds-lebar { grid-column: 1 / -1; }
+.ds-blok .db-info, .ds-prog + .db-info { display: flex; flex-wrap: wrap; gap: 8px; }
+.ds-grup { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: start; }
+.ds-g { border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.ds-g h4 { margin: 0; font-size: 1.1rem; } .ds-g > .note { margin: 4px 0 10px; }
+.ds-ang { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ds-ang:hover strong { text-decoration: underline; } .ds-ang small { display: block; color: var(--muted); } .ds-ang .dj-tag { flex: none; }
+.ds-prog { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0; }
+.ds-tab { overflow-x: auto; } .ds-tab table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .ds-tab th, .ds-tab td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+@media (max-width: 640px) { .ds-form { grid-template-columns: minmax(0, 1fr); } .ds-blok { padding: 18px 16px; } }

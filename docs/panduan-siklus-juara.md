@@ -50,3 +50,11 @@ Ganti peran, pelatih, atau klub membuat persetujuan diulang. Pengelola menyetuju
 - Email dan notifikasi "Akses dasbor Anda sudah aktif" dikirim sekali per anggota per peran. Atlet: saat pendaftaran selesai. Pelatih: saat pengelola memverifikasi. Asisten: saat pelatih menyetujui. Pengurus: saat pengelola menyetujui.
 - Isinya memuat tombol undangan sesuai peran. Tandanya disimpan sebagai `akses` di kolom Profil (JSON).
 - Anggota yang sah sebelum fitur ini ada: tekan **Kirim konfirmasi akses** di Dashboard Pengelola, tab Siklus Juara.
+
+## Grup, pesan, telusur, dan asisten pelatih
+
+- **Grup** = pelatih, asisten, dan semua atlet yang memilih pelatih itu. Nama disimpan di tab Siklus Juara Tim (`nama`, usulan atlet di `usul`). Pelatih menamai langsung; usulan atlet berlaku setelah divalidasi (`kons-sj-tim`, `sub: 'grup'`).
+- **Pesan** (`sub: 'pesan'`): pengelola dengan `semua: true` ke semua anggota atau `ids`, paling banyak 10 kali per hari; pelatih dan asisten hanya ke atletnya, 20 kali per hari. Masuk ke notifikasi dan email.
+- **Penyusun program** disimpan di berkas data sebagai `jejak` (`o` penyusun, `a` pengubah terakhir).
+- **Mode pantau**: `siklus-juara.html?pantau=ID#dasbor` atau `?pantau=semua`, hanya untuk email di `KONS.ADMIN`, dan hanya baca. Server tetap menolak penulisan.
+- `telusur.js`: makro, meso, mikro, hari, sampai item. `saran.js`: tujuan, pemanasan, latihan utama, penutup, dan pilihan pengganti. Jam mulai: `t` di sesi, catatan harian, atau jadwal.
