@@ -73,8 +73,7 @@ function tgForm(){const p=P(),f=V.tf;return`<div class="tgf"><div class="lg3">${
 /* ---------- beranda atlet ---------- */
 function vYear(){const p=P(),r=race(),c=curW(),dn=diff(today(),r.c.d),seg=[];W.forEach(w=>{const l=seg[seg.length-1];if(l&&l.ph===w.ph)l.w.push(w);else seg.push({ph:w.ph,w:[w]})});const hrs=W.reduce((a,w)=>a+mins(days(p,w).flat()),0)/60;
   return hero(p,r,c,dn)+quick()+fotoAjak()+agenda()+execCard()+(V.qe?'':missBar())+tgCard()+nextTest(p)+`
-  <section class="stage"><h2>${peakTxt()}</h2><div class="lg"><span><i style="background:#5cb0e2;height:14px;width:10px"></i>Volume</span><span><i style="background:#f05828"></i>Intensitas</span><span><i style="background:#fff"></i>Proyeksi puncak</span></div>
-  <svg id="ch" tabindex="0" role="img" aria-label="Grafik volume, intensitas, dan proyeksi puncak per minggu. Panah kiri dan kanan memilih minggu."></svg><div class="pick" id="pick">${pick()}</div></section>
+  ${vGrafik()}
   <section class="pstr"><h2>Unduh dan posting</h2><div class="row"><button class="fin" data-a="bagi" data-v="minggu">Rekap minggu</button><button data-a="nav" data-v="poster">Poster musim</button><button data-a="bagi" data-v="profil">Kartu profil</button></div></section>
   ${carHead('Fase musim ini','cf')}<div class="car" id="cf">${seg.map(s=>`<div class="fz" style="background:linear-gradient(150deg,color-mix(in srgb,${PC[s.ph][0]},#fff 16%),${PC[s.ph][0]} 70%);color:${PC[s.ph][1]}" ${s.w.includes(c)?'data-cur':''}><b>${s.w.length}<small>minggu</small></b><div><h3>${PH[s.ph][0]}${s.w.includes(c)?' (kini)':''}</h3><span>${tgl(s.w[0].d)} – ${tgl(add(s.w[s.w.length-1].d,6))}</span><span>${PH[s.ph][1]}</span></div></div>`).join('')}</div>
   <p class="m">Total ${f0(hrs)} jam dalam ${K.races.length} makro dan ${mesos(W).length} meso.</p><div class="row"><button data-a="nav" data-v="siklus">Buka peta siklus</button><button data-a="csv">Unduh tabel (CSV)</button></div>`}

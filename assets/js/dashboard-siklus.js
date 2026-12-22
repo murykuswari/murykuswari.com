@@ -69,12 +69,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (putus) poin.push(`${putus} orang belum menyelesaikan pendaftaran.`);
     if (tunggu.length) poin.push(`${tunggu.length} orang menunggu persetujuan.`);
     if (vf) poin.push(`${vf} pelatih belum diverifikasi.`);
+    const ak = n(A, (x) => x.akses === "belum"); if (ak) poin.push(`${ak} anggota yang sudah sah belum menerima konfirmasi akses.`);
     if (st.sisa) poin.push(`Pemakaian ${st.sisa} anggota lama masih dihitung. Tekan Muat ulang.`);
     const judul = !A.length ? "Belum ada yang mendaftar." : !T.length ? `${P.length} pelatih terdaftar, belum ada atlet.` : st.lengkap ? `${P.length} pelatih dan ${T.length} atlet terdaftar. ${catat ? catat + " atlet sudah mencatat latihan." : "Belum ada atlet yang mencatat latihan."}` : `${P.length} pelatih dan ${T.length} atlet terdaftar.`;
     if (!A.length) poin.push("Bagikan poster atau tautan murykuswari.com/siklusjuara. Nama pendaftar langsung muncul di sini.");
     if (!st.lengkap && A.length) poin.push("Data pemakaian belum tersedia karena server perlu diperbarui.");
     $("ds-ringkas").innerHTML = `<span class="note">Ringkasan eksekutif</span><h3>${esc(judul)}</h3>${poin.length ? `<ul>${poin.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}
-      <div class="db-info"><a class="btn btn-primary pg-sm" href="siklus-juara.html#dasbor">Buka Siklus Juara</a>${st.tautan ? `<a class="btn btn-ghost pg-sm" href="${esc(st.tautan.sheet)}" target="_blank" rel="noopener">Data di Sheet</a><a class="btn btn-ghost pg-sm" href="${esc(st.tautan.folder)}" target="_blank" rel="noopener">Folder Drive</a>` : ""}</div>`;
+      <div class="db-info"><a class="btn btn-primary pg-sm" href="siklus-juara.html#dasbor">Buka Siklus Juara</a>${st.tautan ? `<a class="btn btn-ghost pg-sm" href="${esc(st.tautan.sheet)}" target="_blank" rel="noopener">Data di Sheet</a><a class="btn btn-ghost pg-sm" href="${esc(st.tautan.folder)}" target="_blank" rel="noopener">Folder Drive</a>` : ""}${ak ? `<button type="button" class="btn btn-ghost pg-sm" id="ds-akses">Kirim konfirmasi akses (${ak})</button>` : ""}</div>`;
+    if (ak) $("ds-akses").onclick = async (e) => {
+      const b = e.currentTarget;
+      if (!b.dataset.ya) { b.dataset.ya = 1; b.textContent = `Tekan lagi untuk mengirim email ke ${ak} orang`; return; }
+      if (st.demo) { MK.toast("Mode contoh tidak mengirim email"); return; }
+      b.disabled = true;
+      try { const j = await api({ aksi: "kons-sj-tim", token: st.token, sub: "akses" }); if (!j.ok) throw j; MK.toast(`Konfirmasi dikirim ke ${j.terkirim} anggota`); muat(); } catch (er) { b.disabled = false; MK.toast(er.pesan || "Konfirmasi belum terkirim. Coba lagi."); }
+    };
     const L = (v) => st.lengkap ? v : "–";
     $("ds-kpi").innerHTML = [
       ["Pelatih", P.length, `${P.length - kosong} sudah punya atlet`, "k1"],
@@ -140,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function buka(id, asal) {
     const x = st.A.find((a) => a.id === id); if (!x) return;
     const s = status(x), D = [["Status", s[1]], ["Email", x.email], ["WhatsApp", x.wa ? "+" + x.wa : ""], ["Kota", x.kota], ["Cabang", CABANG[x.cabang]], ["Klub atau instansi", x.klub], ["Pelatih", x.namaPelatih], ["Terdaftar", x.terdaftar]];
-    const U = x.peran === "pelatih" ? [["Terakhir aktif", lalu(x.aktif)], ["Atlet", atletnya(x.id).map((a) => a.nama).join(", ") || "Belum ada"], ["Verifikasi", x.vf ? "Terverifikasi" : "Belum diverifikasi"], ["Foto profil", x.foto ? "" : "Belum ada"]]
+    const U = x.peran === "pelatih" ? [["Terakhir aktif", lalu(x.aktif)], ["Atlet", atletnya(x.id).map((a) => a.nama).join(", ") || "Belum ada"], ["Verifikasi", x.vf ? "Terverifikasi" : "Belum diverifikasi"], ["Konfirmasi akses", { ya: "Sudah dikirim", belum: "Belum dikirim" }[x.akses]], ["Foto profil", x.foto ? "" : "Belum ada"]]
       : x.peran === "atlet" ? [["Terakhir aktif", lalu(x.aktif)], ["Program", x.program], ["Hari latihan tercatat", x.hari], ["Catatan terakhir", x.catatan || "Belum ada"], ["Target", x.target ? `${x.target} target, ${x.sah} disahkan, ${x.tunggu} menunggu` : "Belum ada"]] : [["Terakhir aktif", lalu(x.aktif)]];
     const dl = (r) => `<dl class="dj-dl">${r.filter((q) => q[1] !== "" && q[1] != null).map((q) => `<div><dt>${esc(q[0])}</dt><dd>${esc(q[1])}</dd></div>`).join("")}</dl>`;
     const atur = x.peran === "pelatih" ? [!x.vf, x.vf ? "Batalkan verifikasi" : "Verifikasi pelatih"] : x.peran === "pengurus" ? [x.status !== "aktif", x.status === "aktif" ? "Cabut akses" : "Setujui pengurus"] : null;
@@ -166,7 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!atur[0] && !b.dataset.ya) { b.dataset.ya = 1; b.textContent = "Tekan lagi untuk " + atur[1].toLowerCase(); return; }
       if (st.demo) { MK.toast("Mode contoh tidak menyimpan perubahan"); return; }
       b.disabled = true;
-      try { const j = await api({ aksi: "kons-sj-setujui", token: st.token, id: x.id, ya: atur[0] }); if (!j.ok) throw j; MK.toast("Perubahan disimpan"); tutup(); muat(); } catch (er) { b.disabled = false; MK.toast(er.pesan || "Perubahan belum tersimpan. Coba lagi."); }
+      try { const j = await api({ aksi: "kons-sj-setujui", token: st.token, id: x.id, ya: atur[0] }); if (!j.ok) throw j; MK.toast(atur[0] ? "Disimpan. Konfirmasi akses dikirim ke anggota." : "Perubahan disimpan"); tutup(); muat(); } catch (er) { b.disabled = false; MK.toast(er.pesan || "Perubahan belum tersimpan. Coba lagi."); }
     };
   }
 

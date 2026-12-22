@@ -200,6 +200,7 @@ function sjProfil_(email, d) {
     const u = sjPastikan_(email), semua = sjAnggota_();
     const c = x.coach ? sjCari_(semua, x.coach) : null;
     if (u.p && u.p.nosurel) x.nosurel = 1;
+    if (u.p && u.p.akses === peran) x.akses = peran;
     if (!c || c.peran !== 'pelatih' || c.id === u.id) x.coach = '';
     if (peran === 'asisten' && !x.coach) return { ok: false, pesan: 'Asisten perlu memilih pelatih utama.' };
     if (peran === 'pengurus' && x.club.length < 2) return { ok: false, pesan: 'Isi klub, kampus, atau instansi yang Anda urus.' };
@@ -213,6 +214,8 @@ function sjProfil_(email, d) {
     if (peran === 'pengurus') status = admin || (u.peran === 'pengurus' && sjKlub_(u.klub) === sjKlub_(x.club) && u.status === 'aktif') ? 'aktif' : 'menunggu';
     const vf = u.vf && u.peran === peran && u.nama === x.name;
     if (status === 'menunggu' && (u.status !== 'menunggu' || u.pelatih !== x.coach || u.peran !== peran)) kabar = { ke: peran === 'asisten' ? c.email : KONS.EMAIL_PEMILIK, nama: x.name, peran: SJ.NAMA_PERAN[peran], klub: x.club };
+
+    if (sjSah_(peran, status, vf) && x.akses !== peran) { x.akses = peran; berita.push(sjAkses_({ id: u.id, nama: x.name, peran: peran, pelatih: x.coach })); }
 
     const f = sjFolderDari_(u.folder) || sjFolderPeran_(peran).createFolder(email), nama = x.name.slice(0, 60) + ' – ' + email;
     if (f.getName() !== nama) f.setName(nama);
@@ -247,7 +250,7 @@ function sjKabari_(k) {
 
 /** Pelatih menyetujui asistennya; admin menyetujui pengurus dan memverifikasi pelatih. ya=false mencabut. */
 function sjSetujui_(email, d) {
-  const admin = isAdmin_(email), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const admin = isAdmin_(email), lock = LockService.getScriptLock(); let berita = []; lock.waitLock(20000);
   try {
     const semua = sjAnggota_(), u = sjCari_(semua, sjId_(email)), o = sjCari_(semua, bersih_(d.id, 40)), sh = tab_(SJ.TAB, KOLOM_SJ);
     if (!o) return { ok: false, pesan: 'Anggota tidak ditemukan.' };
@@ -255,8 +258,50 @@ function sjSetujui_(email, d) {
     else if (o.peran === 'pengurus' && admin) sh.getRange(o.baris, 5).setValue(d.ya ? 'aktif' : 'ditolak');
     else if (o.peran === 'pelatih' && admin) sh.getRange(o.baris, 6).setValue(d.ya ? 'Ya' : 'Belum');
     else return { ok: false, pesan: 'Tidak diizinkan.' };
+    if (d.ya) berita = sjBeriAkses_([Object.assign({}, o, o.peran === 'pelatih' ? { vf: true } : { status: 'aktif' })]);
   } finally { lock.releaseLock(); }
+  sjSurel_(berita);
   return sjMuat_(email);
+}
+
+/* ---------- Konfirmasi akses ---------- */
+
+/** Sah: pelatih sesudah diverifikasi; asisten dan pengurus sesudah disetujui; atlet begitu pendaftarannya lengkap. */
+function sjSah_(peran, status, vf) { return status === 'aktif' && (peran === 'pelatih' ? !!vf : !!peran); }
+function sjUndangan_(o) {
+  const t = function (r, pid) { return SJ.HALAMAN + '?daftar=' + r + (pid ? '&pelatih=' + pid : '') + '#dasbor'; };
+  if (o.peran === 'pelatih') return [['Undang atlet', 'atlet', t('atlet', o.id)], ['Undang asisten', 'asisten pelatih', t('asisten', o.id)]];
+  if (o.peran === 'asisten') return [['Undang atlet', 'atlet', t('atlet', o.pelatih)]];
+  if (o.peran === 'atlet') return (o.pelatih ? [] : [['Undang pelatih', 'pelatih', t('pelatih')]]).concat([['Undang teman latihan', 'atlet', t('atlet', o.pelatih)]]);
+  return [['Undang pelatih', 'pelatih', t('pelatih')], ['Undang atlet', 'atlet', t('atlet')]];
+}
+function sjAkses_(o) {
+  const siapa = { pelatih: 'atlet dan asisten Anda', asisten: 'atlet tim Anda', atlet: o.pelatih ? 'teman latihan Anda' : 'pelatih atau teman latihan Anda', pengurus: 'pelatih dan atlet Anda' }[o.peran];
+  return { ke: o.id, diri: 1, kunci: 'akses:' + o.peran, jenis: 'akses', judul: 'Akses dasbor Anda sudah aktif',
+    isi: 'Selamat, ' + o.nama + '. Pendaftaran Anda sebagai ' + SJ.NAMA_PERAN[o.peran].toLowerCase() + ' sudah divalidasi, dan Anda sudah memiliki akses ke dasbor di murykuswari.com/siklusjuara. Anda dapat mengundang ' + siapa + ' untuk bergabung dan memakai dasbor yang sama, supaya program latihannya searah menuju performa puncak (peak performance).',
+    tuju: { v: 'tim' }, undang: sjUndangan_(o), pengundang: o.nama };
+}
+/** Panggil di dalam kunci. Satu konfirmasi per anggota per peran; tandanya disimpan di profil. */
+function sjBeriAkses_(L) {
+  const sh = tab_(SJ.TAB, KOLOM_SJ), out = [];
+  L.forEach(function (o) {
+    if (!sjSah_(o.peran, o.status, o.vf) || (o.p && o.p.akses === o.peran)) return;
+    o.p.akses = o.peran; sh.getRange(o.baris, 22).setValue(aman_(JSON.stringify(o.p))); out.push(sjAkses_(o));
+  });
+  return sjKabar_(out, '');
+}
+/** Pengelola: konfirmasi untuk anggota yang sudah sah sebelum fitur ini ada. Dibatasi sisa kuota email. */
+function sjAksesSusulan_(email) {
+  if (!isAdmin_(email)) return { ok: false, pesan: 'Khusus pengelola.' };
+  const muat = Math.min(30, MailApp.getRemainingDailyQuota() - 40), lock = LockService.getScriptLock(); let berita = [], sisa = 0;
+  if (muat < 1) return { ok: false, pesan: 'Kuota email hari ini hampir habis. Coba lagi besok.' };
+  lock.waitLock(20000);
+  try {
+    const L = sjAnggota_().filter(function (x) { return sjSah_(x.peran, x.status, x.vf) && !(x.p && x.p.akses === x.peran); });
+    berita = sjBeriAkses_(L.slice(0, muat)); sisa = Math.max(0, L.length - muat);
+  } finally { lock.releaseLock(); }
+  sjSurel_(berita);
+  return { ok: true, terkirim: berita.length, sisa: sisa };
 }
 
 /* ---------- Data program (satu berkas JSON per anggota) ---------- */
@@ -433,7 +478,7 @@ function sjBerita_(jenis, id, ubah, data, lama, u, o) {
 }
 /** Panggil di dalam kunci. Kabar dengan kunci sama yang belum dibaca ditimpa, bukan ditumpuk. Mengembalikan daftar yang boleh dikirim lewat email. */
 function sjKabar_(L, penulis) {
-  L = L.filter(function (x) { return x.ke && x.ke !== penulis; }); if (!L.length) return [];
+  L = L.filter(function (x) { return x.ke && (x.diri || x.ke !== penulis); }); if (!L.length) return [];
   const sh = tab_(TAB_SJN, KOLOM_SJN); let n = sh.getLastRow();
   if (n > 4000) { sh.deleteRows(2, 1500); n = sh.getLastRow(); }
   const ada = {}; if (n > 1) sh.getRange(2, 1, n - 1, KOLOM_SJN.length).getValues().forEach(function (r, i) { if (!r[8]) ada[r[1] + '|' + r[2]] = i + 2; });
@@ -467,6 +512,14 @@ function sjAturSurel_(email, d) {
   } finally { lock.releaseLock(); }
   return { ok: true, surel: !!d.ya };
 }
+/** Tombol undangan di email konfirmasi: membuka WhatsApp dengan pesan dan tautan yang sudah terisi. */
+function sjTombolUndang_(x) {
+  if (!x.undang) return '';
+  return '<p style="font-size:15px;margin:22px 0 8px"><b>Undang lewat WhatsApp</b></p><p>' + x.undang.map(function (u) {
+    const t = x.pengundang + ' mengundang Anda bergabung di Siklus Juara sebagai ' + u[1] + ', supaya kita memakai dasbor yang sama untuk program latihan. Daftar di sini: ' + u[2];
+    return '<a href="https://wa.me/?text=' + encodeURIComponent(t) + '" style="display:inline-block;background:#e1eff9;color:#003a63;font-weight:bold;text-decoration:none;border-radius:99px;padding:11px 20px;margin:0 8px 8px 0">' + esc_(u[0]) + '</a>';
+  }).join('') + '</p>';
+}
 /** Email kabar, di luar kunci. Laporan harian dan perubahan program dibatasi satu email per jenis per 6 jam; sisanya tetap tampil di dasbor.
     40 email terakhir dari kuota harian disisakan untuk kode login. */
 function sjSurel_(L) {
@@ -481,7 +534,7 @@ function sjSurel_(L) {
         c.put(k, '1', 21600);
         kirimEmail_({ to: ke, name: 'Siklus Juara · murykuswari.com', subject: bersih_(x.judul, 120),
           htmlBody: '<div style="font-family:Arial,sans-serif;max-width:560px;color:#0b1e33"><h2 style="color:#003a63;margin:0 0 10px">' + esc_(x.judul) + '</h2><p style="font-size:16px;line-height:1.5">' + esc_(x.isi) + '</p>' +
-            '<p><a href="' + SJ.HALAMAN + '#notif" style="display:inline-block;background:#f05828;color:#2b0d00;font-weight:bold;text-decoration:none;border-radius:99px;padding:12px 22px">Buka Siklus Juara</a></p>' +
+            '<p><a href="' + SJ.HALAMAN + (x.jenis === 'akses' ? '#dasbor' : '#notif') + '" style="display:inline-block;background:#f05828;color:#2b0d00;font-weight:bold;text-decoration:none;border-radius:99px;padding:12px 22px">Buka Siklus Juara</a></p>' + sjTombolUndang_(x) +
             (['laporan', 'ubah'].indexOf(x.jenis) >= 0 ? '<p style="font-size:13px;color:#4b6178">Kabar sejenis dalam 6 jam ke depan hanya tampil di dasbor.</p>' : '') +
             '<p style="font-size:12px;color:#4b6178">Email ini bisa dimatikan di menu Notifikasi.<br>www.murykuswari.com/siklusjuara</p></div>' });
       } catch (e) { console.error(e); }
@@ -538,7 +591,7 @@ function sjPantau_(email) {
     tautan: { sheet: 'https://docs.google.com/spreadsheets/d/' + KONS.SHEET_ID, folder: 'https://drive.google.com/drive/folders/' + KONS.FOLDER_ID },
     anggota: semua.map(function (x) {
       const r = (akt[x.id] || {}).r || [];
-      return { id: x.id, email: x.email, nama: x.nama, peran: x.peran, status: x.status, vf: x.vf, cabang: (x.p && x.p.sport) || '', klub: x.klub, pelatih: x.pelatih, namaPelatih: nama[x.pelatih] || '', wa: x.wa, kota: x.kota, foto: (x.p && x.p.ph) || '',
+      return { id: x.id, email: x.email, nama: x.nama, peran: x.peran, status: x.status, vf: x.vf, cabang: (x.p && x.p.sport) || '', klub: x.klub, pelatih: x.pelatih, namaPelatih: nama[x.pelatih] || '', wa: x.wa, kota: x.kota, foto: (x.p && x.p.ph) || '', akses: !sjSah_(x.peran, x.status, x.vf) ? '' : x.p && x.p.akses === x.peran ? 'ya' : 'belum',
         terdaftar: sjJam_(x.terdaftar), folder: x.folder, aktif: sjJam_(r[2]), program: Number(r[3]) || 0, hari: Number(r[4]) || 0, catatan: sjJam_(r[5], 10), target: Number(r[6]) || 0, tunggu: Number(r[7]) || 0, sah: Number(r[8]) || 0 };
     }) };
 }
@@ -560,6 +613,7 @@ function sjJagaTarget_(plan, lama, u, o) {
 function sjTim_(email, d) {
   if (d.sub === 'jadwal') return sjUbahJadwal_(email, d);
   if (d.sub === 'baca') return sjBaca2_(email, d);
+  if (d.sub === 'akses') return sjAksesSusulan_(email);
   if (d.sub === 'surel') return sjAturSurel_(email, d);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
