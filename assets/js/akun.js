@@ -78,6 +78,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <button type="button" class="btn btn-primary" id="ak-kartu">Kartu profil untuk posting</button>
           <a class="btn btn-ghost ak-putih" href="gizi.html">+ Pengukuran dasar</a>
           <a class="btn btn-ghost ak-putih" href="pengukuran.html">Pengukuran Lengkap</a>
+          <a class="btn btn-ghost ak-putih" href="siklus-juara.html#dasbor">Siklus Juara</a>
         </div>
       </div>`;
     const sel = $("ak-untuk"); if (sel) sel.onchange = (e) => { st.untuk = e.target.value; render(); };

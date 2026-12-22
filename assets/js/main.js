@@ -30,6 +30,7 @@
     ["insight.html", "Artikel"],
     ["berita.html", "Media"],
     ["layanan.html#alat", "Alat digital"],
+    ["siklus-juara.html", "Siklus Juara"],
     ["academy.html", "Academy"], ["kontak.html", "Kontak"],
     [({"hidrasi-olahraga-laju-keringat.html":"athlete-sweat-rate.html","pusat-belajar.html":"learning.html","durasi-tele-exercise.html":"workplace-tele-exercise.html","layanan.html":"services.html","publikasi.html":"research.html","pembicara.html":"speaking.html"})[location.pathname.split("/").pop()] || "en.html", "EN"]
   ];
@@ -53,6 +54,7 @@
             <div class="nav-akun-menu">
               ${email ? `<p class="nav-akun-who">Masuk sebagai<br><b>${email.replace(/[<>&"]/g, "")}</b></p>` : ""}
               ${email ? `<a href="akun.html"><b>Dashboard saya</b><small>Grafik perkembangan &amp; kartu profil untuk posting</small></a>` : ""}
+              <a href="siklus-juara.html#dasbor"><b>Siklus Juara</b><small>Program latihan, catatan, dan tim · atlet, pelatih, asisten, pengurus</small></a>
               <a href="konsultasi/"><b>Masuk sebagai klien</b><small>Atlet, individu, pelatih &amp; ahli gizi</small></a>
               <a href="pengukuran.html"><b>Pengukuran Lengkap</b><small>Profil performa lengkap untuk klien terdaftar</small></a>
               <a href="pendampingan.html"><b>Pendampingan Atlet</b><small>Cek kesiapan harian atlet · langganan Rp75.000/bulan</small></a>
@@ -145,6 +147,7 @@
               <li><a href="gizi.html">Atlet &amp; Fitness</a></li>
               <li><a href="adi.html">Indeks Kualitas Diet Atlet</a></li>
               <li><a href="pengukuran.html">Pengukuran Lengkap</a></li>
+              <li><a href="siklus-juara.html">Siklus Juara · periodisasi latihan</a></li>
               <li><a href="pendampingan.html">Pendampingan Atlet</a></li>
               <li><a href="wellness.html">Kalkulator Wellness Korporat</a></li>
               <li><a href="konsultasi/">Konsultasi Gizi Personal</a></li>

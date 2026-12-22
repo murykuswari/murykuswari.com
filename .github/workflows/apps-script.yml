@@ -46,6 +46,13 @@ jobs:
         run: |
           npm install -g "@google/clasp@${{ steps.kred.outputs.versi }}"
           clasp --version
+          # clasp push menghapus berkas di Apps Script yang tidak ada di repo. Berhenti bila ada, supaya kode aktif tidak hilang.
+          CEK=$(mktemp -d); cp .clasp.json "$CEK/"; (cd "$CEK" && clasp pull)
+          for f in "$CEK"/*.js "$CEK"/*.gs; do
+            [ -e "$f" ] || continue
+            n=$(basename "$f"); n="${n%.*}"
+            if [ ! -e "$n.gs" ] && [ ! -e "$n.js" ]; then echo "::error::$n ada di Apps Script tetapi tidak ada di repo. Salin dulu ke folder apps-script/."; exit 1; fi
+          done
           clasp push --force
           DESK="otomatis ${GITHUB_SHA::7} $(date -u +%Y-%m-%d)"
           if [ "${{ steps.kred.outputs.versi }}" = "3" ]; then

@@ -189,6 +189,16 @@ function konsultasi_(d) {
     case 'kons-damping-tautan':
     case 'kons-damping-atlet':
     case 'kons-damping-atlet-simpan': return damping_(d); // Pendampingan.gs
+    case 'kons-sj-cek':
+    case 'kons-sj-muat':
+    case 'kons-sj-profil':
+    case 'kons-sj-ruang':
+    case 'kons-sj-simpan':
+    case 'kons-sj-tim':
+    case 'kons-sj-setujui':
+    case 'kons-sj-unggah':
+    case 'kons-sj-berkas':
+    case 'kons-sj-hapus-berkas': return siklusJuara_(d); // SiklusJuara.gs
     case 'kons-daftar': return konsDaftar_(d);           // Pendaftaran.gs
     case 'kons-daftar-admin': return konsDaftarAdmin_(d); // Pendaftaran.gs
     default: return { ok: false, pesan: 'Permintaan tidak dikenali.' };
@@ -230,9 +240,9 @@ function konsKirim_(d) {
     const otp = buatOtp_();
     kirimEmail_({
       to: email,
-      subject: otp + ' adalah kode masuk Program Gizi murykuswari.com',
-      name: 'Program Gizi murykuswari.com',
-      htmlBody: '<p>Kode masuk Program Gizi Olahraga Anda:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">' + otp + '</p>' +
+      subject: otp + ' adalah kode masuk akun murykuswari.com',
+      name: 'murykuswari.com',
+      htmlBody: '<p>Kode masuk akun murykuswari.com Anda:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">' + otp + '</p>' +
         '<p>Kode berlaku ' + OTP_MENIT + ' menit. Jangan berikan kode ini kepada siapa pun.</p>' +
         '<p style="color:#6a7f96;font-size:13px">Abaikan email ini jika Anda tidak sedang masuk ke murykuswari.com.</p>'
     });

@@ -1,0 +1,28 @@
+# Siklus Juara
+
+Halaman: `siklus-juara.html` (alias `/siklusjuara/`). Tampilan dan logika ada di `assets/siklusjuara/`, server di `apps-script/SiklusJuara.gs`.
+
+## Memasang server
+1. Buka proyek Apps Script murykuswari.com, buat berkas skrip baru `SiklusJuara`, tempel isi `apps-script/SiklusJuara.gs`.
+2. Di `Konsultasi.gs`, fungsi `konsultasi_(d)`, tambahkan baris `case 'kons-sj-…'` (lihat berkas di repo).
+3. Opsional: jalankan `siapkanSiklusJuara` sekali untuk membuat tab dan folder. Tanpa itu, keduanya dibuat saat pendaftaran pertama.
+4. **Deploy › Manage deployments › Edit › New version › Deploy.** URL tidak berubah.
+
+Selama server belum dipasang, halaman tetap terbuka dengan data contoh dan tulisan "Pendaftaran belum dibuka".
+
+> Proyek Apps Script yang aktif memuat `Academy.gs` dan `BukuPremium.gs` yang tidak ada di repo. `clasp push` menghapus berkas yang tidak ada di repo, jadi workflow `apps-script.yml` berhenti bila menemukan selisih. Salin dulu berkas itu ke repo sebelum mengaktifkan deploy otomatis.
+
+## Tempat data
+- Sheet *Database Konsultasi Gizi Olahraga*: tab **Siklus Juara Anggota**, **Siklus Juara Tim**, **Siklus Juara Berkas**.
+- Drive: `Siklus Juara / <Peran> / <Nama> – <email> /` berisi `Foto`, `Sertifikat`, `Dokumentasi latihan`, dan `data-program (jangan diubah).json`.
+
+## Hak akses (diperiksa di server)
+| Peran | Data atlet |
+|---|---|
+| Atlet | Miliknya sendiri |
+| Pelatih | Atlet yang memilihnya |
+| Asisten | Atlet pelatihnya, setelah disetujui pelatih itu |
+| Pengurus | Lihat saja, atlet dengan nama klub yang sama, setelah disetujui pengelola |
+| Pengelola (`KONS.ADMIN`) | Lihat semua, menyetujui pengurus, memverifikasi pelatih, membuka sertifikat |
+
+Ganti peran, pelatih, atau klub membuat persetujuan diulang. Pengelola menyetujui lewat menu **Tim** di Siklus Juara.
