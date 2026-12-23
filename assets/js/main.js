@@ -126,45 +126,34 @@
     if (!el) return;
     el.className = "site-footer";
     const year = new Date().getFullYear();
+    const KOLOM = [
+      ["Untuk Atlet", [["siklus-juara.html", "Siklus Juara"], ["konsultasi/", "Konsultasi Gizi Personal"], ["pendampingan.html", "Pendampingan Atlet"], ["pengukuran.html", "Pengukuran Lengkap"], ["adi.html", "Indeks Kualitas Diet Atlet"]]],
+      ["Belajar &amp; Alat", [["academy.html", "Mury Kuswari Academy"], ["membership.html", "Keanggotaan"], ["toko.html", "Toko Digital"], ["gizi.html", "Atlet &amp; Fitness"], ["wellness.html", "Kalkulator Wellness Korporat"]]],
+      ["Riset &amp; Media", [["publikasi.html", "Penelitian, Buku &amp; Abdimas"], ["berita.html", "Berita &amp; Liputan Media"], ["kegiatan.html", "Kabar Kegiatan"], ["insight.html#berlangganan", "Ikuti Artikel"], ["unduhan.html", "Unduhan Modul"]]],
+      ["Kerja Sama", [["pembicara.html", "Portofolio Pembicara"], ["dampak.html", "Studi Kasus"], ["kontak.html", "Ajukan Kerja Sama"], ["bio.html", "Tautan Cepat"], [S.cv, "Unduh CV / Profil", "download"]]]
+    ];
+    const luar = 'target="_blank" rel="noopener"';
+    const KONTAK = [["mailto:" + S.email, "Email", S.email, ""], [S.instagram, "Instagram", "@murykuswari", luar], [S.linkedin, "LinkedIn", "Mury Kuswari", luar], [S.scholar, "Google Scholar", "Daftar publikasi", luar]];
     el.innerHTML = `
       <div class="wrap">
-        <div class="foot-grid">
-          <div>
+        <div class="ft-atas">
+          <div class="ft-merek">
             <a class="brand" href="index.html" style="color:#fff"><img class="brand-logo" src="assets/img/logo-mk.svg?v=6" alt="" width="40" height="40"><span>Mury Kuswari<small style="color:#9fb3c8">${S.tagline}</small></span></a>
-            <p class="foot-nama">${S.nama}</p>
-            <p class="foot-sign">Dari riset untuk prestasi Indonesia.</p>
-            <p style="max-width:420px">Menghubungkan riset gizi olahraga dengan prestasi atlet, kebugaran pekerja, dan kesehatan masyarakat Indonesia.</p>
-            <a class="foot-ueu" href="https://www.esaunggul.ac.id" target="_blank" rel="noopener"><img src="assets/img/logo-esaunggul.png" alt="Universitas Esa Unggul" width="170" height="96"></a>
+            <p class="ft-nama">${S.nama}</p>
           </div>
-          <div>
-            <h4>Jelajahi</h4>
-            <ul>
-              <li><a href="academy.html">Mury Kuswari Academy</a></li><li><a href="membership.html">Keanggotaan</a></li><li><a href="toko.html">Toko digital</a></li><li><a href="bio.html">Tautan cepat</a></li><li><a href="dampak.html">Studi kasus</a></li><li><a href="kontak.html">Kerja sama</a></li><li><a href="insight.html#berlangganan">Ikuti artikel</a></li><li><a href="kegiatan.html">Kabar Kegiatan</a></li>
-              <li><a href="pembicara.html">Portofolio Pembicara</a></li>
-              <li><a href="publikasi.html">Penelitian, Buku &amp; Abdimas</a></li>
-              <li><a href="berita.html">Berita &amp; Liputan Media</a></li>
-              <li><a href="unduhan.html">Unduhan Modul</a></li>
-              <li><a href="gizi.html">Atlet &amp; Fitness</a></li>
-              <li><a href="adi.html">Indeks Kualitas Diet Atlet</a></li>
-              <li><a href="pengukuran.html">Pengukuran Lengkap</a></li>
-              <li><a href="siklus-juara.html">Siklus Juara · periodisasi latihan</a></li>
-              <li><a href="pendampingan.html">Pendampingan Atlet</a></li>
-              <li><a href="wellness.html">Kalkulator Wellness Korporat</a></li>
-              <li><a href="konsultasi/">Konsultasi Gizi Personal</a></li>
-              <li><a href="${S.cv}" download>Unduh CV / Profil</a></li>
-            </ul>
+          <div class="ft-pesan">
+            <p class="ft-sign">Dari riset untuk prestasi Indonesia.</p>
+            <p>Menghubungkan riset gizi olahraga dengan prestasi atlet, kebugaran pekerja, dan kesehatan masyarakat Indonesia.</p>
           </div>
-          <div>
-            <h4>Terhubung</h4>
-            <ul>
-              <li><a href="mailto:${S.email}">${S.email}</a></li>
-              <li><a href="${S.instagram}" target="_blank" rel="noopener">Instagram @murykuswari</a></li>
-              <li><a href="${S.linkedin}" target="_blank" rel="noopener">LinkedIn</a></li>
-              <li><a href="${S.scholar}" target="_blank" rel="noopener">Google Scholar</a></li>
-            </ul>
-          </div>
+          <a class="ft-ueu" href="https://www.esaunggul.ac.id" target="_blank" rel="noopener"><img src="assets/img/logo-esaunggul.png" alt="Universitas Esa Unggul" width="170" height="96"></a>
         </div>
-        <div class="foot-bottom">
+        <nav class="ft-kolom" aria-label="Tautan situs">
+          ${KOLOM.map(([h, L]) => `<div><h4>${h}</h4><ul>${L.map(([u, t, x]) => `<li><a href="${u}" ${x || ""}>${t}</a></li>`).join("")}</ul></div>`).join("")}
+        </nav>
+        <div class="ft-kontak">
+          ${KONTAK.map(([u, l, t, x]) => `<a href="${u}" ${x}><small>${l}</small><span>${t}</span></a>`).join("")}
+        </div>
+        <div class="ft-bawah">
           <span>© ${year} Mury Kuswari. Seluruh hak cipta dilindungi.</span>
           <span><a href="informasi.html">Data &amp; layanan</a> · <a href="media-kit.html">Kontak media</a></span>
         </div>

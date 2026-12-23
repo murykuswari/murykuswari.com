@@ -97,13 +97,28 @@
 .site-footer { background: var(--navy); color: #c9d6e6; padding: 56px 0 28px; margin-top: 40px; }
 .site-footer a { color: #fff; text-decoration: none; }
 .site-footer a:hover { color: var(--orange); }
-.foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 30px; }
-@media (max-width: 760px) { .foot-grid { grid-template-columns: 1fr; } }
-.foot-grid h4 { color: #fff; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; }
-.foot-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: .93rem; }
-.foot-ueu { background: #fff; border-radius: 14px; padding: 8px 14px; display: inline-block; margin-top: 12px; }
-.foot-ueu img { width: 170px; height: auto; }
-.foot-bottom { border-top: 1px solid rgba(255,255,255,.12); margin-top: 36px; padding-top: 20px; font-size: .82rem; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+.ft-atas { display: grid; grid-template-columns: 1fr minmax(0, 1.5fr) 1fr; gap: 32px; align-items: center; padding-bottom: 32px; }
+.ft-atas p { margin: 0; }
+.ft-nama { margin-top: 12px !important; color: #c8d6e4; font-weight: 500; font-size: .93rem; }
+.ft-pesan { text-align: center; max-width: 460px; margin: 0 auto; font-size: .95rem; line-height: 1.6; }
+.ft-sign { color: #fff; font-weight: 600; font-size: 1.1rem; line-height: 1.4; margin-bottom: 6px !important; }
+.ft-merek .brand { text-align: left; }
+.ft-ueu { justify-self: end; background: #fff; border-radius: 14px; padding: 8px 14px; line-height: 0; }
+.ft-ueu img { width: 150px; height: auto; }
+.ft-kolom, .ft-kontak { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 32px; border-top: 1px solid rgba(255,255,255,.14); padding: 32px 0; }
+.ft-kolom h4 { margin: 0 0 12px; color: #ffb59c; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+.ft-kolom ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: .93rem; line-height: 1.4; }
+.ft-kolom li { margin: 0; } .ft-kolom li a { display: block; padding: 6px 0; }
+.ft-kontak { padding: 24px 0; } .ft-kontak a { min-width: 0; line-height: 1.4; }
+.ft-kontak small { display: block; color: #9fb3c8; font-size: .78rem; } .ft-kontak span { font-weight: 600; font-size: .93rem; overflow-wrap: anywhere; }
+.ft-bawah { border-top: 1px solid rgba(255,255,255,.14); padding-top: 20px; font-size: .82rem; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+@media (max-width: 900px) {
+  .ft-atas { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 22px; } .ft-ueu { justify-self: center; }
+  .ft-kolom, .ft-kontak { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 22px; }
+  .ft-kolom li a { padding: 9px 0; }
+  .ft-kontak span { font-size: clamp(.8rem, 3.6vw, .93rem); }
+  .ft-bawah { justify-content: center; text-align: center; }
+}
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%); background: var(--ink); color: var(--bg);
   padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: .9rem; transition: transform .25s ease; z-index: 100;
@@ -115,7 +130,7 @@
 }
 .fab svg { width: 28px; height: 28px; }
 .fab:hover { color: #fff; transform: scale(1.05); }
-:is(.site-header,.site-footer) .brand small, .foot-grid h4 {
+:is(.site-header,.site-footer) .brand small, .ft-kolom h4 {
   font-family: var(--mono);
 }
 :is(.site-header,.site-footer) .brand { font-weight: 700; }
@@ -133,10 +148,8 @@
   :is(.site-header,.site-footer) .nav .theme-toggle { margin: 8px 0 0; }
 }
 :is(.site-header,.site-footer) .btn { line-height: 1.15; }
-.foot-sign { margin-top: 14px; max-width: 420px; color: #fff; font-weight: 600; font-size: 1.05rem; line-height: 1.4; }
 :is(.site-header,.site-footer) .brand-logo { width: 40px; height: 40px; flex: none; }
 :is(.site-header,.site-footer) .brand-logo { width: 40px; height: 40px; flex: none; }
-.foot-nama { margin: 14px 0 0; color: #c8d6e4; font-weight: 500; }
 :is(.site-header,.site-footer) .brand { gap: 11px; }
 :is(.site-header,.site-footer) .brand > span { font-size: 1.1rem; font-weight: 700; line-height: 1.2; letter-spacing: -.012em; }
 :is(.site-header,.site-footer) .brand small { font-family: var(--font); font-size: .78rem; font-weight: 400; letter-spacing: 0; line-height: 1.25; margin-top: 1px; white-space: nowrap; }
