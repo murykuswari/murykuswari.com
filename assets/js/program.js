@@ -754,7 +754,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <small class="note">${esc(String(t.dibuat).slice(0, 10))}${t.klienId ? " · " + esc(t.nama) : ""}</small>
           <p class="pg-tq-isi">${esc(t.pertanyaan)}</p>
           ${t.catatan ? `<p class="pg-tq-cat"><b>Catatan Dr. Mury:</b> ${esc(t.catatan)}</p>` : ""}
-          ${t.status === "menunggu-bayar" ? blokBayar(t, bayar, P) : ""}
+          ${t.status !== "menunggu-bayar" ? "" : MK.GRATIS && ["Akses pengukuran lengkap", "Langganan pendampingan atlet"].includes(t.topik) ? `<p class="pg-tq-cat">Tidak perlu dibayar. Layanan ini gratis sampai ${MK.GRATIS} dan sudah terbuka di akun Anda.</p>` : blokBayar(t, bayar, P)}
           ${t.status === "dijawab" ? `<details class="pg-tq-jwb" open><summary>Jawaban Dr. Mury (${esc(String(t.dijawab).slice(0, 10))})</summary><p>${esc(t.jawaban).replace(/\n/g, "<br>")}</p></details>` : ""}
         </div>`;
       }).join("")}` : ""}

@@ -35,6 +35,22 @@
     [({"hidrasi-olahraga-laju-keringat.html":"athlete-sweat-rate.html","pusat-belajar.html":"learning.html","durasi-tele-exercise.html":"workplace-tele-exercise.html","layanan.html":"services.html","publikasi.html":"research.html","pembicara.html":"speaking.html"})[location.pathname.split("/").pop()] || "en.html", "EN"]
   ];
 
+  // Masa gratis layanan digital (SITE.gratis di config.js). GRATIS berisi tanggal akhirnya, atau "" di luar masa itu.
+  const GRATIS = (() => {
+    const g = S.gratis; if (!g) return "";
+    const now = Date.now(), a = Date.parse(g.mulai + "T00:00:00+07:00"), b = Date.parse(g.sampai + "T23:59:59+07:00");
+    return now >= a && now <= b ? new Date(b).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }) : "";
+  })();
+  function tampilGratis() {
+    if (!GRATIS) return;
+    document.querySelectorAll("[data-gratis]").forEach((e) => { e.textContent = e.dataset.gratis.replace("{s}", GRATIS); });
+    if (!["index.html", "layanan.html", "toko.html", "membership.html", "academy.html", "premium.html", "masterclass.html", "pengukuran.html", "pendampingan.html", "gizi.html", "adi.html", "wellness.html", "konsultasi/"].includes(currentPage())) return;
+    const h = document.getElementById("site-header"), d = document.createElement("div"); if (!h) return;
+    d.className = "gr-bar no-print"; d.setAttribute("role", "note");
+    d.innerHTML = `<div class="wrap"><p><b>Gratis sampai ${GRATIS}.</b> Semua layanan digital untuk yang terdaftar, kecuali konsultasi langsung dengan ahli.</p>${currentPage() === "konsultasi/" ? "" : '<a href="konsultasi/">Daftar</a>'}</div>`;
+    h.after(d);
+  }
+
   function currentPage() {
     if (/^\/konsultasi\/?/.test(location.pathname)) return "konsultasi/";
     const p = location.pathname.split("/").pop() || "index.html";
@@ -57,7 +73,7 @@
               <a href="siklus-juara.html#dasbor"><b>Siklus Juara</b><small>Program latihan, catatan, dan tim · atlet, pelatih, asisten, pengurus</small></a>
               <a href="konsultasi/"><b>Masuk sebagai klien</b><small>Atlet, individu, pelatih &amp; ahli gizi</small></a>
               <a href="pengukuran.html"><b>Pengukuran Lengkap</b><small>Profil performa lengkap untuk klien terdaftar</small></a>
-              <a href="pendampingan.html"><b>Pendampingan Atlet</b><small>Cek kesiapan harian atlet · langganan Rp75.000/bulan</small></a>
+              <a href="pendampingan.html"><b>Pendampingan Atlet</b><small>Cek kesiapan harian atlet · ${GRATIS ? "gratis sampai " + GRATIS : "langganan Rp75.000/bulan"}</small></a>
               <a href="pendaftaran/"><b>Daftar klien baru</b><small>Belum punya akun? Daftar konsultasi Atlet atau Wellness Korporat</small></a>
               <a href="dashboard.html"><b>Masuk sebagai admin</b><small>Dashboard pengelola</small></a>
             </div>
@@ -413,10 +429,11 @@
   document.addEventListener("contextmenu", (e) => { if (e.target.closest(".shelf-cover")) e.preventDefault(); });
   document.addEventListener("dragstart", (e) => { if (e.target.closest(".shelf-cover")) e.preventDefault(); });
 
-  window.MK = { ICON, esc, modal, bookModal, fmtTanggal, imgSrc, cardHtml, shelfHtml, loadKegiatan, bindCopyCaption, fullCaption, hashtagText, copyText, toast, waLink, parseCSV, revealOnScroll, BULAN };
+  window.MK = { GRATIS, ICON, esc, modal, bookModal, fmtTanggal, imgSrc, cardHtml, shelfHtml, loadKegiatan, bindCopyCaption, fullCaption, hashtagText, copyText, toast, waLink, parseCSV, revealOnScroll, BULAN };
 
   document.addEventListener("DOMContentLoaded", () => {
     renderHeader();
+    if (document.documentElement.lang !== "en") tampilGratis();
     if(document.documentElement.lang==="en"){
       document.getElementById("site-footer").innerHTML='<div class="wrap mkband">Dr. Mury Kuswari · <a href="mailto:mury@esaunggul.ac.id">mury@esaunggul.ac.id</a> · <a href="index.html">Bahasa Indonesia</a></div>';
     } else {

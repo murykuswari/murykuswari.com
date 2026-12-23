@@ -51,6 +51,24 @@ const TAB_SJN = 'Siklus Juara Notifikasi';
 const KOLOM_SJN = ['ID', 'Untuk', 'Kunci', 'Jenis', 'Judul', 'Isi', 'Tujuan', 'Waktu', 'Dibaca'];
 const SJ_JENIS = ['plans', 'logs', 'tests', 'evals'];
 
+/**
+ * Masa gratis semua layanan digital: Pengukuran Lengkap, Pendampingan Atlet, dan Academy Premium (WIB, termasuk hari terakhir).
+ * Konsultasi langsung dan telaah tertulis oleh ahli tidak termasuk. Samakan dengan SITE.gratis di config.js.
+ */
+const GRATIS = { MULAI: '2026-12-23', SAMPAI: '2027-01-22' };
+function gratis_() { const h = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd'); return h >= GRATIS.MULAI && h <= GRATIS.SAMPAI; }
+function gratisAkhir_() { return new Date(GRATIS.SAMPAI + 'T23:59:59+07:00'); }
+/** Pendampingan gratis: catat satu periode sampai masa gratis selesai, supaya ringkasan dan dasbor pengelola tetap berjalan. */
+function gratisDamping_(email) {
+  const akun = cariKlien_(email); if (!akun) return false;
+  const id = 'GRATIS-' + sjId_(email), lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    if (semuaPeriode_().some(function (p) { return p.id === id; })) return true;
+    tab_('Langganan', KOLOM_LANGGANAN).appendRow([id, aman_(email), aman_(akun.data.nama), new Date(), gratisAkhir_(), waktu_(), '', '']);
+    return true;
+  } finally { lock.releaseLock(); }
+}
+
 function siapkanSiklusJuara() {
   tab_(SJ.TAB, KOLOM_SJ); tab_(SJ.TAB_TIM, KOLOM_SJT); tab_(SJ.TAB_BERKAS, KOLOM_SJB);
   Object.keys(SJ.FOLDER_PERAN).forEach(function (p) { sjFolderPeran_(p); });

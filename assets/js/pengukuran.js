@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ---------- Gerbang akses ---------- */
   const kembali = "konsultasi/?kembali=pengukuran";
   function langkah(aktif) {
-    const L = ["Masuk", "Profil klien", "Ajukan akses", "Persetujuan admin", "Ukur"];
+    const L = MK.GRATIS ? ["Masuk", "Profil klien", "Ukur gratis"] : ["Masuk", "Profil klien", "Ajukan akses", "Persetujuan admin", "Ukur"];
     return `<ol class="uk-step">${L.map((t, i) => `<li class="${i < aktif ? "done" : i === aktif ? "on" : ""}"><span>${i < aktif ? "✓" : i + 1}</span>${t}</li>`).join("")}</ol>`;
   }
   function renderGerbang(keadaan) {
@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const V = {
       "tanpa-layanan": [0, "Layanan akun sedang disiapkan", `<p>Silakan hubungi Dr. Mury melalui <a href="${MK.waLink ? MK.waLink("Halo Dr. Mury, saya ingin akses Pengukuran Lengkap.") : "#"}" target="_blank" rel="noopener">WhatsApp</a>.</p>`],
       galat: [0, "Layanan tidak bisa dihubungi", `<p>Periksa koneksi internet lalu <a href="pengukuran.html">muat ulang halaman</a>.</p>`],
-      masuk: [0, "Masuk atau daftar sebagai klien", `<p>Pengukuran Lengkap tersimpan di profil klien Anda. Masuk dengan email (tanpa kata sandi), lengkapi profil, lalu kembali ke halaman ini.</p><a class="btn btn-primary" href="${kembali}">Masuk / daftar klien</a>`],
+      masuk: [0, MK.GRATIS ? "Masuk atau daftar, gratis" : "Masuk atau daftar sebagai klien", `<p>${MK.GRATIS ? `Gratis sampai ${MK.GRATIS}. ` : ""}Pengukuran Lengkap tersimpan di profil klien Anda. Masuk dengan email (tanpa kata sandi), lengkapi profil, lalu kembali ke halaman ini.</p><a class="btn btn-primary" href="${kembali}">Masuk / daftar klien</a>`],
       profil: [1, "Lengkapi profil klien", `<p>Akun <b>${esc(st.email)}</b> belum memiliki profil. Isi profil singkat (nama, tanggal lahir, cabang olahraga), lalu kembali ke sini.</p><a class="btn btn-primary" href="${kembali}">Lengkapi profil</a>`],
       belum: [2, "Ajukan akses Pengukuran Lengkap", `<p>Admin akan meninjau permintaan Anda dan memutuskan apakah akses diberikan <b>gratis</b> atau dengan biaya <b>${rp(50000)}</b> (cek profil &amp; pengukuran lengkap, tanpa konsultasi). Anda menerima email begitu diputuskan.</p>
         <form id="uk-ajukan" class="uk-ajukan" novalidate>
@@ -497,7 +497,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const w = window.open("", "_blank");
     if (!w) { MK.toast("Izinkan pop-up untuk mencetak"); return; }
     const blok = MODUL.filter((m) => st.hasil[m.k]).map((m) => `<section><h2>${esc(m.judul)}</h2>${$("uk-r-" + m.k).innerHTML}${$("uk-d-" + m.k).innerHTML.replace(/<details class="steps">/g, '<details class="steps" open>')}</section>`).join("");
-    w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Pengukuran Lengkap – ${esc(s.nama || "")}</title><link rel="stylesheet" href="${location.origin}/assets/css/style.css?v=mk13"><style>body{background:#fff;color:#111;padding:24px;font-family:Outfit,sans-serif}section{break-inside:avoid;margin:18px 0;padding:16px;border:1px solid #ddd;border-radius:12px}h1{font-size:1.6rem}h2{font-size:1.2rem}.uk-chart{max-width:180px}</style></head><body data-theme="light">
+    w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Pengukuran Lengkap – ${esc(s.nama || "")}</title><link rel="stylesheet" href="${location.origin}/assets/css/style.css?v=mk14"><style>body{background:#fff;color:#111;padding:24px;font-family:Outfit,sans-serif}section{break-inside:avoid;margin:18px 0;padding:16px;border:1px solid #ddd;border-radius:12px}h1{font-size:1.6rem}h2{font-size:1.2rem}.uk-chart{max-width:180px}</style></head><body data-theme="light">
       <h1>Pengukuran Lengkap</h1><p><b>${esc(s.nama || "")}</b>${s.cabor ? " · " + esc(s.cabor) : ""} · ${esc(d.data.tanggal)}<br><small>murykuswari.com · Assoc. Prof. Dr. Mury Kuswari</small></p>${blok}
       <p class="disclaimer">Estimasi lapangan untuk pemantauan, bukan diagnosis.</p><script>setTimeout(()=>print(),400)<\/script></body></html>`);
     w.document.close();

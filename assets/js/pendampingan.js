@@ -93,7 +93,7 @@ document.addEventListener("DOMContentLoaded", () => {
   /* ---------- Gerbang ---------- */
   const kembali = "konsultasi/?kembali=pendampingan.html";
   function langkah(n) {
-    const L = ["Masuk", "Profil", "Ajukan langganan", "Persetujuan & bayar", "Mulai"];
+    const L = MK.GRATIS ? ["Masuk", "Profil", "Mulai gratis"] : ["Masuk", "Profil", "Ajukan langganan", "Persetujuan & bayar", "Mulai"];
     return `<ol class="uk-step">${L.map((t, i) => `<li class="${i < n ? "done" : i === n ? "on" : ""}"><span>${i < n ? "✓" : i + 1}</span>${t}</li>`).join("")}</ol>`;
   }
   function gerbang(k, pesan) {
@@ -107,7 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const V = {
       segera: [0, "Layanan sedang diperbarui", "<p>Pendampingan Atlet akan aktif setelah pembaruan layanan selesai. Silakan coba lagi nanti.</p>"],
       galat: [0, "Layanan tidak bisa dihubungi", `<p>${esc(pesan || "Periksa koneksi internet lalu muat ulang halaman.")}</p>`],
-      masuk: [0, "Masuk atau daftar akun", `<p>Langganan terhubung ke akun klien Anda. Masuk dengan email (tanpa kata sandi), lengkapi profil, lalu kembali ke halaman ini.</p><a class="btn btn-primary" href="${kembali}">Masuk / daftar</a>`],
+      masuk: [0, "Masuk atau daftar akun", `<p>${MK.GRATIS ? `Gratis sampai ${MK.GRATIS}. ` : ""}Langganan terhubung ke akun klien Anda. Masuk dengan email (tanpa kata sandi), lengkapi profil, lalu kembali ke halaman ini.</p><a class="btn btn-primary" href="${kembali}">Masuk / daftar</a>`],
       profil: [1, "Lengkapi profil akun", `<p>Akun <b>${esc(st.email)}</b> belum memiliki profil. Isi profil singkat, lalu kembali ke sini. Pelatih dan ahli gizi dapat menambahkan atlet binaan di menu <b>Klien saya</b>.</p><a class="btn btn-primary" href="${kembali}">Lengkapi profil</a>`],
       belum: [2, `Ajukan langganan Pendampingan Atlet (${rp(lg.harga || 75000)}/bulan)`, `<p>Admin meninjau permintaan Anda dan mengirim instruksi pembayaran ke email. Langganan aktif 30 hari sejak disetujui.</p>${form("Ajukan langganan")}`],
       ditolak: [2, "Permintaan sebelumnya belum dapat dilayani", `${q && q.catatan ? `<p class="callout warn"><b>Catatan admin:</b> ${esc(q.catatan)}</p>` : ""}<p>Anda dapat mengajukan ulang dengan keterangan tambahan.</p>${form("Ajukan ulang")}`],
@@ -155,7 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const lg = st.lg;
     const sisa = lg.tanpaBatas ? "Akses pengelola" : `Aktif sampai <b>${esc(lg.berakhirTeks)}</b> · ${lg.sisaHari} hari lagi`;
     const perp = lg.bolehPerpanjang ? `<button type="button" class="btn btn-primary btn-sm" id="pd-perpanjang">Perpanjang ${rp(lg.harga)}</button>` : lg.proses ? `<span class="pd-chip">Perpanjangan ${lg.proses === "menunggu-bayar" ? "menunggu pembayaran" : "sedang ditinjau"}</span>` : "";
-    $("pd-bar").innerHTML = `<div><span class="pd-chip pd-chip-on">Langganan aktif</span> <span class="note">${sisa}</span></div>
+    $("pd-bar").innerHTML = `<div><span class="pd-chip pd-chip-on">${lg.gratis ? "Akses gratis" : "Langganan aktif"}</span> <span class="note">${sisa}</span></div>
       <div class="pd-bar-act">${perp}${lg.proses === "menunggu-bayar" ? '<a class="btn btn-ghost btn-sm" href="konsultasi/#u-lanjut">Bayar</a>' : ""}<span class="note">${esc(st.email)}</span> <button type="button" class="adi-link" data-keluar>Keluar</button></div>`;
     const b = $("pd-perpanjang");
     if (b) b.addEventListener("click", async () => {

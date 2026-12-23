@@ -102,9 +102,11 @@ function langgananDamping_(email) {
   if (isAdmin_(email) || isDemo_(email)) return { status: 'aktif', tanpaBatas: true, bolehPerpanjang: false };
   const q = daftarTanya_(email).filter(function (t) { return t.topik === TOPIK_DAMPING; });
   catatPeriode_(email, q);
-  const now = new Date();
-  const per = semuaPeriode_().filter(function (p) { return p.email === email; });
-  const kini = per.filter(function (p) { return p.mulai <= now && now < p.berakhir; })[0];
+  let now = new Date();
+  let per = semuaPeriode_().filter(function (p) { return p.email === email; });
+  const cariKini = function () { return per.filter(function (p) { return p.mulai <= now && now < p.berakhir; })[0]; };
+  let kini = cariKini();
+  if (!kini && gratis_() && gratisDamping_(email)) { now = new Date(); per = semuaPeriode_().filter(function (p) { return p.email === email; }); kini = cariKini(); } // SiklusJuara.gs
   const akhir = per.reduce(function (m, p) { return p.berakhir > m ? p.berakhir : m; }, null);
   const ada = function (st) { return q.some(function (t) { return t.status === st; }); };
   const proses = ada('menunggu-keputusan') ? 'menunggu' : ada('menunggu-bayar') ? 'menunggu-bayar' : '';
@@ -114,7 +116,8 @@ function langgananDamping_(email) {
   return {
     status: status, proses: proses,
     mulai: kini ? fmtTgl_(kini.mulai) : '', berakhir: akhir ? fmtTgl_(akhir) : '', berakhirTeks: akhir ? fmtTglPanjang_(akhir) : '', sisaHari: sisa,
-    bolehPerpanjang: !proses && (!kini || sisa <= DAMPING.PERPANJANG_HARI),
+    gratis: !!kini && kini.id.indexOf('GRATIS-') === 0,
+    bolehPerpanjang: !gratis_() && !proses && (!kini || sisa <= DAMPING.PERPANJANG_HARI),
     periode: per.map(function (p) { return { mulai: fmtTgl_(p.mulai), berakhir: fmtTgl_(p.berakhir), ringkasan: !!p.ringkasan }; }),
     harga: DAMPING.HARGA, hari: DAMPING.HARI
   };
@@ -329,7 +332,7 @@ function pendampinganHarian() {
     if (!p.pengingat && sisa > 0 && sisa <= DAMPING.INGATKAN_HARI && p.berakhir.getTime() === akhirPer[p.email].getTime()) {
       try {
         kirimEmail_({ to: p.email, replyTo: KONS.EMAIL_PEMILIK, name: 'Pendampingan Atlet murykuswari.com', subject: 'Langganan Pendampingan Atlet berakhir ' + fmtTglPanjang_(p.berakhir),
-          htmlBody: '<p>Halo ' + esc_(p.nama) + ',</p><p>Langganan Pendampingan Atlet Anda berakhir pada <b>' + fmtTglPanjang_(p.berakhir) + '</b>. Perpanjang Rp' + DAMPING.HARGA.toLocaleString('id-ID') + ' untuk 30 hari berikutnya agar pemantauan atlet dan ringkasan eksekutif bulanan tidak terputus. Data atlet Anda tetap tersimpan.</p><p><a href="' + DAMPING.HALAMAN + '">Perpanjang di halaman Pendampingan Atlet</a></p><p>Salam,<br>Assoc. Prof. Dr. Mury Kuswari</p>' });
+          htmlBody: '<p>Halo ' + esc_(p.nama) + ',</p><p>Langganan Pendampingan Atlet Anda berakhir pada <b>' + fmtTglPanjang_(p.berakhir) + '</b>.' + (p.id.indexOf('GRATIS-') === 0 ? ' Setelah itu layanan kembali berbayar dan hanya berlanjut kalau Anda mengajukannya.' : '') + ' Perpanjang Rp' + DAMPING.HARGA.toLocaleString('id-ID') + ' untuk 30 hari berikutnya agar pemantauan atlet dan ringkasan eksekutif bulanan tidak terputus. Data atlet Anda tetap tersimpan.</p><p><a href="' + DAMPING.HALAMAN + '">Perpanjang di halaman Pendampingan Atlet</a></p><p>Salam,<br>Assoc. Prof. Dr. Mury Kuswari</p>' });
         sh.getRange(p.baris, KOLOM_LANGGANAN.indexOf('Pengingat') + 1).setValue(waktu_());
       } catch (e) { console.error(e); }
     }

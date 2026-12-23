@@ -54,6 +54,10 @@ window.SITE = {
   ],
   qris: "",
 
+  // Masa gratis semua layanan digital (WIB, termasuk hari terakhir). Harga di situs kembali normal otomatis setelahnya.
+  // Server memakai tanggal yang sama: const GRATIS di apps-script/SiklusJuara.gs. Ubah keduanya bersamaan.
+  gratis: { mulai: "2026-12-23", sampai: "2027-01-22" },
+
   // Statistik Google Scholar (perbarui berkala, mis. tiap semester).
   scholarStats: { sitasi: 1112, hIndex: 17, i10: 30, karya: 122, diperbarui: "November 2026" }
 };

@@ -1,6 +1,6 @@
 (()=>{
  const $=id=>document.getElementById(id),session='mk8-session';
- let token='',cfg,user,mail='';
+ let token='',cfg,user,mail='';const GR=window.MK?.GRATIS||'';
  try{token=sessionStorage.getItem(session)||''}catch{}
  const fmt=x=>new Date(x).toLocaleDateString('id-ID',{dateStyle:'long',timeZone:'Asia/Jakarta'});
  function node(tag,label){const e=document.createElement(tag);e.textContent=label;return e}
@@ -106,6 +106,9 @@
     }
     f.append(link('#video'+(i+1),'Tinjau video '+(i+1)));box.append(f)
    })
+  }else if(GR&&['Menunggu','Diajukan'].includes(data.status)){
+   box.append(node('p','Academy Premium gratis sampai '+GR+'. Pesanan sebelumnya tidak perlu dibayar.'));const b=node('button','Aktifkan akses gratis');b.type='button';
+   b.onclick=()=>run(b,async()=>show(await api('mk8-join',{name:data.name,agree:true,fee:0})));box.append(b);
   }else if(data.status==='Menunggu'){
    box.append(node('p','Selesaikan pembayaran di Midtrans, lalu kembali ke sini dan pilih Periksa status. Nomor pesanan '+data.order));
    if(/^https:\/\/app\.midtrans\.com\//.test(data.checkout))box.append(link(data.checkout,'Buka Midtrans ↗'));
@@ -115,10 +118,10 @@
   else{
    const f=node('form','');f.className='assess8';
    const l=node('label','Nama lengkap pada sertifikat'),n=node('input','');n.required=true;n.minLength=2;n.maxLength=69;n.value=data.name||'';l.append(n);
-   const consent=node('label',' Saya setuju dengan biaya Rp99.000 untuk 30 hari tanpa perpanjangan otomatis. Nama, email, status pembayaran, kemajuan dan sertifikat disimpan untuk mengelola akses. Pemegang kode dapat memeriksa inisial dan mencocokkan nama.'),check=node('input','');check.type='checkbox';check.required=true;consent.prepend(check);
-   const submit=node('button',cfg?.online?'Buat tagihan Midtrans · Rp99.000':'Ajukan pembayaran admin · Rp99.000');
+   const consent=node('label',' '+(GR?'Akses gratis sampai '+GR+', tanpa biaya dan tanpa perpanjangan otomatis.':'Saya setuju dengan biaya Rp99.000 untuk 30 hari tanpa perpanjangan otomatis.')+' Nama, email, status pembayaran, kemajuan dan sertifikat disimpan untuk mengelola akses. Pemegang kode dapat memeriksa inisial dan mencocokkan nama.'),check=node('input','');check.type='checkbox';check.required=true;consent.prepend(check);
+   const submit=node('button',GR?'Aktifkan akses gratis':cfg?.online?'Buat tagihan Midtrans · Rp99.000':'Ajukan pembayaran admin · Rp99.000');
    f.append(l,consent,link('informasi.html#premium8','Penggunaan data'),submit);
-   f.onsubmit=e=>{e.preventDefault();run(submit,async()=>show(await api('mk8-join',{name:n.value.trim(),agree:check.checked,fee:99000})))};box.append(f)
+   f.onsubmit=e=>{e.preventDefault();run(submit,async()=>show(await api('mk8-join',{name:n.value.trim(),agree:check.checked,fee:GR?0:99000})))};box.append(f)
   }
   if(data.history?.length){
    const log=node('details','');log.append(node('summary','Riwayat periode belajar'));
@@ -155,5 +158,5 @@
  $('exit8').onclick=()=>run($('exit8'),async()=>{try{await api('mk8-logout')}finally{clear();$('ask8').reset();$('confirm8').hidden=true}});
  window.addEventListener('pagehide',()=>{$('content8').replaceChildren();$('print8').replaceChildren()});
  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
- run($('request8'),async()=>{cfg=await api('mk8-config');$('series10').hidden=!cfg.series;$('channel8').textContent=cfg.online?'Pembayaran melalui Midtrans Snap.':'Pembayaran melalui admin setelah pengajuan.';if(token)show(await api('mk8-me'))})
+ run($('request8'),async()=>{cfg=await api('mk8-config');$('series10').hidden=!cfg.series;$('channel8').textContent=GR?'Gratis sampai '+GR+'. Tidak ada pembayaran.':cfg.online?'Pembayaran melalui Midtrans Snap.':'Pembayaran melalui admin setelah pengajuan.';if(token)show(await api('mk8-me'))})
 })();

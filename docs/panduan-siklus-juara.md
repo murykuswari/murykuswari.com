@@ -66,3 +66,10 @@ Ganti peran, pelatih, atau klub membuat persetujuan diulang. Pengelola menyetuju
 - Satu email per orang. Akun pengelola, akun demo, pengurus, anggota yang ditolak atau mematikan email tidak ikut. Email yang sama tidak dikirimi lagi dalam 12 jam.
 - Riwayat di tab **Ajakan Email**. Kalau seseorang membalas minta berhenti, isi `Ya` di kolom Berhenti.
 - Paling banyak 50 email per kirim dan selalu menyisakan 40 kuota harian untuk kode masuk.
+
+## Masa gratis layanan digital
+
+- Tanggalnya ada di dua tempat dan harus sama: `gratis` di `config.js` (tulisan di situs) dan `GRATIS` di `apps-script/SiklusJuara.gs` (akses). Setelah hari terakhir, harga dan kunci akses kembali otomatis.
+- Terbuka gratis: Pengukuran Lengkap (`aksesUkur_`), Pendampingan Atlet (`langgananDamping_`, tercatat sebagai `GRATIS-…` di tab Langganan), Academy Premium (`mk8-join` di Academy.gs, hanya ada di server; jalur `Gratis`, IDR 0).
+- Tetap berbayar: telaah tertulis, konsultasi chat/telepon, dan paket pendampingan 4/12 minggu.
+- Tulisan harga di halaman memakai atribut `data-gratis`; `{s}` diganti tanggal akhir.

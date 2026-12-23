@@ -774,6 +774,7 @@ function konsBayar_(d) {
   // Harga hanya dari keputusan admin pada permintaan, bukan dari pilihan klien.
   const t = cariTanya_(bersih_(d.permintaanId, 40));
   if (!t || t.data.email !== email) return { ok: false, pesan: 'Permintaan tidak ditemukan.' };
+  if (gratis_() && (t.data.topik === TOPIK_AKSES || t.data.topik === TOPIK_DAMPING)) return { ok: false, pesan: 'Layanan ini sedang gratis dan sudah terbuka di akun Anda. Tidak perlu membayar.' };
   if (t.data.status !== 'menunggu-bayar' || !(t.data.harga > 0)) return { ok: false, pesan: 'Permintaan ini tidak memerlukan pembayaran saat ini.' };
   const orderId = (demo ? 'MKDEMO-' : 'MK-') + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyMMddHHmmss') + '-' + Utilities.getUuid().slice(0, 4).toUpperCase();
   const namaPaket = (t.data.paket || 'Konsultasi lanjutan').slice(0, 50);
@@ -943,6 +944,7 @@ function konsBayarDompet_(d) {
   if (!email) return { ok: false, ulang: true, pesan: 'Sesi berakhir. Silakan masuk lagi.' };
   const t = cariTanya_(bersih_(d.permintaanId, 40));
   if (!t || t.data.email !== email) return { ok: false, pesan: 'Permintaan tidak ditemukan.' };
+  if (gratis_() && (t.data.topik === TOPIK_AKSES || t.data.topik === TOPIK_DAMPING)) return { ok: false, pesan: 'Layanan ini sedang gratis dan sudah terbuka di akun Anda. Tidak perlu membayar.' };
   if (t.data.status !== 'menunggu-bayar' || !(t.data.harga > 0)) return { ok: false, pesan: 'Permintaan ini tidak memerlukan pembayaran saat ini.' };
   const tg = buatTagihanDompet_(t);
   return { ok: true, orderId: tg.orderId, jumlah: tg.jumlah, pembayaran: daftarBayar_(email), permintaan: daftarTanya_(email), akses: aksesUkur_(email) };
@@ -1201,7 +1203,7 @@ function ujiEmailInstruksiBayar() {
 
 /** Status akses: aktif | menunggu | menunggu-bayar | ditolak | belum. Pengelola dan akun demo selalu aktif. */
 function aksesUkur_(email) {
-  if (isAdmin_(email) || isDemo_(email)) return 'aktif';
+  if (isAdmin_(email) || isDemo_(email) || gratis_()) return 'aktif';
   const q = daftarTanya_(email).filter(function (t) { return t.topik === TOPIK_AKSES; });
   const ada = function (st) { return q.some(function (t) { return st.indexOf(t.status) >= 0; }); };
   if (ada(['gratis', 'lunas', 'dijawab'])) return 'aktif';

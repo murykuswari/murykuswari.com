@@ -15,7 +15,7 @@
   el.onchange=()=>{
    const [detail,url,label]=[
     ['Terbuka · Video dan kuis pengantar tanpa biaya. Progres kuis tersimpan di perangkat jika diizinkan.','academy.html','Mulai gratis'],
-    ['Premium · Rp99.000 untuk 30 hari, tanpa perpanjangan otomatis. Modul, empat latihan pilihan dan asesmen bersertifikat penyelesaian.','premium.html#masuk','Akses Premium'],
+    ['Premium · '+(window.MK?.GRATIS?'Gratis sampai '+window.MK.GRATIS+'.':'Rp99.000 untuk 30 hari, tanpa perpanjangan otomatis.')+' Modul, empat latihan pilihan dan asesmen bersertifikat penyelesaian.','premium.html#masuk','Akses Premium'],
     ['Profesional · Ajukan diskusi privat tentang kasus atau riset. Tarif berdasarkan penawaran.','kontak.html?jenis=seminar&kelas=profesional','Ajukan sesi profesional'],
     ['Institusi · Pilih durasi, peserta dan agenda untuk tim. Harga sesuai penawaran.','institusi.html','Rancang kelas tim']
    ][el.selectedIndex];$('tierResult11').textContent=detail;a.href=url;a.textContent=label+' →'

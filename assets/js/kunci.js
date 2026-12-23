@@ -47,7 +47,12 @@
     masuk: ["Masuk atau daftar akun gratis", "Kalkulator dasar tetap <b>gratis</b>. Cukup daftar dengan email (tanpa kata sandi) agar setiap hasil tersimpan di akun Anda dan perubahannya terlihat dalam grafik di dashboard.", "Daftar / masuk gratis"],
     profil: ["Lengkapi profil akun", "Isi profil singkat (nama, tanggal lahir, cabang olahraga) agar hasil tersimpan atas nama Anda.", "Lengkapi profil"]
   };
-  const PESAN = {
+  // Selama masa gratis cukup masuk atau daftar; tidak ada persetujuan atau biaya.
+  const GR = window.MK && window.MK.GRATIS;
+  const PESAN = GR ? {
+    masuk: ["Masuk atau daftar gratis", `Bagian ini termasuk paket <b>Pengukuran Lengkap</b>, gratis sampai ${GR}. Masuk dengan email (tanpa kata sandi), lalu buka kembali halaman ini.`, "Daftar / masuk"],
+    profil: ["Lengkapi profil", "Isi profil singkat, lalu semua pengukuran langsung terbuka.", "Lengkapi profil"]
+  } : {
     masuk: ["Masuk atau daftar sebagai klien", "Bagian ini termasuk paket <b>Pengukuran Lengkap</b> (Rp50.000, atau gratis atas persetujuan admin). Daftar sebagai klien, ajukan akses, lalu buka kembali halaman ini.", "Daftar / masuk"],
     profil: ["Lengkapi profil klien", "Lengkapi profil Anda, lalu ajukan akses Pengukuran Lengkap.", "Lengkapi profil"],
     belum: ["Ajukan akses Pengukuran Lengkap", "Bagian ini termasuk paket <b>Pengukuran Lengkap</b>. Ajukan akses; admin memutuskan gratis atau Rp50.000.", "Ajukan akses"],
