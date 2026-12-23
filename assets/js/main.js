@@ -164,7 +164,7 @@
           <a class="ft-ueu" href="https://www.esaunggul.ac.id" target="_blank" rel="noopener"><img src="assets/img/logo-esaunggul.png" alt="Universitas Esa Unggul" width="170" height="96"></a>
         </div>
         <nav class="ft-kolom" aria-label="Tautan situs">
-          ${KOLOM.map(([h, L]) => `<div><h4>${h}</h4><ul>${L.map(([u, t, x]) => `<li><a href="${u}" ${x || ""}>${t}</a></li>`).join("")}</ul></div>`).join("")}
+          ${KOLOM.map(([h, L]) => `<div><h2>${h}</h2><ul>${L.map(([u, t, x]) => `<li><a href="${u}" ${x || ""}>${t}</a></li>`).join("")}</ul></div>`).join("")}
         </nav>
         <div class="ft-kontak">
           ${KONTAK.map(([u, l, t, x]) => `<a href="${u}" ${x}><small>${l}</small><span>${t}</span></a>`).join("")}

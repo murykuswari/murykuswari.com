@@ -2,7 +2,7 @@
 :root :is(.site-header,.site-footer,.fab,.toast,.measure,.mksettings) {
   --ink: #0b1e33;
   --ink-2: #39506a;
-  --muted: #6a7f96;
+  --muted: #50667d;
   --line: #dde7f1;
   --bg: #f5f9fd;
   --surface: #ffffff;
@@ -55,7 +55,7 @@
   width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
   background: linear-gradient(135deg, var(--navy), var(--blue)); color: #fff; font-family: var(--serif); font-size: 1.05rem;
 }
-:is(.site-header,.site-footer) .brand small { display: block; font-weight: 500; font-size: .72rem; color: var(--muted); letter-spacing: .02em; }
+:is(.site-header,.site-footer) .brand small { display: block; font-weight: 500; font-size: .82rem; color: var(--muted); letter-spacing: .02em; }
 :is(.site-header,.site-footer) .nav { margin-left: auto; display: flex; gap: 4px; align-items: center; }
 :is(.site-header,.site-footer) .nav a {
   text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: .93rem;
@@ -106,11 +106,11 @@
 .ft-ueu { justify-self: end; background: #fff; border-radius: 14px; padding: 8px 14px; line-height: 0; }
 .ft-ueu img { width: 150px; height: auto; }
 .ft-kolom, .ft-kontak { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 32px; border-top: 1px solid rgba(255,255,255,.14); padding: 32px 0; }
-.ft-kolom h4 { margin: 0 0 12px; color: #ffb59c; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+.ft-kolom h2 { margin: 0 0 12px; color: #ffb59c; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
 .ft-kolom ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: .93rem; line-height: 1.4; }
 .ft-kolom li { margin: 0; } .ft-kolom li a { display: block; padding: 6px 0; }
 .ft-kontak { padding: 24px 0; } .ft-kontak a { min-width: 0; line-height: 1.4; }
-.ft-kontak small { display: block; color: #9fb3c8; font-size: .78rem; } .ft-kontak span { font-weight: 600; font-size: .93rem; overflow-wrap: anywhere; }
+.ft-kontak small { display: block; color: #9fb3c8; font-size: .82rem; } .ft-kontak span { font-weight: 600; font-size: .93rem; overflow-wrap: anywhere; }
 .ft-bawah { border-top: 1px solid rgba(255,255,255,.14); padding-top: 20px; font-size: .82rem; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
 @media (max-width: 900px) {
   .ft-atas { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 22px; } .ft-ueu { justify-self: center; }
@@ -130,7 +130,7 @@
 }
 .fab svg { width: 28px; height: 28px; }
 .fab:hover { color: #fff; transform: scale(1.05); }
-:is(.site-header,.site-footer) .brand small, .ft-kolom h4 {
+:is(.site-header,.site-footer) .brand small, .ft-kolom h2 {
   font-family: var(--mono);
 }
 :is(.site-header,.site-footer) .brand { font-weight: 700; }
@@ -152,7 +152,7 @@
 :is(.site-header,.site-footer) .brand-logo { width: 40px; height: 40px; flex: none; }
 :is(.site-header,.site-footer) .brand { gap: 11px; }
 :is(.site-header,.site-footer) .brand > span { font-size: 1.1rem; font-weight: 700; line-height: 1.2; letter-spacing: -.012em; }
-:is(.site-header,.site-footer) .brand small { font-family: var(--font); font-size: .78rem; font-weight: 400; letter-spacing: 0; line-height: 1.25; margin-top: 1px; white-space: nowrap; }
+:is(.site-header,.site-footer) .brand small { font-family: var(--font); font-size: .82rem; font-weight: 400; letter-spacing: 0; line-height: 1.25; margin-top: 1px; white-space: nowrap; }
 :is(.site-header,.site-footer) .nav-akun { position: relative; flex: none; margin-left: 4px; }
 :is(.site-header,.site-footer) .nav-akun summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px;
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; font-size: .875rem; white-space: nowrap; }
@@ -162,9 +162,9 @@
 .nav-akun-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 290px; z-index: 60; padding: 8px; border-radius: 14px;
   background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); display: grid; gap: 2px; }
 :is(.site-header,.site-footer) .nav .nav-akun-menu a { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; white-space: normal; font-size: .9rem; }
-.nav-akun-menu a small { color: var(--muted); font-size: .76rem; font-weight: 400; line-height: 1.35; }
+.nav-akun-menu a small { color: var(--muted); font-size: .82rem; font-weight: 400; line-height: 1.35; }
 .nav-akun-menu a:hover { background: var(--surface-2); }
-:is(.site-header,.site-footer) .nav-akun-who { margin: 2px 12px 6px; font-size: .78rem; color: var(--muted); line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+:is(.site-header,.site-footer) .nav-akun-who { margin: 2px 12px 6px; font-size: .82rem; color: var(--muted); line-height: 1.4; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 @media (max-width: 1180px) {
   :is(.site-header,.site-footer) .nav-akun { margin: 8px 0 0; }
   :is(.site-header,.site-footer) .nav-akun summary { justify-content: center; font-size: 1rem; padding: 12px 14px; }
