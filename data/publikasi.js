@@ -50,9 +50,9 @@ window.PUBLIKASI = [
   [2022, "jurnal", "Hubungan Asupan Zat Gizi Makro dan Mikro (Zat Besi, Asam Folat, Vitamin B12) dengan Kadar Hemoglobin Atlet Futsal Putri", "E Kurniasih, M Kuswari, R Nuzrina", "Jurnal Gizi dan Kesehatan Manusia 2(1): 28–35", 36],
   [2022, "jurnal", "Faktor determinan status hidrasi atlet bela diri di pusat pelatihan olahraga pelajar", "KM Permatasari, M Kuswari, N Gifari, L Sitoayu, E Mulyani", "Sport and Nutrition Journal 4(2): 31–42", 7],
   [2022, "jurnal", "Pengaruh edukasi gizi \"EMPIRE\" terhadap kualitas diet dan aktivitas fisik pada wanita dengan gizi lebih", "KC Palupi, A Anggraini, M Sa'pang, M Kuswari", "Journal of Nutrition College 11(1): 62–73", 31],
-  [2022, "jurnal", "Effect of tele-exercise versus combination of tele-exercise with tele-counselling on obese office employee's weight loss", "M Kuswari, R Rimbawan, H Hardinsyah, M Dewi, N Gifari", "ARGIPA (Arsip Gizi dan Pangan) 6(2): 131–139", 6, "https://doi.org/10.22236/argipa.v6i2.7710"],
 
   // ===== 2021 =====
+  [2021, "jurnal", "Effect of tele-exercise versus combination of tele-exercise with tele-counselling on obese office employee's weight loss", "M Kuswari, R Rimbawan, H Hardinsyah, M Dewi, N Gifari", "ARGIPA (Arsip Gizi dan Pangan) 6(2): 131–139", 6, "https://doi.org/10.22236/argipa.v6i2.7710"],
   [2021, "buku", "Buku Pintar Gizi bagi Atlet", "M Kuswari, N Gifari, ID Deandra, HFA Ratibi, E Prihastono, T Yumeida, et al.", "Kementerian Kesehatan RI", 0],
   [2021, "buku", "Pedoman Pendampingan Gizi pada Atlet", "M Kuswari, N Gifari, ID Deandra, HFA Ratibi, E Prihastono, T Yumeida, et al.", "Kementerian Kesehatan RI, 87 hlm.", 0],
   [2021, "abdimas", "Pendampingan Gizi Atlet Taekwondo Indonesia untuk Pra-Kualifikasi Olimpiade 2020", "M Kuswari, N Gifari, FJ Taufik, A Febriani, A Himarwan", "Seminar Nasional & Call for Papers Penelitian dan Pengabdian Masyarakat 1(01)", 1],
