@@ -102,5 +102,5 @@ function peak(p,W){
   const y=curve(p,W,true),B=build(base),z=curve(base,B,false),R=W.flatMap(w=>w.c.filter(c=>c.pr==='A')).map(c=>({c,i:diff(W[0].d,c.d)})),last=R[R.length-1].i;
   const lo=Math.min(...z.slice(0,last+1)),hi=Math.max(...R.map(r=>z[r.i])),ix=v=>clamp((v-lo)/((hi-lo)||1)*100,0,115);
   const races=R.map((r,k)=>{const from=Math.max(k?R[k-1].i+1:0,r.i-56);let j=from;for(let i=from;i<=r.i;i++)if(y[i]>y[j])j=i;return{c:r.c,ix:Math.round(ix(y[r.i])),best:add(W[0].d,j),lag:r.i-j,over:Math.round(ix(y[j])-ix(y[r.i]))}});
-  return{week:W.map((w,i)=>{const c=w.c.find(c=>c.pr==='A');return ix(y[c?diff(W[0].d,c.d):Math.min(y.length-1,i*7+6)])}),races,day:y.map(ix)}}
+  return{week:W.map((w,i)=>{const c=w.c.find(c=>c.pr==='A');return ix(y[c?diff(W[0].d,c.d):Math.min(y.length-1,i*7+6)])}),races,day:y.map(ix),sk:(hi-lo)||1}}
 const mesos=W=>{const o=[];W.forEach(w=>{(o[w.me]=o[w.me]||{ph:w.ph,mac:w.mac,w:[]}).w.push(w)});return o.map((m,i)=>{const st=[...new Set(m.w.map(w=>w.st))];return Object.assign(m,{n:i+1,st,name:m.ph==='TAP'?'Taper dan puncak':m.ph==='TRA'?'Transisi':st.map(s=>ST[s][0]).join(' ke ').replace(/ ke K/,' ke k')})})};

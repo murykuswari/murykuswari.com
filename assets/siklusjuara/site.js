@@ -9,6 +9,7 @@ addEventListener('hashchange',()=>route());
 const mini1=(d,level)=>normP({sport:'lari',level,start:today(),comps:[{d,n:'',pr:'A'}],hours:LV[level][1],days:5});
 const normP=o=>Object.assign({focus:'penuh',goal:'max',ratio:3,taperW:0,cut:50,transW:2,model:'und',weeks:{},adj:[],logs:{},lifts:[],season:''},o);
 function siteInit(){
+  rtSite();
   /* perencana di halaman depan */
   const hd=$('hd');if(!hd.value)hd.value=add(today(),168);hd.min=add(today(),7);hd.max=add(today(),420);
   const plan=()=>{const d=hd.value,n=okDate(d)?diff(today(),d):0;if(n<7||n>420){$('hp').textContent=n>420?'Pilih tanggal dalam 60 minggu ke depan.':'Pilih tanggal paling cepat minggu depan.';$('hgo').disabled=true;return}$('hgo').disabled=false;const w=build(mini1(d,$('hl').value)).filter(x=>x.d<=d),s=[];w.forEach(x=>{const l=s[s.length-1];if(l&&l.ph===x.ph)l.n++;else s.push({ph:x.ph,n:1})});$('htr').innerHTML=track(s.map(x=>({ph:x.ph,v:x.n/w.length})),.012,String(n),'hari ke lomba');{const q=mini1(d,$('hl').value),D=w.flatMap(x=>days(q,x)),B=D.flat();$('hk').innerHTML=[[D.filter(b=>b.length).length,'hari latihan'],[B.length,'sesi'],[B.reduce((a,b)=>a+b.it.length,0),'item tersusun']].map(k=>`<div><b>${k[0].toLocaleString('id-ID')}</b><span>${k[1]}</span></div>`).join('')}$('hp').textContent=`${w.length} minggu: `+s.map(x=>PH[x.ph][0].toLowerCase()+' '+x.n).join(', ')+'.'};
