@@ -1,0 +1,21 @@
+#site .fkj{display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:space-between}
+#site .fuk{display:inline-flex;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);border-radius:99px;padding:4px}#site .fuk button{border:0;background:none;box-shadow:none;border-radius:99px;min-height:40px;padding:8px 18px;font:600 15px Outfit,sans-serif;color:inherit;cursor:pointer}#site .fuk button[aria-pressed=true]{background:#f05828;color:#2b0d00}
+#site .fkh{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 0 34px;scrollbar-width:none;margin-inline:calc(50% - 50vw);padding-inline:max(20px,calc(50vw - 590px));scroll-padding-inline:max(20px,calc(50vw - 590px))}#site .fkh::-webkit-scrollbar{display:none}
+#site .fkh .fk{flex:0 0 min(320px,84vw);scroll-snap-align:start}
+#site .fkg{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));margin-top:26px}
+#site .fk{border-radius:30px;padding:24px 22px 22px;display:flex;flex-direction:column;box-shadow:0 20px 44px -28px #00213acc;min-width:0}#site .fk[hidden]{display:none}
+#site .fk.w-b{background:radial-gradient(circle at 100% 0,#f05828a8,transparent 46%),linear-gradient(160deg,#00213a,#003a63 50%,#0063a6);color:#fff}#site .fk.w-o{background:linear-gradient(160deg,#ffb27a,#f98245 50%,#ee5524);color:#2b0d00}#site .fk.w-m{background:linear-gradient(160deg,#f3f9fe,#dcedf9 50%,#b9daf1);color:#06233d}
+#site .fk p{margin:0;font-size:16px;line-height:1.45;color:inherit}#site .fk .fke{font-weight:700;font-size:15px}#site .fk.w-b .fke{color:#ffc3a6}#site .fk.w-m .fke{color:#9c3208}
+#site .fk .fka{font-size:72px;font-weight:800;line-height:1;letter-spacing:-.03em;margin:10px 0 6px;white-space:nowrap}#site .fk .fka.pj{font-size:46px;margin-top:16px}
+#site .fk h3{font-size:21px;line-height:1.2;margin:0;color:inherit;text-wrap:balance}#site .fk canvas{width:100%;display:block;margin:20px 0 18px}
+#site .fk .fks{font-weight:600;border-radius:18px;padding:12px 14px;margin:14px 0 12px}#site .fk.w-b .fks{background:#ffffff1c}#site .fk.w-o .fks{background:#ffffff47}#site .fk.w-m .fks{background:#ffffffa8}
+#site .fk .fkr{font-size:14px;margin:auto 0 14px}#site .fk a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+#site .fkb{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:12px 22px;border:0;border-radius:99px;font:700 16px Outfit,sans-serif;cursor:pointer;background:#fff;color:#06233d}#site .fkb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#site .fk.w-o .fkb{background:#2b0d00;color:#fff}#site .fk.w-m .fkb{background:#003a63;color:#fff}#site .fkb:focus-visible,#site .fuk button:focus-visible,#site .fkf button:focus-visible{outline:3px solid #f7893f;outline-offset:3px}#site .fkb:disabled{opacity:.75}
+#site .fpb{margin-top:22px}#site .fpb .fkb{background:#003a63;color:#fff}#site .top .fpb .fkb,#site .bd .fpb .fkb{background:#fff;color:#06233d}
+#site .fkf{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}#site .fkf button{border:0;border-radius:99px;min-height:44px;padding:9px 18px;font:600 15px Outfit,sans-serif;background:var(--soft2);color:inherit;cursor:pointer}#site .fkf button[aria-pressed=true]{background:#003a63;color:#fff}
+#site .fkn{display:flex;gap:12px;align-items:center;flex-wrap:wrap}#site .fkn .fpn{border:0;padding:0;line-height:1;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--soft);font-size:20px;color:inherit;cursor:pointer}
+#site .plan .fkb{background:#ffffff24;color:#fff;margin-left:10px}
+#fkn{position:fixed;z-index:9999;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:460px;margin:auto;background:#06233d;color:#fff;border:1px solid #ffffff40;border-radius:20px;padding:15px 20px;font:500 16px/1.4 Outfit,sans-serif;box-shadow:0 18px 40px #0007}#fkn[hidden]{display:none}
+#site .plan .fkb{vertical-align:middle}@media(max-width:480px){#site .plan .fkb{margin:10px 0 0 8px;padding-inline:18px}#site .plan #hgo+.fkb{min-height:46px}}@media(max-width:360px){#site .plan .fkb{margin-left:0}}
+@media(max-width:700px){#pg-beranda .jbr>p:first-of-type{display:none}}
+@media(min-width:900px){#site .fkh .fk{flex-basis:350px}}

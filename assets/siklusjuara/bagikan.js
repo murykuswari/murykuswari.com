@@ -45,5 +45,5 @@ function shCard(cv,s,im){const [,w,h]=SHF[s.f],c=cv.getContext('2d'),st=s.f==='s
 const shName=()=>`${SHK[sh().k]}-${(sh().k==='tim'?PR().name:orang().name||P()?.name||'atlet').replace(/[^\p{L}\d _-]/gu,'').trim().replace(/ +/g,'-')}.png`.replace(/ /g,'-');
 const copyT=async(t,m)=>{try{await navigator.clipboard.writeText(t);note(m)}catch(e){note('Teks belum tersalin. Coba lagi.')}};
 const ACT4={bagi(v,b){V.sh={...(V.sh||{}),k:v,d:b?.dataset?.d||V.sh?.d};V.view='bagikan';render();top0()},shk(v){sh().k=v;render()},shf(v){sh().f=v;render()},shdl(){shBlob?dlSave(shName(),shBlob):note('Kartu masih disiapkan.')},shtx(){copyT(shText(sh()),'Teks disalin. Tempel di unggahan Anda.')},
- async shgo(){if(!shBlob)return;const f=new File([shBlob],shName(),{type:'image/png'}),t=shText(sh());try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],text:t});return}}catch(e){if(e?.name==='AbortError')return}await dlSave(shName(),shBlob);await copyT(t,'Kartu diunduh dan teksnya disalin. Tinggal diunggah.')}};
+ async shgo(){if(!shBlob)return;const f=new File([shBlob],shName(),{type:'image/png'}),t=shText(sh());await kirimGambar(f,t,note)}};
 const CHG4={shwk(t){sh().w=t.value;t.blur();render()},shd(t){sh().d=t.value;t.blur();render()},sht(t){sh()[t.dataset.f]=t.checked;shPaint()}};
