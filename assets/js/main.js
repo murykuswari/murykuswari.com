@@ -287,6 +287,12 @@
     </div>`;
   }
 
+  // Tombol bagikan satu ketukan; gambarnya dibuat oleh assets/js/bagi.js.
+  function bagiHtml(kunci, en, ringkas) {
+    const ik = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>';
+    return `<button type="button" class="btn btn-primary btn-sm btn-bagi" aria-label="${en ? "Share to Story" : "Bagikan ke Story"}" data-bagi="${esc(kunci)}">${ik}<span>${ringkas ? "Story" : en ? "Share to Story" : "Bagikan ke Story"}</span></button><button type="button" class="btn btn-ghost btn-sm btn-bagi" data-bagi="${esc(kunci)}" data-u="feed" aria-label="${en ? "Share to feed" : "Bagikan ke feed"}"><span>Feed</span></button>`;
+  }
+
   function cardHtml(k, opts) {
     opts = opts || {};
     const meta = `<div class="act-meta">
@@ -303,6 +309,7 @@
         ${opts.short ? "" : `<p class="desc">${esc(k.deskripsi || "")}</p>`}
         <div class="act-actions">
           ${opts.short ? `<a class="btn btn-ghost btn-sm" href="kegiatan.html#${esc(k.id)}">Selengkapnya</a>` : ""}
+          ${!opts.short ? bagiHtml("kegiatan:" + k.id) : ""}
           ${!opts.short ? `<button class="btn btn-ghost btn-sm" data-share-event="${esc(k.id)}">Salin tautan</button>` : ""}
           ${k.dokumentasi ? `<a class="btn btn-ghost btn-sm" href="${esc(k.dokumentasi)}" target="_blank" rel="noopener">${ICON.link} Dokumentasi</a>` : ""}
         </div>
@@ -401,6 +408,7 @@
             <small>${esc(b.penerbit)}</small>
           </span>
         </button>
+        <div class="bagi">${bagiHtml("buku:" + b.judul, false, true)}</div>
       </article>`).join("");
   }
   function bookModal(b) {
@@ -416,6 +424,7 @@
           ${b.unduh
             ? `<a class="btn btn-primary" href="unduhan.html?item=${esc(b.unduh)}">Unduh dengan verifikasi email</a>`
             : `<p class="mk-note">Buku ini ditampilkan sebagai referensi dan tidak tersedia untuk diunduh.</p>`}
+          <div class="bagi">${bagiHtml("buku:" + b.judul)}</div>
         </div>
       </div>`, "Sinopsis " + b.judul);
   }
@@ -429,7 +438,7 @@
   document.addEventListener("contextmenu", (e) => { if (e.target.closest(".shelf-cover")) e.preventDefault(); });
   document.addEventListener("dragstart", (e) => { if (e.target.closest(".shelf-cover")) e.preventDefault(); });
 
-  window.MK = { GRATIS, ICON, esc, modal, bookModal, fmtTanggal, imgSrc, cardHtml, shelfHtml, loadKegiatan, bindCopyCaption, fullCaption, hashtagText, copyText, toast, waLink, parseCSV, revealOnScroll, BULAN };
+  window.MK = { GRATIS, bagiHtml, ICON, esc, modal, bookModal, fmtTanggal, imgSrc, cardHtml, shelfHtml, loadKegiatan, bindCopyCaption, fullCaption, hashtagText, copyText, toast, waLink, parseCSV, revealOnScroll, BULAN };
 
   document.addEventListener("DOMContentLoaded", () => {
     renderHeader();
@@ -442,6 +451,8 @@
     }
     document.querySelectorAll("[data-cv]").forEach((a) => { a.href = S.cv; a.setAttribute("download", ""); });
     revealOnScroll();
+    // Mesin gambar bagikan hanya dimuat di halaman yang membutuhkannya.
+    if (window.KEGIATAN || window.BUKU || window.BERITA || document.querySelector("main.ten, main.mk")) { const s = document.createElement("script"); s.src = "assets/js/bagi.js?v=1"; document.body.append(s); }
   });
 })();
 

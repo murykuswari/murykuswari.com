@@ -1930,3 +1930,13 @@ h2.wrap { margin-top: 64px; margin-bottom: 18px; font-size: clamp(1.7rem, 3vw, 2
 .news-src, .roles .yr, .y:not(.book-cover .y), .chip { color: var(--orange-text); } .chip { color: var(--ink-2); } .chip.blue { color: var(--blue-text); } .chip.orange { color: var(--orange-text); }
 .pj p, .pj-desc, #out p, .pub-list p, .adi p, .panel p { max-width: 78ch; }
 .rak { margin-bottom: 8px; } .wrap > h2 + p { margin-top: 10px; }
+
+/* Tombol bagikan satu ketukan */
+.btn-bagi { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; }
+.btn-bagi:disabled { opacity: .7; }
+.bagi { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
+.bagi.atas .btn-ghost { color: inherit; border-color: currentColor; background: transparent; }
+.shelf-item .bagi { margin: 0; } .shelf-item .btn-bagi { padding-inline: 13px; }
+.ten .bagi { margin: 14px 0 6px; } .ten nav .bagi { margin: 0; } .ten .btn-ghost { color: #083458; border-color: #9fc3d8; background: transparent; }
+.bagi-bungkus { display: flex; flex-direction: column; min-width: 0; } .bagi-bungkus > a { flex: 1; } .bagi-bungkus:has(> a[hidden]) { display: none; } .bagi-bungkus .bagi { margin-top: 12px; }
+@media print { .bagi, .btn-bagi { display: none !important; } }

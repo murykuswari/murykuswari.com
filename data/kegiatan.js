@@ -10,6 +10,7 @@
  *  kategori     : Internasional | Narasumber | Media | Pendampingan Atlet | Pengabdian | Mengajar | Penghargaan
  *  peran        : peran Dr. Mury dalam kegiatan
  *  foto         : path lokal (assets/img/kegiatan/...) ATAU link/ID file Google Drive yang dibagikan publik
+ *  fotoBagikan  : (opsional) isi false bila foto berupa sertifikat, poster, atau slide, agar tidak dipakai di gambar Story
  *  dokumentasi  : (opsional) link folder/file dokumentasi yang bisa diakses publik
  */
 window.KEGIATAN = [
@@ -82,6 +83,7 @@ window.KEGIATAN = [
     caption: "Puasa bukan alasan berhenti bergerak. 🌙\n\nDi program Arah Angin TVRI, kita membahas cara tetap bugar selama Ramadhan: kapan waktu terbaik berolahraga, seberapa berat latihannya, dan apa yang perlu ada di piring saat sahur dan berbuka.\n\nRingkasnya: olahraga ringan–sedang menjelang berbuka atau setelah tarawih, sahur dengan karbohidrat kompleks dan protein, serta cukupi cairan secara bertahap dari berbuka sampai sahur.\n\nSelamat menjalankan ibadah, tetap sehat dan bugar!",
     hashtag: ["FitSaatBerpuasa", "SehatRamadhan", "TVRI", "GiziOlahraga", "MuryKuswari"],
     foto: "assets/img/kegiatan/2024-olahraga-puasa.jpg",
+    fotoBagikan: false,
     fotoKeterangan: "Materi \"Strategi Berolahraga di Bulan Ramadan\" dan buku Fit Saat Berpuasa",
     dokumentasi: ""
   },
@@ -142,6 +144,7 @@ window.KEGIATAN = [
     caption: "Satu-satunya dari Indonesia, berbicara di titik terendah bumi. 🇮🇩🇯🇴\n\nDi 3rd International Dead Sea Conference, University of Jordan, saya berbagi bagaimana periodisasi gizi membantu atlet elite Indonesia, dari taekwondo Pelatnas sampai petinju juara dunia, mencapai berat tanding dan performa puncak tepat waktu.\n\nYang paling berkesan: diskusi lanjutan dengan Komite Olimpiade Yordania tentang persiapan atlet mereka menuju Paris 2024. Ilmu gizi olahraga Indonesia ternyata punya tempat di panggung dunia.\n\nShukran, Jordan!",
     hashtag: ["NutritionPeriodization", "SportsNutrition", "UniversityOfJordan", "EsaUnggulGoGlobal", "MuryKuswari"],
     foto: "assets/img/kegiatan/2024-jordan.jpg",
+    fotoBagikan: false,
     fotoKeterangan: "Certificate of Speaker, University of Jordan",
     dokumentasi: "https://drive.google.com/file/d/1TRP6NAfNAr-VsvTwUg3j0QOLsMMJ_5xC/view"
   },
@@ -157,6 +160,7 @@ window.KEGIATAN = [
     caption: "Apa yang dimakan juara sebelum naik ring? 🥊🥋\n\nDi ICANS 2023 Singapura, saya membagikan pelajaran dari lapangan saat mendampingi atlet taekwondo nasional dan petinju juara dunia asal Indonesia: membuat berat badan tanpa kehilangan tenaga, mengatur waktu makan di hari pertandingan, dan memantau pemulihan dengan data.\n\nBaru pertama kali dalam karier mereka, para petarung kami tetap bisa sarapan sebelum timbang badan. Sains yang diterapkan dengan tepat memang mengubah permainan.",
     hashtag: ["ICANS2023", "PeakPerformance", "GiziAtlet", "Taekwondo", "MuryKuswari"],
     foto: "assets/img/kegiatan/2023-icans-singapura.jpg",
+    fotoBagikan: false,
     dokumentasi: ""
   },
   {
@@ -186,6 +190,7 @@ window.KEGIATAN = [
     caption: "Inovasi olahraga tidak selalu lahir di stadion. Kadang ia lahir dari pertanyaan sederhana: bagaimana orang sibuk tetap bisa bugar? 💡\n\nAlhamdulillah, INAFITGO meraih Juara II Kompetisi Nasional Inovasi dan Teknologi Terapan 2021 bidang Olahraga Rekreasi dari Kemenpora RI. Terima kasih kepada tim dan semua pihak yang mendukung.\n\nPenghargaan ini menjadi pengingat bahwa riset harus turun ke masyarakat dan memberi manfaat nyata.",
     hashtag: ["Kemenpora", "InovasiOlahraga", "OlahragaRekreasi", "INAFITGO", "MuryKuswari"],
     foto: "assets/img/kegiatan/2021-inovasi-kemenpora.jpg",
+    fotoBagikan: false,
     fotoKeterangan: "Piagam Penghargaan Kemenpora RI",
     dokumentasi: ""
   },
@@ -201,6 +206,7 @@ window.KEGIATAN = [
     caption: "Saat pandemi menutup pusat kebugaran, kami membawa latihan ke layar ponsel pekerja. 📱💪\n\nRiset tele-exercise 6 minggu pada karyawan dengan obesitas ini meraih Best Oral Presentation (3rd Place) di SPIRIT International Conference 2021. Hasilnya menunjukkan latihan terpandu daring mampu memperbaiki komposisi tubuh dan kebugaran, bahkan di masa paling sulit.\n\nKeterbatasan sering kali justru melahirkan cara baru.",
     hashtag: ["TeleExercise", "BestOralPresentation", "RisetGizi", "IPBUniversity", "MuryKuswari"],
     foto: "assets/img/kegiatan/2021-best-oral.jpg",
+    fotoBagikan: false,
     fotoKeterangan: "Certificate of Completion, Best Oral Presentation 3rd Place",
     dokumentasi: ""
   }
