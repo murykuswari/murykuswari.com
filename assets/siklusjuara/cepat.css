@@ -1,0 +1,15 @@
+:is(#app,.dsb) .cq{display:grid;gap:30px;padding:24px 20px;grid-template-columns:minmax(0,1fr)}
+:is(#app,.dsb) .cq h3{display:flex;gap:12px;align-items:center;margin:0 0 12px;font-size:19px;line-height:1.25}
+:is(#app,.dsb) .cq h3 i,:is(#app,.dsb) .ml7 li i{font-style:normal;font-weight:700;font-size:15px;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft2)}
+:is(#app,.dsb) .cq .chips{margin:0}:is(#app,.dsb) .cq .chips+label{margin-top:12px;display:block;max-width:320px}:is(#app,.dsb) .cq p+.chips{margin-top:10px}
+:is(#app,.dsb) .cq .chips button{min-height:46px}:is(#app,.dsb) .cq .role{margin:0}:is(#app,.dsb) .cq .dys{margin:0;grid-template-columns:repeat(6,minmax(0,1fr));max-width:460px}:is(#app,.dsb) .cq .dys button:not([aria-pressed=true]),:is(#app,.dsb) .cq .role button:not([aria-pressed=true]){background:var(--soft2)}
+:is(#app,.dsb) .cq select{width:100%;max-width:420px;min-height:52px}
+:is(#app,.dsb) .cq .s{margin:12px 0 0}:is(#app,.dsb) .cqr{border-top:1px solid var(--line);padding-top:22px}:is(#app,.dsb) .cqr p{margin:0 0 14px}:is(#app,.dsb) .cqr .big{width:100%;max-width:420px}
+:is(#app,.dsb) .tx_{background:none;border:0;box-shadow:none;padding:6px 0;min-height:0;font:inherit;font-weight:600;text-decoration:underline;color:inherit}
+:is(#app,.dsb) .sp7{border:2px solid var(--bar);margin-top:14px}:is(#app,.dsb) .sp7 h2,:is(#app,.dsb) .ml7 h2{margin:8px 0 6px}
+:is(#app,.dsb) .ml7 ol{list-style:none;padding:0;margin:14px 0;display:grid;gap:10px}:is(#app,.dsb) .ml7 li{display:flex;gap:12px;align-items:center;color:var(--mute)}:is(#app,.dsb) .ml7 li.k{color:inherit;font-weight:700}:is(#app,.dsb) .ml7 li.k i{background:var(--or);color:#2b0d00}
+:is(#app,.dsb) .today .kd7{margin-top:16px;padding-top:14px;border-top:1px solid #2b0d0040}:is(#app,.dsb) .aks details{margin-top:12px}
+:is(#app,.dsb) .hero+.sp7{position:relative;margin-top:-44px}:is(#app,.dsb) .sp7~.today{margin-top:14px}
+:is(#app,.dsb) .today .kd7 .fcs button,:is(#app,.dsb) .today .kd7 .fcs button:hover{background:#ffffffd9;color:#2b0d00}
+@media(min-width:760px){:is(#app,.dsb) .hero+.sp7{margin-top:14px}}
+:is(#app,.dsb) .aks summary{cursor:pointer;padding:12px 0;text-decoration:underline;text-underline-offset:4px}
