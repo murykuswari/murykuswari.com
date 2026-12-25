@@ -115,6 +115,7 @@
   }else if(data.status==='Diajukan'){
    box.append(node('p','Sampaikan nomor pesanan ini kepada admin untuk meminta instruksi pembayaran Rp99.000. Akses aktif setelah admin mengonfirmasi dana masuk.'),node('strong',data.order),link('mailto:mury@esaunggul.ac.id?subject='+encodeURIComponent('Academy Premium '+data.order)+'&body='+encodeURIComponent('Mohon petunjuk pembayaran akses 30 hari Academy Premium Rp99.000 untuk pesanan '+data.order+'. Terima kasih.'),'Minta instruksi melalui email'));
   }else if(data.status==='Ditinjau')box.append(link('kontak.html','Hubungi pengelola'));
+  else if(!window.SITE?.academy)box.append(node('p','Academy sedang disiapkan, jadi pendaftaran baru ditutup sementara. Sambil menunggu, kalkulator gizi atlet dan periodisasi bisa dipakai gratis.'),link('kalkulator.html','Coba kalkulator'));
   else{
    const f=node('form','');f.className='assess8';
    const l=node('label','Nama lengkap pada sertifikat'),n=node('input','');n.required=true;n.minLength=2;n.maxLength=69;n.value=data.name||'';l.append(n);

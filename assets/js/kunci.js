@@ -67,7 +67,7 @@
     return `<div class="wrap"><div class="card uk-gerbang uk-kunci">
       <span class="uk-tier-h">${akunSaja ? "🔑 Khusus anggota (gratis)" : "🔒 Paket Pengukuran Lengkap"}</span>
       <h2 class="uk-g-h">${p[0]}</h2><p>${p[1]}</p>
-      <div class="uk-aksi"><a class="btn btn-primary" href="${href}">${p[2]}</a>${akunSaja ? "" : '<a class="btn btn-ghost" href="pengukuran.html">Tentang Pengukuran Lengkap</a><a class="btn btn-ghost" href="gizi.html">Kalkulator dasar gratis</a>'}</div>
+      <div class="uk-aksi"><a class="btn btn-primary" href="${href}">${p[2]}</a>${akunSaja ? '<a class="btn btn-ghost" href="kalkulator.html">Coba versi cepat tanpa daftar</a>' : '<a class="btn btn-ghost" href="pengukuran.html">Tentang Pengukuran Lengkap</a><a class="btn btn-ghost" href="gizi.html">Kalkulator dasar gratis</a>'}</div>
     </div></div>`;
   }
 

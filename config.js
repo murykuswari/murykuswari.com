@@ -58,6 +58,10 @@ window.SITE = {
   // Server memakai tanggal yang sama: const GRATIS di apps-script/SiklusJuara.gs. Ubah keduanya bersamaan.
   gratis: { mulai: "2026-12-23", sampai: "2027-01-22" },
 
+  // Academy disimpan dulu. Ubah menjadi true untuk menampilkan lagi menu, tautan, dan bagian Academy di seluruh situs.
+  // Saat false, halamannya tetap bisa dibuka lewat tautan langsung, diberi keterangan, dan tidak diindeks mesin pencari.
+  academy: false,
+
   // Statistik Google Scholar (perbarui berkala, mis. tiap semester).
   scholarStats: { sitasi: 1112, hIndex: 17, i10: 30, karya: 122, diperbarui: "November 2026" }
 };

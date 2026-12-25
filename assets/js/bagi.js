@@ -39,6 +39,7 @@
     if (j === "kegiatan") { const l = await MK.loadKegiatan(), x = l.find((q) => q.id === v); return x && isiKegiatan(x); }
     if (j === "buku") { const x = (window.BUKU || []).find((q) => q.judul === v); return x && isiBuku(x); }
     if (j === "berita") { const x = (window.BERITA || []).find((q) => q.url === v); return x && isiBerita(x); }
+    if (j === "kalk") return (window.BAGI_TAMBAH || {})[v];
     if (j === "ini") return isiHalaman(document, location.pathname.endsWith("/") ? "index.html" : location.pathname);
     if (j === "halaman") return simpanH[v] || (simpanH[v] = await fetch(v).then((r) => { if (!r.ok) throw Error("halaman"); return r.text(); }).then((t) => isiHalaman(new DOMParser().parseFromString(t, "text/html"), v)));
   };
@@ -64,7 +65,7 @@
         if (d.sub && st) tk(d.sub, 36 * k, 600, T.s, 1.2, 14 * k, 2);
         if (st) { const o = d.oleh.split("\n"); tk(o[0], 32 * k, 600, T.s, 1.25, 4 * k, 2); tk(o[1], 32 * k, 500, T.s, 1.25, 30 * k, 1); }
       } else {
-        if (d.tgl && !foto) { let z = (d.tgl.a.length > 5 ? 150 : 230) * k; tk(d.tgl.a, z, 800, T.t, .86, 14 * k); if (d.tgl.b) tk(d.tgl.b, 52 * k, 700, T.l, 1.1, 46 * k); else y += 30 * k; }
+        if (d.tgl && !foto) { let z = (d.tgl.a.length > 7 ? 150 : d.tgl.a.length > 5 ? 165 : 230) * k; tk(d.tgl.a, z, 800, T.t, .86, 14 * k); if (d.tgl.b) tk(d.tgl.b, 52 * k, 700, T.l, 1.1, 46 * k); else y += 30 * k; }
         const pj = d.judul.length; tk(d.judul, (pj > 110 ? 50 : pj > 60 ? 60 : 74) * k, 700, T.t, 1.12, 18 * k, 7);
         if (d.sub) tk(d.sub, 40 * k, 600, T.s, 1.2, 14 * k, 2);
         if (d.tglTeks && (foto || !d.tgl)) tk(d.tglTeks, 36 * k, 600, T.l, 1.2, 10 * k, 1);

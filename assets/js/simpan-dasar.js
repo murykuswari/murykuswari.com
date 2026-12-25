@@ -37,6 +37,16 @@
     document.addEventListener("input", () => setTimeout(segarkan, 50));
     document.addEventListener("change", () => setTimeout(segarkan, 50));
     document.addEventListener("click", () => setTimeout(segarkan, 50));
+    // Data dari kalkulator cepat (kalkulator.js) langsung terisi di sini.
+    try {
+      const q = JSON.parse(sessionStorage.getItem("mk-kalk") || "null");
+      if (q) {
+        sessionStorage.removeItem("mk-kalk");
+        const isi = (i, v) => { const x = document.getElementById(i); if (!x) return; x.value = v; ["input", "change"].forEach((n) => x.dispatchEvent(new Event(n, { bubbles: true }))); };
+        const g = document.querySelector('[data-share-seg="jk"] [data-v="' + (q.jk === "P" ? "P" : "L") + '"]'); if (g) g.click();
+        [["en-cabor", q.cb], ["en-dur", q.dur], ["en-int", q.it], ["en-bb", q.bb], ["en-tb", q.tb], ["en-usia", q.us]].forEach((x) => isi(x[0], x[1]));
+      }
+    } catch (e) { /* abaikan */ }
     segarkan();
     document.getElementById("sd-simpan").addEventListener("click", async (ev) => {
       const b = ev.currentTarget, k = terisi();

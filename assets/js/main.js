@@ -24,14 +24,14 @@
   const KAT_ICON = { Internasional: "globe", Media: "mic", Narasumber: "mic", Pengabdian: "heart", Mengajar: "book", Penghargaan: "trophy", "Pendampingan Atlet": "run" };
 
   const NAV = [
+    ["kalkulator.html", "Kalkulator"],
     ["profil.html", "Profil"],
     ["layanan.html", "Layanan"],
     ["publikasi.html", "Riset"],
     ["insight.html", "Artikel"],
     ["berita.html", "Media"],
-    ["layanan.html#alat", "Alat digital"],
     ["siklus-juara.html", "Siklus Juara"],
-    ["academy.html", "Academy"], ["kontak.html", "Kontak"],
+    ...(S.academy ? [["academy.html", "Academy"]] : []), ["kontak.html", "Kontak"],
     [({"hidrasi-olahraga-laju-keringat.html":"athlete-sweat-rate.html","pusat-belajar.html":"learning.html","durasi-tele-exercise.html":"workplace-tele-exercise.html","layanan.html":"services.html","publikasi.html":"research.html","pembicara.html":"speaking.html"})[location.pathname.split("/").pop()] || "en.html", "EN"]
   ];
 
@@ -44,11 +44,34 @@
   function tampilGratis() {
     if (!GRATIS) return;
     document.querySelectorAll("[data-gratis]").forEach((e) => { e.textContent = e.dataset.gratis.replace("{s}", GRATIS); });
-    if (!["index.html", "layanan.html", "toko.html", "membership.html", "academy.html", "premium.html", "masterclass.html", "pengukuran.html", "pendampingan.html", "gizi.html", "adi.html", "wellness.html", "konsultasi/"].includes(currentPage())) return;
+    if (![...(S.academy ? ["toko.html", "membership.html", "academy.html", "premium.html", "masterclass.html"] : []), "index.html", "kalkulator.html", "layanan.html", "pengukuran.html", "pendampingan.html", "gizi.html", "adi.html", "wellness.html", "konsultasi/"].includes(currentPage())) return;
     const h = document.getElementById("site-header"), d = document.createElement("div"); if (!h) return;
     d.className = "gr-bar no-print"; d.setAttribute("role", "note");
-    d.innerHTML = `<div class="wrap"><p><b>Gratis sampai ${GRATIS}.</b> Semua layanan digital untuk yang terdaftar, kecuali konsultasi langsung dengan ahli.</p>${currentPage() === "konsultasi/" ? "" : '<a href="konsultasi/">Daftar</a>'}</div>`;
+    d.innerHTML = `<div class="wrap"><p><b>Gratis sampai ${GRATIS}.</b> Semua layanan digital untuk yang terdaftar, kecuali konsultasi langsung dengan ahli.</p>${currentPage() === "konsultasi/" ? "" : '<a href="kalkulator.html#akun">Daftar</a>'}</div>`;
     h.after(d);
+  }
+
+  // Academy disimpan (SITE.academy di config.js): bagian bertanda data-academy tampil hanya bila true.
+  function tampilAcademy() {
+    if (S.academy) { document.querySelectorAll("[data-academy]").forEach((e) => { e.hidden = false; }); return; }
+    if (!["academy.html", "premium.html", "masterclass.html", "membership.html", "international-academy.html", "learning.html", "pusat-belajar.html", "institusi.html", "toko.html"].includes(currentPage())) return;
+    const m = document.createElement("meta"); m.name = "robots"; m.content = "noindex"; document.head.append(m);
+    document.querySelectorAll("#paket, a[href*='#paket']").forEach((e) => { e.hidden = true; });
+    const h = document.getElementById("site-header"), d = document.createElement("div"), en = document.documentElement.lang === "en"; if (!h) return;
+    d.className = "gr-bar no-print"; d.setAttribute("role", "note");
+    d.innerHTML = en ? '<div class="wrap"><p><b>The Academy is being prepared.</b> New enrolment is paused. Existing participants can still sign in.</p><a href="kalkulator.html">Try the calculators</a></div>'
+      : '<div class="wrap"><p><b>Academy sedang disiapkan.</b> Pendaftaran baru ditutup sementara. Peserta lama tetap bisa masuk.</p><a href="kalkulator.html">Coba kalkulator</a></div>';
+    h.after(d);
+  }
+
+  // Ajakan mencoba kalkulator di akhir artikel dan newsletter, sesuai topiknya.
+  function ajakKalkulator() {
+    const p = currentPage(), m = document.querySelector("main.ten, main.mk"); if (!m || document.documentElement.lang === "en") return;
+    const art = m.classList.contains("ten") || [...document.querySelectorAll('script[type="application/ld+json"]')].some((s) => /"@type":\s*"Article"/.test(s.textContent)); if (!art) return;
+    const per = /periodisasi\.html|cedera|intensitas|tidur|aktivitas|tele/.test(p), d = document.createElement("div"); d.className = "wrap";
+    d.innerHTML = per ? '<aside class="kbx b"><h2>Kapan latihan berat, kapan ringan?</h2><p>Masukkan tanggal lomba. Fase latihannya langsung tersusun, gratis dan tanpa daftar.</p><a href="kalkulator.html#periodisasi">Coba kalkulator periodisasi</a></aside>'
+      : '<aside class="kbx o"><h2>Berapa kebutuhan gizi Anda di hari latihan?</h2><p>Isi enam data. Energi, karbohidrat, protein, dan lemak langsung keluar, gratis dan tanpa daftar.</p><a href="kalkulator.html#gizi">Coba kalkulator gizi atlet</a></aside>';
+    m.append(d);
   }
 
   function currentPage() {
@@ -71,6 +94,7 @@
               ${email ? `<p class="nav-akun-who">Masuk sebagai<br><b>${email.replace(/[<>&"]/g, "")}</b></p>` : ""}
               ${email ? `<a href="akun.html"><b>Dashboard saya</b><small>Grafik perkembangan &amp; kartu profil untuk posting</small></a>` : ""}
               <a href="siklus-juara.html#dasbor"><b>Siklus Juara</b><small>Program latihan, catatan, dan tim · atlet, pelatih, asisten, pengurus</small></a>
+              ${email ? "" : `<a href="kalkulator.html#akun"><b>Buat akun gratis</b><small>Cukup email, tanpa kata sandi</small></a>`}
               <a href="konsultasi/"><b>Masuk sebagai klien</b><small>Atlet, individu, pelatih &amp; ahli gizi</small></a>
               <a href="pengukuran.html"><b>Pengukuran Lengkap</b><small>Profil performa lengkap untuk klien terdaftar</small></a>
               <a href="pendampingan.html"><b>Pendampingan Atlet</b><small>Cek kesiapan harian atlet · ${GRATIS ? "gratis sampai " + GRATIS : "langganan Rp75.000/bulan"}</small></a>
@@ -86,7 +110,7 @@
     const cur = currentPage();
     if(document.documentElement.lang==="en"){
       el.className="site-header";
-      el.innerHTML=`<div class="wrap"><a class="brand" href="en.html"><img class="brand-logo" src="assets/img/logo-mk.svg" alt="" width="40" height="40">Mury Kuswari</a><button class="menu-toggle" aria-label="Menu" aria-expanded="false">${ICON.menu}</button><nav class="nav" aria-label="Primary"><a href="en.html">Profile</a><a href="learning.html">Learn</a><a href="research.html">Research</a><a href="services.html">Services</a><a href="speaking.html">Speaking</a><a href="${({"athlete-sweat-rate.html":"hidrasi-olahraga-laju-keringat.html","learning.html":"pusat-belajar.html","workplace-tele-exercise.html":"durasi-tele-exercise.html","services.html":"layanan.html","research.html":"publikasi.html","speaking.html":"pembicara.html"})[cur] || "index.html"}">ID</a><a class="btn btn-primary btn-sm" href="mailto:mury@esaunggul.ac.id">Contact</a></nav></div>`;
+      el.innerHTML=`<div class="wrap"><a class="brand" href="en.html"><img class="brand-logo" src="assets/img/logo-mk.svg" alt="" width="40" height="40">Mury Kuswari</a><button class="menu-toggle" aria-label="Menu" aria-expanded="false">${ICON.menu}</button><nav class="nav" aria-label="Primary"><a href="en.html">Profile</a>${S.academy ? '<a href="learning.html">Learn</a>' : ""}<a href="research.html">Research</a><a href="services.html">Services</a><a href="speaking.html">Speaking</a><a href="${({"athlete-sweat-rate.html":"hidrasi-olahraga-laju-keringat.html","learning.html":"pusat-belajar.html","workplace-tele-exercise.html":"durasi-tele-exercise.html","services.html":"layanan.html","research.html":"publikasi.html","speaking.html":"pembicara.html"})[cur] || "index.html"}">ID</a><a class="btn btn-primary btn-sm" href="mailto:mury@esaunggul.ac.id">Contact</a></nav></div>`;
       const button=el.querySelector("button");
       button.onclick=()=>button.setAttribute("aria-expanded",el.querySelector("nav").classList.toggle("open"));
       return;
@@ -100,7 +124,7 @@
         </a>
         <button class="menu-toggle" aria-label="Buka menu" aria-expanded="false">${ICON.menu}</button>
         <nav class="nav" aria-label="Navigasi utama">
-          ${NAV.map(([href, label]) => `<a href="${href}"${href === cur ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
+          ${NAV.map(([href, label]) => `<a href="${href}"${href === "kalkulator.html" ? ' class="nav-k"' : ""}${href === cur ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
           ${menuAkun()}
           <button class="theme-toggle" type="button" aria-label="Ganti tema terang/gelap"></button>
           <a class="btn btn-primary btn-sm" href="pembicara.html">Undang saya</a>
@@ -143,8 +167,8 @@
     el.className = "site-footer";
     const year = new Date().getFullYear();
     const KOLOM = [
-      ["Untuk Atlet", [["siklus-juara.html", "Siklus Juara"], ["konsultasi/", "Konsultasi Gizi Personal"], ["pendampingan.html", "Pendampingan Atlet"], ["pengukuran.html", "Pengukuran Lengkap"], ["adi.html", "Indeks Kualitas Diet Atlet"]]],
-      ["Belajar &amp; Alat", [["academy.html", "Mury Kuswari Academy"], ["membership.html", "Keanggotaan"], ["toko.html", "Toko Digital"], ["gizi.html", "Atlet &amp; Fitness"], ["wellness.html", "Kalkulator Wellness Korporat"]]],
+      ["Untuk Atlet", [["kalkulator.html", "Kalkulator Gizi &amp; Periodisasi"], ["siklus-juara.html", "Siklus Juara"], ["konsultasi/", "Konsultasi Gizi Personal"], ["pendampingan.html", "Pendampingan Atlet"], ["pengukuran.html", "Pengukuran Lengkap"], ["adi.html", "Indeks Kualitas Diet Atlet"]]],
+      ["Alat Ukur", [...(S.academy ? [["academy.html", "Mury Kuswari Academy"], ["membership.html", "Keanggotaan"], ["toko.html", "Toko Digital"]] : []), ["gizi.html", "Atlet &amp; Fitness"], ["kalkulator-laju-keringat.html", "Laju Keringat"], ["wellness.html", "Kebugaran Karyawan"]]],
       ["Riset &amp; Media", [["publikasi.html", "Penelitian, Buku &amp; Abdimas"], ["berita.html", "Berita &amp; Liputan Media"], ["kegiatan.html", "Kabar Kegiatan"], ["insight.html#berlangganan", "Ikuti Artikel"], ["unduhan.html", "Unduhan Modul"]]],
       ["Kerja Sama", [["pembicara.html", "Portofolio Pembicara"], ["dampak.html", "Studi Kasus"], ["kontak.html", "Ajukan Kerja Sama"], ["bio.html", "Tautan Cepat"], [S.cv, "Unduh CV / Profil", "download"]]]
     ];
@@ -443,6 +467,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     renderHeader();
     if (document.documentElement.lang !== "en") tampilGratis();
+    tampilAcademy();
+    ajakKalkulator();
     if(document.documentElement.lang==="en"){
       document.getElementById("site-footer").innerHTML='<div class="wrap mkband">Dr. Mury Kuswari · <a href="mailto:mury@esaunggul.ac.id">mury@esaunggul.ac.id</a> · <a href="index.html">Bahasa Indonesia</a></div>';
     } else {
@@ -452,7 +478,7 @@
     document.querySelectorAll("[data-cv]").forEach((a) => { a.href = S.cv; a.setAttribute("download", ""); });
     revealOnScroll();
     // Mesin gambar bagikan hanya dimuat di halaman yang membutuhkannya.
-    if (window.KEGIATAN || window.BUKU || window.BERITA || document.querySelector("main.ten, main.mk")) { const s = document.createElement("script"); s.src = "assets/js/bagi.js?v=1"; document.body.append(s); }
+    if (window.MKHitung || window.KEGIATAN || window.BUKU || window.BERITA || document.querySelector("main.ten, main.mk")) { const s = document.createElement("script"); s.src = "assets/js/bagi.js?v=2"; document.body.append(s); }
   });
 })();
 

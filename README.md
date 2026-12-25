@@ -101,3 +101,7 @@ Cukup buka `index.html` di browser. Untuk menguji pemuatan Google Sheet, jalanka
 
 ## Sumber data
 CV 2026, Google Scholar (`Z8e0i-0AAAAJ`, diperbarui November 2026), dan dokumen kegiatan di Google Drive pemilik. Lihat `docs/analisis-branding.md` untuk strategi personal branding dan pedoman caption.
+
+## Academy disimpan
+
+`academy: false` di `config.js` menyembunyikan menu, kartu, dan bagian Academy (bertanda `data-academy hidden`), menutup pendaftaran baru di `premium.html`, dan memberi `noindex`. Ubah menjadi `true` untuk membukanya lagi, lalu tambahkan alamatnya ke `sitemap.xml`. Peserta lama dan pemeriksaan sertifikat tetap berjalan.
