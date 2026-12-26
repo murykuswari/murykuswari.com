@@ -2,9 +2,9 @@
    MKKartu.buka({ berkas, jenis:"gizi"|"minggu"|"periodisasi"|"zona"|"menu", warna:"o"|"b", pita, label, judul, ajak, kaki, cabor, ...data }) */
 (function () {
   const SK = "mk-kartu", NV = "#00213a";
-  const ing = (() => { try { return JSON.parse(localStorage.getItem(SK) || "{}"); } catch (e) { return {}; } })(); let foto = null, geser = 35, d = null, fmtk = "story", kal = false, dlg, berkas = null, no = 0;
+  const ing = (() => { try { return JSON.parse(localStorage.getItem(SK) || "{}"); } catch (e) { return {}; } })(); let foto = null, geser = 35, d = null, fmtk = "story", kal = true, dlg, berkas = null, no = 0;
   const F = (c, z, b) => { c.font = `${b} ${z}px Outfit, "Segoe UI", system-ui, sans-serif`; };
-  const potong = (c, t, z, b, w) => { F(c, z, b); const o = []; let l = ""; String(t).split(/\s+/).forEach((k) => { const q = l ? l + " " + k : k; if (c.measureText(q).width > w && l) { o.push(l); l = k; } else l = q; }); if (l) o.push(l); return o; };
+  const potong = (c, t, z, b, w) => { F(c, z, b); const o = []; let l = ""; String(t).split(/[ \n]+/).forEach((k) => { const q = l ? l + " " + k : k; if (c.measureText(q).width > w && l) { o.push(l); l = k; } else l = q; }); if (l) o.push(l); return o; };
   const pas = (c, t, z, b, w) => { F(c, z, b); while (c.measureText(t).width > w && z > 18) { z -= 2; F(c, z, b); } return z; };
   const LOGO = "M11 46V19.5L20.5 34 30 19.5V46M39.5 18V46M54.5 18 42 32l12.5 14", OR = "#ff8f52", TUA = "#2b0d00", rr = (c, x, y, w, h, r, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); c.fill(); };
   function tanda(c, x, y, z, bg, fg) { rr(c, x, y, z, z, z * .22, bg); c.save(); c.translate(x, y); c.scale(z / 64, z / 64); c.strokeStyle = fg; c.lineWidth = 6.5; c.lineJoin = "miter"; c.miterLimit = 10; c.stroke(new Path2D(LOGO)); c.restore(); }
@@ -54,9 +54,10 @@
       d.zona.forEach((p, i) => { const yy = q + i * (bh + 12), on = i === d.aktif, a = W * (.55 + .15 * i); rr(c, M, yy, a, bh, 26, on ? OR : C.p); tk(p[0], M + 30, yy + bh * .62, 40, 800, on ? TUA : C.a, a * .5); tk(p[1], M + a - 30, yy + bh * .62, 42, 800, on ? TUA : C.a, a * .45, "right"); });
       potong(c, d.catatan, 31, 500, W).slice(0, 2).forEach((s, i) => tk(s, M, q + 4 * (bh + 12) + 34 + i * 40, 31, 500, C.a, W));
     } else if (d.jenis === "menu") {
-      const mh = st ? 112 : 92; if (kal) tk(f(Math.round(d.kkal / 10) * 10) + " kkal", w - M, y - (st ? 48 : 34), st ? 54 : 46, 800, C.a, 380, "right"); kotakMakro(d.makro, y, mh); const y1 = y + mh + 18, HH = B - y1; let z = st ? 36 : 32, L, tot; const hit = () => { L = d.menu.map((m) => potong(c, m[1], z, 500, W - 60 - 236)); tot = L.reduce((a, l) => a + Math.max(l.length, 1) * z * 1.24 + z * .86, 0) + 20; }; hit(); while (tot > HH && z > 18) { z -= 1; hit(); }
+      const mh = st ? 112 : 92, SB = d.sumber ? potong(c, d.sumber, 23, 500, W).slice(0, 2) : []; if (kal) tk(f(Math.round(d.kkal / 10) * 10) + " kkal", w - M, y - (st ? 48 : 34), st ? 54 : 46, 800, C.a, 380, "right"); kotakMakro(d.makro, y, mh); const y1 = y + mh + 18, HH = B - y1 - SB.length * 30 - (SB.length ? 8 : 0); let z = st ? 36 : 32, L, tot; const hit = () => { L = d.menu.map((m) => potong(c, m[1], z, 500, W - 60 - 236)); tot = L.reduce((a, l) => a + Math.max(l.length, 1) * z * 1.24 + z * .86, 0) + 20; }; hit(); while (tot > HH && z > 18) { z -= 1; hit(); }
       const PHt = Math.min(HH, tot); rr(c, M, y1, W, PHt, 34, "#ffffff"); let q = y1 + 12; const WR = { "Sebelum latihan": "#f05828", "Setelah latihan": "#f05828", Sarapan: "#c77700", "Makan siang": "#0063a6", "Makan malam": NV };
       d.menu.forEach((m, i) => { const l = L[i], hh = Math.max(l.length, 1) * z * 1.24 + z * .86; if (i) { c.fillStyle = "#d9e6f0"; c.fillRect(M + 28, q, W - 56, 2); } const nz = Math.min(z, 32); rr(c, M + 24, q + z * .5, 8, hh - z * .95, 4, WR[m[0]] || "#0070b8"); tk(m[0], M + 46, q + z * 1.28, nz, 800, NV, 205); l.forEach((s, k) => tk(s, M + 30 + 236, q + z * 1.28 + k * z * 1.24, z, 500, "#12304a")); q += hh; });
+      SB.forEach((s, i) => tk(s, M, y1 + PHt + 34 + i * 30, 23, 500, C.a, W));
     }
     return cv;
   }
@@ -76,7 +77,7 @@
       <p class="kr-op">Boleh dikosongkan. Semua tetap di perangkat Anda.</p>
       <label class="kr-foto">Pilih foto<input type="file" accept="image/*" id="kr-foto"></label><button type="button" class="kr-l" data-hapus hidden>Hapus foto</button><label data-geser hidden>Geser foto<input type="range" id="kr-gs" min="0" max="100" value="35"></label>
       <label>Nama<input id="kr-nama" maxlength="40" autocomplete="name"></label><label>Cabang olahraga atau klub<input id="kr-cab" maxlength="50"></label>
-      <label class="kr-cek" data-kal><input type="checkbox" id="kr-kal"> Tampilkan kalori</label>
+      <label class="kr-cek" data-kal><input type="checkbox" id="kr-kal" checked> Tampilkan kalori</label>
       <div class="kr-aksi"><button type="button" class="kr-u" data-unduh>Unduh gambar</button><button type="button" class="kr-b" data-kirim>Bagikan</button></div><p class="kr-pesan" role="status"></p></div></div>`;
     document.body.append(dlg); let tm; const nanti = () => { clearTimeout(tm); tm = setTimeout(perbarui, 220); };
     dlg.addEventListener("click", async (e) => {

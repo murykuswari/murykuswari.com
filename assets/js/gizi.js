@@ -64,6 +64,7 @@
     ["voli", "Bola voli (indoor/pasir)", "permainan", "permainan", [4, 6, 8]],
     ["bulutangkis", "Bulu tangkis", "permainan", "permainan", [5.5, 7, 8]],
     ["tenis", "Tenis lapangan", "permainan", "permainan", [5, 7.3, 8]],
+    ["padel", "Padel", "permainan", "permainan", [4.5, 6, 7.5]],
     ["tenismeja", "Tenis meja", "permainan", "permainan", [3.5, 4, 5]],
     ["takraw", "Sepak takraw", "permainan", "permainan", [5, 7, 8]],
     ["hoki", "Hoki / rugby", "permainan", "permainan", [6, 7.8, 8.3]],
@@ -83,6 +84,7 @@
     ["golf", "Golf / biliar / bowling", "ringan", "akurasi", [3, 3.8, 4.8]],
     ["catur", "Catur / bridge / e-sport", "ringan", "konsentrasi", [1.5, 1.5, 2]],
     ["hiit", "Sirkuit / HIIT / CrossFit", "permainan", null, [4.3, 8, 9]],
+    ["hyrox", "HYROX", "permainan", null, [6, 7.5, 9.5]],
     ["gym", "Latihan beban untuk kebugaran", "ringan", null, [3.5, 5, 6]],
     ["kebugaran", "Kebugaran umum (jogging, bersepeda santai, senam aerobik)", "ringan", null, [4, 6, 8]]
   ].map(([k, n, kel, koni, met]) => ({ k, n, kel, koni, met }));
