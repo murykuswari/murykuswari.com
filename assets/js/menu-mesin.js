@@ -1,14 +1,19 @@
 /* Mesin penyusun menu: memilih porsi (dalam satuan penukar) agar total sehari mengikuti kalkulator gizi. Tanpa DOM, bisa diuji dengan node. */
 window.MKMenu = (function () {
   const D = window.PANGAN, B = D.B;
-  const W = { sarapan: "Sarapan", sebelum: "Sebelum latihan", setelah: "Setelah latihan", siang: "Makan siang", malam: "Makan malam", pagi2: "Selingan pagi", sore2: "Selingan sore" };
+  const W = { sarapan: "Sarapan", sebelum: "Sebelum latihan", sebelum2: "Sebelum sesi 2", setelah: "Setelah latihan", siang: "Makan siang", malam: "Makan malam", pagi2: "Selingan pagi", sore2: "Selingan sore" };
   /* pembagian karbohidrat, protein, lemak per waktu makan */
   const BAGI = { latih: { sarapan: [.22, .22, .28], sebelum: [.12, .04, .02], setelah: [.16, .18, .08], siang: [.26, .28, .32], malam: [.24, .28, .3] }, rehat: { sarapan: [.25, .25, .28], pagi2: [.1, .06, .06], siang: [.29, .32, .32], sore2: [.1, .07, .06], malam: [.26, .3, .28] } };
   /* penyesuaian menurut jenis latihan utama hari itu */
   const JENIS = { gim: { sarapan: [.22, .22, .27], sebelum: [.16, .05, .05], setelah: [.18, .2, .12], siang: [.23, .26, .28], malam: [.21, .27, .28] }, endurance: { sarapan: [.22, .22, .28], sebelum: [.14, .04, .03], setelah: [.19, .2, .1], siang: [.23, .27, .3], malam: [.22, .27, .29] }, beban: { sarapan: [.23, .21, .28], sebelum: [.1, .05, .02], setelah: [.16, .24, .08], siang: [.26, .25, .32], malam: [.25, .25, .3] } };
-  JENIS.interval = JENIS.endurance; const bagi = (h) => h.dur ? JENIS[h.tipe] || BAGI.latih : BAGI.rehat;
+  JENIS.interval = JENIS.endurance; /* lebih dari satu waktu latihan dalam sehari: makan utama di antara sesi menjadi pemulihan */
+  const WR = ["pagi", "siang", "sore"], waktu = (h) => (h.sesi || []).length ? WR.filter((w) => h.sesi.some((s) => (s.w || "sore") === w)) : [], TIPE = () => window.MKRumus.TIPE;
+  BAGI.dua = { sebelum: [.09, .04, .02], sarapan: [.24, .25, .28], siang: [.25, .26, .3], sebelum2: [.13, .07, .05], sore2: [.09, .06, .05], malam: [.29, .38, .35] };
+  const dua = (h) => h.dur && (h.sesi || []).length > 1 && waktu(h).length > 1;
+  const bagi = (h) => dua(h) ? BAGI.dua : h.dur ? JENIS[(h.tipe && TIPE()[h.tipe] && TIPE()[h.tipe].m) || h.tipe] || BAGI.latih : BAGI.rehat;
   const URUT = { pagi: ["sebelum", "setelah", "sarapan", "siang", "malam"], siang: ["sarapan", "sebelum", "setelah", "siang", "malam"], sore: ["sarapan", "siang", "sebelum", "setelah", "malam"] };
-  const urut = (h, jam) => h.dur ? URUT[jam] || URUT.sore : ["sarapan", "pagi2", "siang", "sore2", "malam"];
+  const URUT2 = { pagisore: ["sebelum", "sarapan", "siang", "sebelum2", "malam"], pagisiang: ["sebelum", "sarapan", "sebelum2", "siang", "malam"], siangsore: ["sarapan", "sebelum", "siang", "sebelum2", "malam"], pagisiangsore: ["sebelum", "sarapan", "sebelum2", "siang", "sore2", "malam"] };
+  const urut = (h, jam) => dua(h) ? URUT2[waktu(h).join("")] : h.dur ? URUT[jam] || URUT.sore : ["sarapan", "pagi2", "siang", "sore2", "malam"];
   /* langkah porsi, batas bawah, batas atas (satuan penukar) */
   const LK = { karbo: [.25, .5, 4], hewani: [.5, 1, 4], nabati: [.5, .5, 3], sayur: [.5, 1, 1.5], buah: [.5, .5, 1.5], susu: [.5, .5, 1.5], lemak: [.5, .5, 3] };
   const langkah = (b) => b.id === "telur" ? [1, 1, 2] : b.id === "alpukat" ? [.5, .5, 2] : b.id === "roti" ? [.33, .33, 1.33] : ["kentang", "ubi", "singkong", "talas", "jagung", "roti", "oat"].includes(b.id) ? [.25, .5, 2] : ["mi", "bihun", "pasta"].includes(b.id) ? [.25, .5, 2.5] : b.id === "ayamkulit" || b.id === "bebek" ? [.5, .5, 2] : b.id === "madu" || b.id === "biskuit" ? [.5, .5, 1.5] : b.id === "kacangmerah" ? [.5, .5, 3] : LK[b.g];
@@ -46,12 +51,13 @@ window.MKMenu = (function () {
     const lebih = h.t.F > 72, NS = ["nasi", "nasimerah"], tb = (L) => { const a = L.find((x) => x && B[x.b].g === "karbo"), n = NS.find((x) => ada("karbo").includes(x)) || ada("karbo").find((x) => a && x !== a.b); return a && !NS.includes(a.b) && h.t.K > 330 && n && n !== a.b ? [it(n), ...L] : L; }, tp = (L) => { const a = L[0] && L[0].b, n = PAGI.concat(["nasi", "nasimerah"]).find((x) => x !== a && ada("karbo").includes(x) && (NS.includes(a) ? 0 : 1)); return a && n && h.t.K > 380 ? [L[0], it(n), ...L.slice(1)] : L; }, isi = {
       sarapan: () => [it(ambil("karbo", PAGI)), it(ambil("hewani", ["telur"]), 0, 1), it(ambil("susu")), it(ambil("lemak", null, ["santan", "minyak", "zaitun"])), it(ambil("buah"))],
       sebelum: () => [it(ambil("karbo", RINGAN)), it(ambil("buah", buahS))],
+      sebelum2: () => [it(ambil("karbo", RINGAN)), it(ambil("buah", buahS)), it(ambil("susu"))],
       setelah: () => [it(ambil("karbo", ["nasi", "nasimerah", "kentang", "roti", "mi", "bihun", "pasta"])), it(ambil("hewani", null, ["bebek", "ayamkulit"]), 0, 2), it(ambil("buah")), lebih && it(ambil("lemak", ["alpukat", "kacangtanah", "kelapa"]))],
       siang: () => [it(ambil("karbo", null, ["roti", "oat", "biskuit"])), it(ambil("hewani")), it(ambil("nabati"), 0, 1), it(ambil("sayur"), 0, 1), it(ambil("buah")), it(ambil("lemak")), lebih && it(ambil("lemak"))],
       malam: () => [it(ambil("karbo", null, ["roti", "oat", "biskuit"])), it(ambil("hewani"), 0, 2), it(ambil("nabati"), 0, 3), it(ambil("sayur")), it(ambil("lemak")), lebih && it(ambil("lemak"))],
       pagi2: () => [it(ambil("karbo", RINGAN)), it(ambil("buah"))], sore2: () => [it(ambil("susu")), it(ambil("buah")), it(ambil("karbo", RINGAN)), lebih && it(ambil("lemak", ["alpukat", "kacangtanah", "kelapa"]))]
     };
-    const M = {}; ["siang", "malam", "sarapan", "sebelum", "setelah", "pagi2", "sore2"].forEach((w) => { if (urut(h, jam).includes(w)) M[w] = (["siang", "malam", "setelah"].includes(w) ? tb(isi[w]()) : w === "sarapan" ? tp(isi[w]()) : isi[w]()).filter(Boolean).filter((x, i, a) => a.findIndex((y) => y.b === x.b) === i); });
+    const M = {}; ["siang", "malam", "sarapan", "sebelum", "sebelum2", "setelah", "pagi2", "sore2"].forEach((w) => { if (urut(h, jam).includes(w)) M[w] = (["siang", "malam", "setelah"].includes(w) ? tb(isi[w]()) : w === "sarapan" ? tp(isi[w]()) : isi[w]()).filter(Boolean).filter((x, i, a) => a.findIndex((y) => y.b === x.b) === i); });
     h.makan = urut(h, jam).map((w) => ({ w, isi: M[w] })); return cocok(h);
   }
   /* coba beberapa gilir bahan, ambil yang paling dekat dengan kebutuhan */
