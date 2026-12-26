@@ -12,7 +12,7 @@
 
   const umur = (l) => { const x = new Date(l + "T00:00"), t = new Date(); return isNaN(x) ? 25 : t.getFullYear() - x.getFullYear() - (t.getMonth() * 100 + t.getDate() < x.getMonth() * 100 + x.getDate() ? 1 : 0); };
   const target = (d) => { const g = MKHitung.gizi({ ...st.q, dur: d.dur, it: d.it, sesi: d.sesi || undefined }); return { E: 4 * g.K + 4 * g.P + 9 * g.F, K: g.K, P: g.P, F: g.F }; };
-  const baru = (q) => ({ v: 2, mode: q && (q.jad || q.sesi) ? "detail" : "cepat", satu: !!(q && q.sesi), jad: q && window.MKJadwal.sah(q.jad) ? q.jad : q && window.MKJadwal.sahH(q.sesi) ? [q.sesi, ...Array.from({ length: 6 }, () => [{ t: "libur", dur: 0, it: 0 }])] : null, q: q || { jk: profil?.jk || "L", bb: "", tb: "", us: umur(profil?.tglLahir || ""), cb: "bulutangkis", dur: 90, it: 1 }, jam: "sore", hr: [], pilih: JSON.parse(JSON.stringify(SET.umum)), a: 0, n: 3 });
+  const baru = (q) => ({ v: 2, mode: q && (q.jad || q.sesi) ? "detail" : "cepat", satu: !!(q && q.sesi), jad: q && window.MKJadwal.sah(q.jad) ? q.jad : q && window.MKJadwal.sahH(q.sesi) ? [q.sesi, ...Array.from({ length: 6 }, () => [{ t: "libur", dur: 0, it: 0 }])] : null, q: q || ((d) => ({ jk: profil?.jk || d.jk || "L", bb: d.bb || "", tb: d.tb || "", us: umur(profil?.tglLahir || ""), cb: d.cb && MKHitung.CB.some((c) => c[0] === d.cb) ? d.cb : "bulutangkis", dur: d.dur ?? 90, it: d.it ?? 1, lemak: window.MKData?.lemak()?.v }))(window.MKData?.isi || {}), jam: "sore", hr: [], pilih: JSON.parse(JSON.stringify(SET.umum)), a: 0, n: 3 });
   const lat = (d) => d.sesi ? window.MKJadwal.label(d.sesi) : LT.find((x) => x[0] === `${d.dur}-${d.it}`)?.[1] || (d.dur ? ["Ringan", "Sedang", "Berat"][d.it] + ` ${d.dur} menit` : "Istirahat");
   const ingat = () => { tulis(localStorage, LK, { email, st }); };
   const sah = (q) => q.bb >= 30 && q.bb <= 250 && q.tb >= 130 && q.tb <= 230 && q.us >= 18 && q.us <= 90;
@@ -125,7 +125,7 @@
     gambar(); const s = baca(sessionStorage, SK), t = baca(localStorage, IK); let j = null;
     try { if (s && s.sampai > Date.now()) { j = await kirim({ aksi: "kons-riwayat", token: s.token }); if (j.ok) tok = s.token; } if (!(j && j.ok) && t && t.sampai > Date.now()) { j = await kirim({ aksi: "kons-lanjut", ingat: t.token }); if (j.ok) { tok = j.token; tulis(sessionStorage, SK, { token: j.token, email: j.email, sampai: Date.now() + (j.jam || 6) * 3600e3 }); if (j.ingat) tulis(localStorage, IK, { token: j.ingat.token, sampai: j.ingat.sampai, email: j.email }); } } }
     catch (e) { R.innerHTML = '<p class="mn-mu">Layanan belum bisa dihubungi. Periksa internet, lalu muat ulang halaman ini.</p>'; return; }
-    if (!(j && j.ok)) { L = "masuk"; return gambar(); } email = j.email; profil = j.profil; if (!profil) { L = "profil"; return gambar(); }
+    if (!(j && j.ok)) { L = "masuk"; return gambar(); } email = j.email; profil = j.profil; window.MKData?.tarik(j); if (!profil) { L = "profil"; return gambar(); }
     const q = baca(sessionStorage, "mk-menu-q"), lk = baca(localStorage, LK); L = "siap";
     if (lk && lk.email === email && lk.st && lk.st.v) st = lk.st;
     else { const u = (j.pengukuran || []).filter((x) => x.data && x.data.menu).sort((a, b) => String(a.waktu) < String(b.waktu) ? 1 : -1)[0]; if (u) { const m = u.data.menu; st = { ...baru(m.q), ...m, v: 2, a: 0, l: 2 }; st.hr.forEach((d) => { d.t = target(d); M.cocok(d); }); } }

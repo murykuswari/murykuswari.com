@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
     st.ukur = j.pengukuran || bacaLokal();
     st.riwayat = j.riwayat || [];
     st.akses = j.akses || aksesDariPermintaan();
+    window.MKData?.tarik({ ...j, email: st.email });
     render();
   }
   async function mulai() {
@@ -229,6 +230,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const inp = rw && (rw.input || rw.data || {});
     if (inp && inp.bb) setShare("bb", inp.bb);
     if (inp && inp.tb) setShare("tb", inp.tb);
+    // Isian dari kalkulator lain (data-saya.js), hanya untuk pengukuran diri sendiri.
+    if (!st.untuk && window.MKData) ["bb", "tb"].forEach((k) => { const v = window.MKData.isi[k]; if (v) setShare(k, v); });
   }
 
   /* ---------- Membaca isian ---------- */
@@ -404,6 +407,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const j = await api({ aksi: "kons-ukur-simpan", token: st.token, klienId: st.untuk, modul: d.modul, ringkas: d.ringkas, data: d.data });
       if (!j.ok) { MK.toast(j.pesan || "Gagal menyimpan"); if (j.ulang) mulai(); return; }
       st.ukur = j.pengukuran || st.ukur;
+      window.MKData?.tarik({ ...j, email: st.email, profil: st.profil }); // ikut tampil di laporan.html
       MK.toast("Tersimpan di profil klien");
     } catch (e) {
       // Layanan belum diperbarui: simpan di perangkat ini.

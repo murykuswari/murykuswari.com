@@ -14,7 +14,7 @@
   const f1 = (x) => fx(x, 1);
   const f2 = (x) => fx(x, 2);
   const rp = (x) => "Rp" + Math.round(x).toLocaleString("id-ID");
-  const ringkas = {};
+  const ringkas = {}; window.MKWellness = ringkas;
   let jk = "L";
 
   const EMPTY = '<div class="label">Isi data di sebelah kiri</div><p class="note">Hasil akan muncul otomatis begitu angka diisi.</p>';

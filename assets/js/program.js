@@ -373,6 +373,9 @@ document.addEventListener("DOMContentLoaded", () => {
       jadwal = (last.jadwal || []).map((s) => ({ ...s }));
       renderSkinfold(last.skinfold || {});
     } else {
+      const md = !st.aktif && window.MKData ? window.MKData.isi : {}; // isian dari kalkulator lain
+      if (md.bb) $("a-bb").value = md.bb; if (md.tb) $("a-tb").value = md.tb;
+      if (md.lemak) { $("a-metode").value = "persen"; $("a-pct").value = md.lemak; }
       jadwal = TEMPLATE[g].map(([hari, jenis, durasi, rpe]) => ({ hari, jenis, durasi, rpe }));
       if (g === "tarung") { $("a-tujuan").value = "kelas_berat"; }
       aturTujuan(); renderSkinfold();

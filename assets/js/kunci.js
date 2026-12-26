@@ -30,14 +30,14 @@
     const s = baca(sessionStorage, SESI_KEY);
     if (s && s.sampai > Date.now()) {
       const j = await api({ aksi: "kons-riwayat", token: s.token });
-      if (j.ok) return j;
+      if (j.ok) { window.MKData?.tarik({ email: s.email, ...j }); return j; }
     }
     const t = baca(localStorage, INGAT_KEY);
     if (t && t.sampai > Date.now()) {
       const j = await api({ aksi: "kons-lanjut", ingat: t.token });
       if (j.ok) {
         try { sessionStorage.setItem(SESI_KEY, JSON.stringify({ token: j.token, email: j.email, sampai: Date.now() + (j.jam || 6) * 3600e3 })); } catch (e) { /* abaikan */ }
-        return j;
+        window.MKData?.tarik(j); return j;
       }
     }
     return null;

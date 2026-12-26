@@ -23,7 +23,7 @@
     bar.id = "sd-bar"; bar.className = "sd-bar no-print";
     bar.innerHTML = `<div class="wrap sd-in">
         <span class="sd-info"><b>${esc((j.profil && j.profil.nama) || j.email || "Akun Anda")}</b> · <span id="sd-n">Belum ada hasil</span></span>
-        <span class="sd-aksi"><a class="btn btn-ghost btn-sm" href="akun.html">Dashboard &amp; grafik</a><button type="button" class="btn btn-primary btn-sm" id="sd-simpan" disabled>Simpan hasil ke akun</button></span>
+        <span class="sd-aksi"><a class="btn btn-ghost btn-sm" href="laporan.html">Laporan saya</a><a class="btn btn-ghost btn-sm" href="akun.html">Dashboard &amp; grafik</a><button type="button" class="btn btn-primary btn-sm" id="sd-simpan" disabled>Simpan hasil ke akun</button></span>
       </div>`;
     document.body.appendChild(bar);
     document.body.classList.add("ada-sd-bar");
@@ -53,7 +53,7 @@
       if (!k.length) return;
       const angka = {}; k.forEach((x) => Object.assign(angka, G.angka[x] || {}));
       const ringkasTeks = k.map((x) => `${NAMA[x]}: ${G.ringkas[x]}`).join("\n");
-      const data = { tanggal: hariIni(), jenis: "dasar", angka, ringkas: Object.fromEntries(k.map((x) => [x, G.ringkas[x]])) };
+      const data = { tanggal: hariIni(), jenis: "dasar", angka, ringkas: Object.fromEntries(k.map((x) => [x, G.ringkas[x]])), ...(window.MKData?.paket() || {}) };
       const s = sesi();
       b.disabled = true; b.textContent = "Menyimpan…";
       try {

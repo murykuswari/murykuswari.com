@@ -453,6 +453,7 @@
     h += `<p class="adi-note">Sebagai gambaran (bukan standar Indonesia): rata-rata skor ADI asli pada 165 atlet elit Australia adalah 91,4 ± 12,2.</p></details>`;
 
     h += `<div class="adi-res-actions no-print">
+      ${window.MKData && !P.kode ? '<a class="btn btn-primary" href="laporan.html">Lihat di laporan saya</a>' : ""}
       <button class="btn btn-primary" type="button" id="adi-save">Simpan ke rekap tim</button>
       <button class="btn btn-ghost" type="button" id="adi-print">Cetak / simpan PDF</button>
       <button class="btn btn-ghost" type="button" id="adi-edit">Ubah jawaban</button>
@@ -462,6 +463,9 @@
 
     $("adi-body").innerHTML = h;
     lastResult = { R, total, L };
+    // Hasil atas nama sendiri ikut masuk laporan (laporan.html); isian untuk atlet lain (ada kode) tidak.
+    const MD = window.MKData;
+    if (MD && !P.kode && (MD.data.alat.adi || {}).total !== total) MD.alat("adi", { total, label: `${L.n}, ${L.d}`, ca: caOk, fe: feOk, saran: recs.slice(0, 3).map(({ r }) => [SHORT[r.it.id], recText(r)]) });
   }
 
   /* ================= REKAP TIM ================= */
@@ -536,6 +540,8 @@
       if (step === STEPS.length && !allDone()) step = maxReachable();
       if (Object.keys(A).length || P.jk) $("adi-resume").hidden = false;
     }
+    const MD = window.MKData;
+    if (MD && !P.kode) { if (!P.jk) P.jk = MD.isi.jk || null; if (!P.bb) P.bb = MD.isi.bb; if (!P.usia) P.usia = MD.isi.us; }
     $("adi-app").addEventListener("click", (e) => {
       const chip = e.target.closest(".adi-chips button");
       if (chip) { onChip(chip); return; }

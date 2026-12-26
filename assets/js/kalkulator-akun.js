@@ -7,7 +7,7 @@
   const PETA = { larijauh: "maraton", renangjauh: "renang", renangsprint: "renang", tenismeja: "tenis", padel: "tenis", beladiri: "pencaksilat", gym: "kebugaran", lompat: "sprint", takraw: "voli" }, KENAL = "bulutangkis sepakbola basket voli tenis hoki maraton sepeda renang dayung sprint angkatbesi binaraga senam taekwondo pencaksilat judo karate tinju panahan golf esport hyrox kebugaran".split(" ");
   let L = "baru", eml = "", tok = "", akun = null, tunda = false, simpan_ = "", jk = "", peran = "atlet";
   async function kirim(p) { const c = new AbortController(), t = setTimeout(() => c.abort(), 45000); try { const r = await fetch(URL_, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(p), redirect: "follow", signal: c.signal }); return await r.json(); } finally { clearTimeout(t); } }
-  const terima = (j) => { tok = j.token || tok; eml = j.email || eml; akun = j; if (j.token) tulis(sessionStorage, SK, { token: j.token, email: eml, sampai: Date.now() + (j.jam || 6) * 3600e3 }); if (j.ingat) tulis(localStorage, IK, { token: j.ingat.token, sampai: j.ingat.sampai, email: eml }); L = j.profil ? "siap" : "profil"; };
+  const terima = (j) => { tok = j.token || tok; eml = j.email || eml; akun = j; if (j.token) tulis(sessionStorage, SK, { token: j.token, email: eml, sampai: Date.now() + (j.jam || 6) * 3600e3 }); if (j.ingat) tulis(localStorage, IK, { token: j.ingat.token, sampai: j.ingat.sampai, email: eml }); L = j.profil ? "siap" : "profil"; if (j.profil) window.MKData?.tarik({ ...j, email: eml }); };
   const H = () => window.MKHitung.hasil(), JUDUL = { gizi: "Simpan hasil gizi Anda", periodisasi: "Lanjutkan jadi program harian", zona: "Simpan zona latihan Anda" };
 
   const langkah = (n) => `<p class="kal" aria-label="Langkah ${n} dari 3">${[1, 2, 3].map((i) => `<i${i <= n ? ' class="on"' : ""}></i>`).join("")}<span>Langkah ${n} dari 3</span></p>`;
@@ -21,8 +21,8 @@
         <label class="kcek" id="ka-wali-w" hidden><input type="checkbox" id="ka-wali"> Orang tua atau wali saya setuju data ini disimpan</label><label class="kcek"><input type="checkbox" id="ka-nl"> Kirimi saya newsletter Riset ke Lapangan (boleh dilewati)</label>
         <button class="kb u" type="submit">Selesai dan simpan hasil</button><p class="kn">Data disimpan untuk layanan yang Anda pakai. <a href="informasi.html">Penggunaan data</a></p></form>`; }
     const h = H(), n = (akun?.profil?.nama || eml).split(" ")[0], per = h.tab === "periodisasi";
-    return `<div class="ka-siap"><h3>${simpan_ ? "Hasil Anda tersimpan" : "Halo, " + esc(n)}</h3><p>${simpan_ ? "Hitung lagi kapan saja. Setiap hasil yang disimpan masuk ke grafik Anda." : h.ubah ? "Hasil di atas siap disimpan ke akun Anda." : "Ganti contoh di atas dengan data Anda, lalu simpan."}</p><div class="kact">${simpan_ ? "" : `<button type="button" class="kb u" data-simpan${h.ubah ? "" : " disabled"}>${per ? "Susun program harian" : "Simpan hasil ini"}</button>`}<a class="kb${simpan_ ? " u" : ""}" href="akun.html">Lihat grafik saya</a></div>
-      <ul class="ka-lnj"><li><a href="menu.html">Rancang menu 1–7 hari</a></li><li><a href="gizi.html">Komposisi tubuh dan VO2max</a></li><li><a href="siklus-juara.html#dasbor">Program dan catatan latihan</a></li><li><a href="pengukuran.html">Pengukuran lengkap</a></li></ul></div>`;
+    return `<div class="ka-siap"><h3>${simpan_ ? "Hasil Anda tersimpan" : "Halo, " + esc(n)}</h3><p>${simpan_ ? "Hitung lagi kapan saja. Setiap hasil yang disimpan masuk ke grafik Anda." : h.ubah ? "Hasil di atas siap disimpan ke akun Anda." : "Ganti contoh di atas dengan data Anda, lalu simpan."}</p><div class="kact">${simpan_ ? "" : `<button type="button" class="kb u" data-simpan${h.ubah ? "" : " disabled"}>${per ? "Susun program harian" : "Simpan hasil ini"}</button>`}${simpan_ ? '<a class="kb u" href="laporan.html">Buka laporan saya</a>' : ""}<a class="kb" href="akun.html">Lihat grafik saya</a></div>
+      <ul class="ka-lnj">${simpan_ ? "" : '<li><a href="laporan.html">Laporan lengkap saya</a></li>'}<li><a href="menu.html">Rancang menu 1–7 hari</a></li><li><a href="gizi.html">Komposisi tubuh dan VO2max</a></li><li><a href="siklus-juara.html#dasbor">Program dan catatan latihan</a></li><li><a href="pengukuran.html">Pengukuran lengkap</a></li></ul></div>`;
   }
   function gambar(fokus) {
     const m = L === "siap", o = $("akun"); o.className = "kak" + (m ? " siap" : L === "baru" ? "" : " isi");
@@ -37,7 +37,7 @@
     if (h.isian) { tulis(sessionStorage, "mk-kalk", h.isian); }
     if (h.tab === "periodisasi") { tulis(sessionStorage, "sj-awal", h.awal); window.mkTrack?.("kalkulator_ke_program"); location.href = "siklus-juara.html#dasbor"; return; }
     const { modul, ...d } = h.data, tgl = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-    const j = await kirim({ aksi: "kons-ukur-simpan", token: tok, jenis: "dasar", modul, ringkas: Object.values(d.ringkas).join("\n"), data: { tanggal: tgl, jenis: "dasar", ...d } });
+    const j = await kirim({ aksi: "kons-ukur-simpan", token: tok, jenis: "dasar", modul, ringkas: Object.values(d.ringkas).join("\n"), data: { tanggal: tgl, jenis: "dasar", ...d, ...(window.MKData?.paket() || {}) } });
     if (!j.ok) { if (j.ulang) { try { sessionStorage.removeItem(SK); } catch (e) { /* abaikan */ } tok = ""; tunda = true; L = "baru"; gambar(); } throw Object.assign(new Error("tolak"), { pesan: j.pesan }); }
     simpan_ = h.tab; window.mkTrack?.("kalkulator_simpan");
   }
@@ -61,7 +61,7 @@
       const er = p.nama.length < 3 ? ["nama", "Isi nama lengkap."] : u == null || u < 8 || u > 90 ? ["lahir", "Isi tanggal lahir yang benar."] : !/^\d{9,16}$/.test(p.wa) ? ["wa", "Isi nomor WhatsApp yang benar."] : p.asal.length < 3 ? ["asal", "Isi kota atau klub."] : peran !== "atlet" && p.profesi.length < 3 ? ["prof", "Isi lisensi atau instansi."] : u < 18 && !$("ka-wali").checked ? ["wali", "Minta persetujuan orang tua atau wali, lalu centang kotaknya."] : null;
       if (er) { $("ka-" + er[0]).focus(); return salah(er[1]); }
       const nl = $("ka-nl").checked; sibuk(b, "Menyimpan…");
-      try { const j = await kirim({ aksi: "kons-profil", token: tok, profil: p }); if (!j.ok) { sibuk(b); return salah(j.pesan || GAGAL); } akun = { ...akun, profil: j.profil }; L = "siap"; window.mkTrack?.("kalkulator_daftar"); if (nl) kirim({ aksi: "mk3-join", email: eml, consent: true, website: "" }).catch(() => {}); } catch (x) { sibuk(b); return salah(GAGAL); }
+      try { const j = await kirim({ aksi: "kons-profil", token: tok, profil: p }); if (!j.ok) { sibuk(b); return salah(j.pesan || GAGAL); } akun = { ...akun, profil: j.profil }; window.MKData?.tarik({ ...akun, email: eml }); L = "siap"; window.mkTrack?.("kalkulator_daftar"); if (nl) kirim({ aksi: "mk3-join", email: eml, consent: true, website: "" }).catch(() => {}); } catch (x) { sibuk(b); return salah(GAGAL); }
       selesai();
     });
     $("kalk").addEventListener("click", async (e) => {

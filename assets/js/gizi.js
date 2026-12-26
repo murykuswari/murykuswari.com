@@ -330,7 +330,8 @@
     // 2. Berat badan untuk perhitungan: BBI bila status gizi lebih (Kemenkes 2021).
     const imt = bb / (H * H);
     const bbi = broca(tb);
-    const useBBI = !anak && imt > 25 && bbi < bb;
+    const pl = num("en-lemak") || (metode === "navy" ? lastPct : null);
+    const useBBI = !anak && imt > 25 && bbi < bb && !(pl && pl < (jk === "L" ? 25 : 32)); // IMT tinggi karena otot: pakai berat sebenarnya
     const W = useBBI ? bbi : bb;
 
     // 3. Kebutuhan energi (Kemenkes 2021 / IOM 2005).

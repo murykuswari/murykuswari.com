@@ -9,7 +9,7 @@
   function gizi(q) {
     const R = window.MKRumus, c = CB.find((x) => x[0] === q.cb) || CB[0], H = q.tb / 100, a = q.sesi ? R.latihan(q.sesi) : null, met = c[4][q.it || 0];
     const dPAL = a ? a.reduce((n, s) => n + (R.metSesi(s, c[4]) - 1) * (1.15 / .9) * s.dur / 1440, 0) : (met - 1) * (1.15 / .9) * q.dur / 1440, pa = R.pa(q.jk, 1.4 + dPAL);
-    const imt = q.bb / (H * H), bbi = (q.tb - 100) * ((q.jk === "L" && q.tb < 160) || (q.jk === "P" && q.tb < 150) ? 1 : .9), W = imt > 25 && bbi < q.bb ? bbi : q.bb;
+    const imt = q.bb / (H * H), bbi = (q.tb - 100) * ((q.jk === "L" && q.tb < 160) || (q.jk === "P" && q.tb < 150) ? 1 : .9), berotot = q.lemak && q.lemak < (q.jk === "L" ? 25 : 32), W = imt > 25 && bbi < q.bb && !berotot ? bbi : q.bb; /* IMT tinggi karena otot: pakai berat sebenarnya */
     const E = q.jk === "L" ? 662 - 9.53 * q.us + pa * (15.91 * W + 539.6 * H) : 354 - 6.91 * q.us + pa * (9.36 * W + 726 * H);
     const L = jepit((q.dur || 0) / 60 * [.6, 1, 1.4][q.it || 0] / 4, 0, 1), m = R.makro({ E, W, kel: c[2], dur: q.dur, L, sesi: q.sesi });
     return { E, K: m.K, P: m.P, F: m.F, W, imt, nama: c[1] };
@@ -92,7 +92,7 @@
   }
 
   function tampilGizi(u) {
-    if (u) ubahG = true; HG = null; if (u) mini(""); const o = el("g-hasil"), q = { jk: el("g-jk").dataset.v, bb: angka("g-bb"), tb: angka("g-tb"), us: angka("g-us"), cb: el("g-cb").value, dur: +el("g-dur").dataset.v, it: +el("g-it").dataset.v };
+    if (u) ubahG = true; HG = null; if (u) mini(""); const o = el("g-hasil"), q = { jk: el("g-jk").dataset.v, bb: angka("g-bb"), tb: angka("g-tb"), us: angka("g-us"), cb: el("g-cb").value, dur: +el("g-dur").dataset.v, it: +el("g-it").dataset.v, lemak: window.MKData?.lemak()?.v };
     const pesan = (h, p, x = "") => { o.innerHTML = `<h3>${h}</h3><p>${p}</p>${x}`; };
     if (!q.bb || !q.tb || !q.us) return pesan("Lengkapi data tubuh", "Isi berat badan, tinggi badan, dan usia. Hasilnya langsung muncul di sini.");
     if (q.us < 18) return pesan("Untuk usia di bawah 18 tahun", "Tubuh anak dan remaja masih tumbuh, jadi kebutuhannya dihitung bersama ahli gizi dan orang tua. Jangan mengurangi porsi makan anak.", '<div class="kact"><a class="kb u" href="konsultasi/">Isi data bersama orang tua</a><a class="kb" href="#periodisasi">Coba kalkulator periodisasi</a></div>');
@@ -165,7 +165,7 @@
   el("ktab").addEventListener("click", (e) => { const b = e.target.closest("[role=tab]"); if (b) pilih(b.id.slice(2)); });
   el("ktab").addEventListener("keydown", (e) => { const g = { ArrowRight: 1, ArrowLeft: 2 }[e.key]; if (!g) return; const k = TB[(TB.indexOf(AKTIF) + g) % 3]; pilih(k); el("t-" + k).focus(); });
   /* datang dari halaman contoh gizi: isi cabang, lama, dan berat latihannya */
-  try { const b = JSON.parse(sessionStorage.getItem("mk-buka") || "null"); sessionStorage.removeItem("mk-buka"); if (b) { if (CB.some((c) => c[0] === b.cb)) el("g-cb").value = b.cb; if (b.sesi && window.MKJadwal.sahH(b.sesi)) { J1 = b.sesi; ubahH = true; localStorage.setItem("mk-hari", JSON.stringify(J1)); bukaH(); el("g-m").querySelector("[data-v=jenis]").click(); } else if (b.dur) [["g-dur", b.dur], ["g-it", b.it]].forEach((x) => el(x[0]).querySelector(`[data-v="${x[1]}"]`)?.click()); } } catch (e) { /* tanpa penyimpanan */ }
+  try { const b = JSON.parse(sessionStorage.getItem("mk-buka") || "null"); sessionStorage.removeItem("mk-buka"); if (b) { window.MKBuka = 1; /* contoh yang dipilih didahulukan daripada data tersimpan */ if (CB.some((c) => c[0] === b.cb)) el("g-cb").value = b.cb; if (b.sesi && window.MKJadwal.sahH(b.sesi)) { J1 = b.sesi; ubahH = true; localStorage.setItem("mk-hari", JSON.stringify(J1)); bukaH(); el("g-m").querySelector("[data-v=jenis]").click(); } else if (b.dur) [["g-dur", b.dur], ["g-it", b.it]].forEach((x) => el(x[0]).querySelector(`[data-v="${x[1]}"]`)?.click()); } } catch (e) { /* tanpa penyimpanan */ }
   const alamat = () => { const k = location.hash.slice(1); if (TB.includes(k)) buka(k, 1); else if (k === "akun") el("akun").scrollIntoView(); };
   addEventListener("hashchange", alamat);
   WADAH.addEventListener("click", (e) => { const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) { e.preventDefault(); alamat(); } });
