@@ -44,7 +44,7 @@
     }
     gtag('config',id,{page_location:clean.href,page_referrer:ref,allow_google_signals:false,allow_ad_personalization_signals:false});
     window.mkTrack=action=>{
-      if(choice==='yes' && ['kalkulator_gizi','kalkulator_periodisasi','kalkulator_ke_program','kalkulator_zona','kalkulator_masuk','kalkulator_daftar','kalkulator_simpan','email_open','whatsapp_open','pdf_open','brief_open','feed_open','profile_play','generate_lead','newsletter_request','academy_pass','academy_finish','academy_profile','store_service','store_class','store_download','masterclass_trial','institution_brief','field_class_complete','membership_path','wellness_plan','speaker_brief','partner_brief','media_bio','research_filter','showreel_play','showreel_finish','speaker_kit_open'].includes(action))gtag('event',action);
+      if(choice==='yes' && ['kalkulator_gizi','kalkulator_periodisasi','kalkulator_ke_program','kalkulator_zona','kalkulator_masuk','kalkulator_daftar','kalkulator_simpan','kartu_unduh','kartu_bagikan','menu_susun','menu_simpan','email_open','whatsapp_open','pdf_open','brief_open','feed_open','profile_play','generate_lead','newsletter_request','academy_pass','academy_finish','academy_profile','store_service','store_class','store_download','masterclass_trial','institution_brief','field_class_complete','membership_path','wellness_plan','speaker_brief','partner_brief','media_bio','research_filter','showreel_play','showreel_finish','speaker_kit_open'].includes(action))gtag('event',action);
     };
     document.head.append(tag);
   }

@@ -49,3 +49,4 @@ main.mk .kber{padding-top:clamp(28px,4vw,56px)}.kber h2{margin-bottom:0}.kber-p{
 main .ka-o input.ka-sembunyi{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0}
 @media(max-width:860px){.kak.isi .ka-i>:not(h2){display:none}}@media(max-width:360px){.kz div{padding:10px 6px}.kz span,.kz small{font-size:.78rem}}
 @media print{#kmini,.kak{display:none}}
+main.mk .mn-h{padding:clamp(28px,4vw,56px) 0}.mn-h h1{font-size:clamp(2rem,4.4vw,3.4rem)}.kr .kkr{width:100%;margin-top:14px;background:#fff!important;color:#06233d!important}.kr .kn a{color:inherit;text-decoration:underline;text-underline-offset:3px}

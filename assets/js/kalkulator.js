@@ -17,7 +17,7 @@
     if (F < a) { F = a; K = Math.max(0, (E - 4 * P - 9 * F) / 4); } else if (F > b) { F = b; K = (E - 4 * P - 9 * F) / 4; }
     return { E, K, P, F, W, imt, nama: c[1] };
   }
-  window.MKHitung = { gizi };
+  window.MKHitung = { gizi, CB };
   const WADAH = el("kalk"); if (!WADAH) return;
   WADAH.innerHTML = `<div id="ktab" role="tablist" aria-label="Pilih kalkulator"><button role="tab" id="t-gizi" aria-controls="k-gizi" aria-selected="true">Gizi</button><button role="tab" id="t-periodisasi" aria-controls="k-periodisasi" aria-selected="false">Periodisasi</button><button role="tab" id="t-zona" aria-controls="k-zona" aria-selected="false">Zona Latihan</button></div>
 <div class="kp" id="k-gizi" role="tabpanel" aria-labelledby="t-gizi"><form class="ki" id="kg" onsubmit="return false" autocomplete="off">
@@ -48,7 +48,13 @@
   const mini = (t) => { MINI[AKTIF] = t; el("kmini").innerHTML = t ? `<span>${t}</span><b>Lihat hasil</b>` : ""; }, MINI = {}; let AKTIF = "gizi";
   WADAH.addEventListener("focusin", (e) => { if (e.target.matches("input[inputmode]")) setTimeout(() => e.target.select(), 0); });
   el("g-cb").innerHTML = CB.map((c) => `<option value="${c[0]}">${c[1]}</option>`).join(""); el("g-cb").value = "bulutangkis";
-  const bagi = (id, isi) => { window.BAGI_TAMBAH = window.BAGI_TAMBAH || {}; window.BAGI_TAMBAH[id] = isi; return `<div class="bagi">${MK.bagiHtml("kalk:" + id)}</div>`; };
+  const KARTU = {}, tombolKartu = (k, isi) => { KARTU[k] = isi; return `<button type="button" class="kb kkr" data-kartu="${k}">Unduh untuk Story atau feed</button>`; };
+  WADAH.addEventListener("click", (e) => { const b = e.target.closest("[data-kartu]"); if (b) window.MKKartu.buka(KARTU[b.dataset.kartu]); });
+
+  /* kebutuhan sehari dalam satuan penukar */
+  const komposisi = (r) => { const M = window.MKMenu, k = M.komposisi({ K: r.K, P: r.P, F: r.F }), B = (g, n, x) => `<li><b>${n}</b><b>${M.angka(k[g])} penukar</b><small>${x}</small></li>`;
+    return `<div class="kkom"><h4>Komposisi makanan sehari</h4><p class="kn">Dalam satuan penukar, supaya mudah ditukar dengan bahan setara.</p><ul>${B("karbo", "Karbohidrat", "1 = nasi ¾ gelas, roti 3 iris, atau kentang 2 biji sedang")}${B("hewani", "Lauk hewani", "1 = ayam atau ikan 1 potong sedang, atau telur 1 butir")}${B("nabati", "Lauk nabati", "1 = tempe 2 potong sedang atau tahu 1 biji besar")}${B("sayur", "Sayur", "1 = 1 gelas sayur matang")}${B("buah", "Buah", "1 = pisang 1 buah atau pepaya 1 potong besar")}${B("susu", "Susu", "1 = 1 gelas")}${B("lemak", "Sumber lemak", "1 = minyak 1 sdt, alpukat ½ buah, atau kacang tanah 2 sdm")}</ul></div>`; };
+  WADAH.addEventListener("click", (e) => { if (!e.target.closest("[data-menu]") || !HG || !ubahG) return; try { sessionStorage.setItem("mk-menu-q", JSON.stringify(HG.q)); } catch (x) { /* tanpa penyimpanan */ } });
 
   function tampilGizi(u) {
     if (u) ubahG = true; HG = null; if (u) mini(""); const o = el("g-hasil"), q = { jk: el("g-jk").dataset.v, bb: angka("g-bb"), tb: angka("g-tb"), us: angka("g-us"), cb: el("g-cb").value, dur: +el("g-dur").dataset.v, it: +el("g-it").dataset.v };
@@ -67,8 +73,8 @@
       <p class="kn">Karbohidratnya setara sekitar ${fmt(r.K / 40)} penukar, misalnya ${fmt(r.K / 40)} × 100 g nasi. Bagi ke semua waktu makan, termasuk dari roti, kentang, dan buah.</p>
       <h4>Karbohidrat di hari istirahat dan hari berat</h4><div class="kh">${H.map((h) => `<div><span>${h[0]}</span><i><em style="width:${100 * h[1] / mx}%"></em></i><b>${fmt(h[1])} g</b></div>`).join("")}</div>
       ${r.imt < 18.5 ? '<p class="kw">Berat badan Anda tergolong rendah untuk tinggi ini. Bicarakan dengan ahli gizi sebelum menambah latihan.</p>' : ""}${r.W < q.bb ? '<p class="kn">Perhitungan memakai berat badan acuan karena IMT di atas 25, sesuai panduan Kemenkes. Pada atlet berotot, IMT bisa menyesatkan. Ukur komposisi tubuh agar lebih tepat.</p>' : ""}
-      <div class="kact"><button type="button" class="kb u" data-simpan>Simpan hasil saya</button><a class="kb" href="gizi.html">Hitung lebih rinci</a></div>
-      <p class="kn">Suka hasilnya? Bagikan tanpa berat badan dan kalori.</p>${bagi(id, { id: "gizi-atlet", w: "o", label: "Kalkulator Gizi Atlet", tgl: { a: fmt(kk, 1) + " g/kg", b: "karbohidrat per kg berat badan" }, judul: q.dur ? `Hari latihan ${q.dur} menit, ${r.nama.toLowerCase()}` : `Hari istirahat, ${r.nama.toLowerCase()}`, poin: [`Protein ${fmt(kp, 1)} g per kg berat badan`, "Karbohidrat mengikuti beratnya latihan"], isi: "Berapa kebutuhanmu? Isi enam data, hasilnya langsung keluar.", ajak: "Coba gratis: murykuswari.com/kalkulator", teks: "Kebutuhan gizi atlet berubah mengikuti latihannya. Hitung kebutuhanmu, gratis dan tanpa daftar:\nhttps://murykuswari.com/kalkulator#gizi\n\n#GiziAtlet #GiziOlahraga #MuryKuswari" })}`;
+      ${window.MKMenu ? komposisi(r) : ""}<div class="kact"><a class="kb u" href="menu.html" data-menu>Susun menu 1–7 hari</a><button type="button" class="kb" data-simpan>Simpan hasil</button></div><p class="kn"><a href="gizi.html">Hitung lebih rinci</a></p>
+      ${tombolKartu("gizi", { berkas: "gizi-atlet", warna: "o", label: q.dur ? `Hari latihan ${q.dur} menit, ${["ringan", "sedang", "berat"][q.it]}` : "Hari istirahat", judul: "Kebutuhan gizi saya", besar: fmt(r.K) + " g", kecil: "karbohidrat untuk bahan bakar latihan", kalori: { besar: fmt(Math.round(t / 10) * 10) + " kkal", kecil: "kebutuhan energi sehari" }, baris: bagian.map((b) => [b[0], fmt(b[1]) + " g"]), catatan: `Setara sekitar ${fmt(r.K / 40)} porsi nasi 100 g, dibagi ke semua waktu makan. Kebutuhanmu bisa berbeda.`, cabor: r.nama })}`;
     if (u) window.mkTrack?.("kalkulator_gizi");
   }
 
@@ -90,7 +96,7 @@
       <figure class="kg"><svg viewBox="0 0 100 61" preserveAspectRatio="none" role="img" aria-label="Volume latihan ${nw} minggu, turun menjelang lomba"><g>${gr}</g><path d="${gi}" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><figcaption>Batang: banyaknya latihan per minggu. Garis putih: beratnya latihan.</figcaption></figure>
       <ol class="kf">${s.map((x) => `<li><i style="background:${PC[x.ph][0]}"></i><div><b>${PH[x.ph][0]}</b><span>${x.n} minggu · ${tg(x.a)}–${tg(x.b < d ? x.b : d)}</span><p>${ISI[x.ph]}</p></div></li>`).join("")}</ol>
       <div class="kact"><button type="button" class="kb u" data-simpan>Simpan dan susun program harian</button><a class="kb" href="#gizi">Hitung gizinya</a></div>
-      <p class="kn">Program harian berisi sesi, gerakan, dan catatan latihan sampai hari lomba.</p>${bagi(id, { id: "periodisasi", w: "b", label: "Kalkulator Periodisasi", tgl: { a: n + " hari", b: "menuju lomba " + nm.toLowerCase() }, judul: "Sudah punya rencana sampai hari lomba?", poin: s.slice(0, 5).map((x) => `${PH[x.ph][0]}: ${x.n} minggu`), isi: "Masukkan tanggal lomba. Fase latihannya langsung tersusun.", ajak: "Coba gratis: murykuswari.com/kalkulator", teks: `${n} hari menuju lomba. Susun fase latihanmu sampai hari lomba, gratis dan tanpa daftar:\nhttps://murykuswari.com/kalkulator#periodisasi\n\n#Periodisasi #SiklusJuara #MuryKuswari` })}`;
+      ${tombolKartu("periodisasi", { berkas: "periodisasi", warna: "b", label: `${nm}, lomba ${tg(d)} ${d.slice(0, 4)}`, judul: "Rencana latihan saya", besar: n + " hari", kecil: "menuju lomba", baris: s.slice(0, 6).map((x) => [PH[x.ph][0], x.n + " minggu"]), catatan: "Fase latihan sampai hari lomba. Lama tiap fase disesuaikan pelatih.", kaki: "www.murykuswari.com/siklusjuara", cabor: nm })}<p class="kn">Program harian berisi sesi, gerakan, dan catatan latihan sampai hari lomba.</p>`;
     if (u) window.mkTrack?.("kalkulator_periodisasi");
   }
   /* ---------- zona latihan ---------- */
@@ -108,7 +114,7 @@
       <ol class="kzn">${ZN.map((z, i) => `<li${i === t ? ' class="on"' : ""}><b>${z[0]}</b><span>${r.z[i][0]}–${r.z[i][1]}</span><small>${z[3]}. ${z[4]}.</small></li>`).join("")}</ol>
       <p>${SR[t][0]} ${SR[t][1]}</p><p class="kn">Tidak punya jam tangan? Pakai patokan bicara di atas. Hentikan latihan dan cari pertolongan bila nyeri dada, sesak berat, atau pusing. Obat jantung tertentu menurunkan denyut, jadi tanyakan dokter Anda.</p>
       <div class="kact"><button type="button" class="kb u" data-simpan>Simpan zona saya</button><a class="kb" href="#periodisasi">Susun fase latihan</a></div>
-      <p class="kn">Denyut maksimal perkiraan ${fmt(r.mx)} per menit.</p>${bagi(id, { id: "zona-latihan", w: "b", label: "Kalkulator Zona Latihan", tgl: { a: ZN[t][2] - 1 >= 99 ? "90%+" : `${ZN[t][1]}–${ZN[t][2]}%`, b: "cadangan denyut jantung" }, judul: `Zona ${ZN[t][0].toLowerCase()}: ${ZN[t][3].toLowerCase()}`, poin: [ZN[t][4], SR[t][0]], isi: "Isi usia dan denyut istirahat. Zona latihanmu langsung keluar.", ajak: "Coba gratis: murykuswari.com/kalkulator", teks: "Latihan ringan, sedang, atau berat? Cek zona latihanmu, gratis:\nhttps://murykuswari.com/kalkulator#zona\n\n#ZonaLatihan #MuryKuswari" })}`;
+      ${tombolKartu("zona", { berkas: "zona-latihan", warna: "b", label: "Zona latihan saya", judul: `${el("z-t").querySelector("[aria-pressed=true]").textContent}: zona ${ZN[t][0].toLowerCase()}`, besar: `${m[0]}–${m[1]}`, kecil: "denyut per menit", baris: ZN.map((z, i) => [z[0], r.z[i].join("–")]), catatan: `${ZN[t][3]}. ${SR[t][0]}` })}<p class="kn">Denyut maksimal perkiraan ${fmt(r.mx)} per menit.</p>`;
     if (u) window.mkTrack?.("kalkulator_zona");
   }
   ["z-us", "z-ist"].forEach((i) => el(i).addEventListener("input", () => tampilZona(1)));

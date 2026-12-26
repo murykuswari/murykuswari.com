@@ -76,6 +76,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
         <div class="ak-tombol">
           <button type="button" class="btn btn-primary" id="ak-kartu">Kartu profil untuk posting</button>
+          <a class="btn btn-ghost ak-putih" href="menu.html">Rancang menu</a>
           <a class="btn btn-ghost ak-putih" href="gizi.html">+ Pengukuran dasar</a>
           <a class="btn btn-ghost ak-putih" href="pengukuran.html">Pengukuran Lengkap</a>
           <a class="btn btn-ghost ak-putih" href="siklus-juara.html#dasbor">Siklus Juara</a>

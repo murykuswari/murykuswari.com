@@ -44,7 +44,7 @@
   function tampilGratis() {
     if (!GRATIS) return;
     document.querySelectorAll("[data-gratis]").forEach((e) => { e.textContent = e.dataset.gratis.replace("{s}", GRATIS); });
-    if (![...(S.academy ? ["toko.html", "membership.html", "academy.html", "premium.html", "masterclass.html"] : []), "index.html", "kalkulator.html", "layanan.html", "pengukuran.html", "pendampingan.html", "gizi.html", "adi.html", "wellness.html", "konsultasi/"].includes(currentPage())) return;
+    if (![...(S.academy ? ["toko.html", "membership.html", "academy.html", "premium.html", "masterclass.html"] : []), "index.html", "kalkulator.html", "menu.html", "layanan.html", "pengukuran.html", "pendampingan.html", "gizi.html", "adi.html", "wellness.html", "konsultasi/"].includes(currentPage())) return;
     const h = document.getElementById("site-header"), d = document.createElement("div"); if (!h) return;
     d.className = "gr-bar no-print"; d.setAttribute("role", "note");
     d.innerHTML = `<div class="wrap"><p><b>Gratis sampai ${GRATIS}.</b> Semua layanan digital untuk yang terdaftar, kecuali konsultasi langsung dengan ahli.</p>${currentPage() === "konsultasi/" ? "" : '<a href="kalkulator.html#akun">Daftar</a>'}</div>`;
@@ -167,7 +167,7 @@
     el.className = "site-footer";
     const year = new Date().getFullYear();
     const KOLOM = [
-      ["Untuk Atlet", [["kalkulator.html", "Kalkulator Gizi &amp; Periodisasi"], ["siklus-juara.html", "Siklus Juara"], ["konsultasi/", "Konsultasi Gizi Personal"], ["pendampingan.html", "Pendampingan Atlet"], ["pengukuran.html", "Pengukuran Lengkap"], ["adi.html", "Indeks Kualitas Diet Atlet"]]],
+      ["Untuk Atlet", [["kalkulator.html", "Kalkulator Gizi &amp; Latihan"], ["menu.html", "Rancang Menu Atlet"], ["siklus-juara.html", "Siklus Juara"], ["konsultasi/", "Konsultasi Gizi Personal"], ["pendampingan.html", "Pendampingan Atlet"], ["pengukuran.html", "Pengukuran Lengkap"], ["adi.html", "Indeks Kualitas Diet Atlet"]]],
       ["Alat Ukur", [...(S.academy ? [["academy.html", "Mury Kuswari Academy"], ["membership.html", "Keanggotaan"], ["toko.html", "Toko Digital"]] : []), ["gizi.html", "Atlet &amp; Fitness"], ["kalkulator-laju-keringat.html", "Laju Keringat"], ["wellness.html", "Kebugaran Karyawan"]]],
       ["Riset &amp; Media", [["publikasi.html", "Penelitian, Buku &amp; Abdimas"], ["berita.html", "Berita &amp; Liputan Media"], ["kegiatan.html", "Kabar Kegiatan"], ["insight.html#berlangganan", "Ikuti Artikel"], ["unduhan.html", "Unduhan Modul"]]],
       ["Kerja Sama", [["pembicara.html", "Portofolio Pembicara"], ["dampak.html", "Studi Kasus"], ["kontak.html", "Ajukan Kerja Sama"], ["bio.html", "Tautan Cepat"], [S.cv, "Unduh CV / Profil", "download"]]]

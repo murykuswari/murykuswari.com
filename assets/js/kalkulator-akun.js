@@ -22,11 +22,11 @@
         <button class="kb u" type="submit">Selesai dan simpan hasil</button><p class="kn">Data disimpan untuk layanan yang Anda pakai. <a href="informasi.html">Penggunaan data</a></p></form>`; }
     const h = H(), n = (akun?.profil?.nama || eml).split(" ")[0], per = h.tab === "periodisasi";
     return `<div class="ka-siap"><h3>${simpan_ ? "Hasil Anda tersimpan" : "Halo, " + esc(n)}</h3><p>${simpan_ ? "Hitung lagi kapan saja. Setiap hasil yang disimpan masuk ke grafik Anda." : h.ubah ? "Hasil di atas siap disimpan ke akun Anda." : "Ganti contoh di atas dengan data Anda, lalu simpan."}</p><div class="kact">${simpan_ ? "" : `<button type="button" class="kb u" data-simpan${h.ubah ? "" : " disabled"}>${per ? "Susun program harian" : "Simpan hasil ini"}</button>`}<a class="kb${simpan_ ? " u" : ""}" href="akun.html">Lihat grafik saya</a></div>
-      <ul class="ka-lnj"><li><a href="gizi.html">Komposisi tubuh dan VO2max</a></li><li><a href="siklus-juara.html#dasbor">Program dan catatan latihan</a></li><li><a href="pengukuran.html">Pengukuran lengkap</a></li></ul></div>`;
+      <ul class="ka-lnj"><li><a href="menu.html">Rancang menu 1–7 hari</a></li><li><a href="gizi.html">Komposisi tubuh dan VO2max</a></li><li><a href="siklus-juara.html#dasbor">Program dan catatan latihan</a></li><li><a href="pengukuran.html">Pengukuran lengkap</a></li></ul></div>`;
   }
   function gambar(fokus) {
     const m = L === "siap", o = $("akun"); o.className = "kak" + (m ? " siap" : L === "baru" ? "" : " isi");
-    o.innerHTML = `<div class="ka-i"><h2 id="ka-h">${m ? "Akun Anda" : JUDUL[H().tab]}</h2>${m ? "" : `<p>Akun gratis membuka semua fitur di dashboard Anda.</p><ul class="ka-f"><li><b>Grafik perubahan</b> berat badan, energi, dan kebugaran</li><li><b>Program latihan harian</b> dengan catatan sampai hari lomba</li><li><b>Alat lengkap:</b> komposisi tubuh, VO2max, laju keringat, makan sekitar latihan</li><li><b>Terhubung dengan pelatih</b> dan bahan siap untuk konsultasi</li></ul>${G ? `<p class="kn">Semua layanan digital gratis sampai ${esc(G)}. Konsultasi langsung dengan ahli tetap berbayar.</p>` : ""}`}</div><div class="ka-o">${isi()}<p class="ka-er" role="alert"></p></div>`;
+    o.innerHTML = `<div class="ka-i"><h2 id="ka-h">${m ? "Akun Anda" : JUDUL[H().tab]}</h2>${m ? "" : `<p>Akun gratis membuka semua fitur di dashboard Anda.</p><ul class="ka-f"><li><b>Grafik perubahan</b> berat badan, energi, dan kebugaran</li><li><b>Menu 1–7 hari</b> yang porsinya mengikuti kebutuhan gizi Anda</li><li><b>Program latihan harian</b> dengan catatan sampai hari lomba</li><li><b>Alat lengkap:</b> komposisi tubuh, VO2max, laju keringat, makan sekitar latihan</li><li><b>Terhubung dengan pelatih</b> dan bahan siap untuk konsultasi</li></ul>${G ? `<p class="kn">Semua layanan digital gratis sampai ${esc(G)}. Konsultasi langsung dengan ahli tetap berbayar.</p>` : ""}`}</div><div class="ka-o">${isi()}<p class="ka-er" role="alert"></p></div>`;
     if (fokus) { const f = o.querySelector(".ka-o input:not(.ka-sembunyi),.ka-o button"); f && f.focus({ preventScroll: true }); }
   }
   const salah = (t) => { const e = $("akun").querySelector(".ka-er"); if (e) e.textContent = t || ""; }, sibuk = (b, t) => { if (!b) return; if (t) { b.dataset.t = b.textContent; b.textContent = t; b.disabled = true; } else { b.textContent = b.dataset.t || b.textContent; b.disabled = false; } }, GAGAL = "Layanan belum bisa dihubungi. Periksa internet, lalu coba lagi.";
@@ -75,7 +75,9 @@
     $("kalk").addEventListener("input", (e) => { if (!e.target.closest("#akun")) segar(); }); $("kalk").addEventListener("click", (e) => { if (e.target.closest(".kp .kc")) segar(); });
     lanjut();
   }
+  const kembali = () => { const k = baca(sessionStorage, "mk-lanjut"); if (L !== "siap" || k !== "menu.html") return false; try { sessionStorage.removeItem("mk-lanjut"); } catch (e) { /* abaikan */ } location.href = k; return true; };
   async function selesai() {
+    if (kembali()) return;
     if (L === "siap" && tunda && H().ubah) { try { await simpan(); } catch (x) { gambar(); return salah(x.pesan || GAGAL); } }
     gambar(L === "profil"); if (L !== "profil") keAkun();
   }
