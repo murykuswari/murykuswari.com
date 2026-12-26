@@ -1,0 +1,16 @@
+/* Isian latihan seminggu, dipakai kalkulator dan perancang menu. Data: 7 hari × [{ t, dur, it }] (paling banyak dua sesi). */
+window.MKJadwal = (function () {
+  const T = window.MKRumus.TIPE, HR = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"], DR = [30, 45, 60, 75, 90, 105, 120, 150, 180], IT = ["Ringan", "Sedang", "Berat"], s = (t, dur, it) => ({ t, dur: dur ?? T[t].d, it: it ?? T[t].i });
+  const CONTOH = { gim: ["Ada gim", () => [[s("gim")], [s("teknik", 60), s("endurance", 45)], [s("libur")], [s("endurance")], [s("beban"), s("teknik", 60)], [s("interval")], [s("pemulihan")]]], fisik: ["Fokus fisik", () => [[s("beban")], [s("endurance", 75)], [s("teknik")], [s("interval")], [s("beban")], [s("endurance", 90)], [s("libur")]]], lomba: ["Pekan lomba", () => [[s("teknik", 75)], [s("interval", 45)], [s("teknik", 60, 0)], [s("pemulihan")], [s("teknik", 45, 0)], [s("gim")], [s("libur")]]] };
+  const pil = (o, v) => o.map((x) => `<option value="${x[0]}"${String(x[0]) === String(v) ? " selected" : ""}>${x[1]}</option>`).join("");
+  const sesi = (h, i, d) => `<div class="jd-s" style="--w:${T[d.t].c}"><select data-j="${h}-${i}-t" aria-label="Jenis latihan ${HR[h]}">${pil(Object.keys(T).filter((k) => !i || k !== "libur").map((k) => [k, T[k].n]), d.t)}</select>${T[d.t].met ? `<select data-j="${h}-${i}-dur" aria-label="Lama latihan ${HR[h]}">${pil(DR.map((x) => [x, x + " menit"]), d.dur)}</select><select data-j="${h}-${i}-it" aria-label="Berat latihan ${HR[h]}">${pil(IT.map((x, k) => [k, x]), d.it)}</select>` : ""}${i ? `<button type="button" data-jx="${h}" aria-label="Hapus sesi kedua ${HR[h]}">×</button>` : ""}</div>`;
+  const html = (J, info) => `<div class="jd"><p class="jd-c">Mulai dari contoh: ${Object.keys(CONTOH).map((k) => `<button type="button" data-jc="${k}">${CONTOH[k][0]}</button>`).join("")}</p><ol>${J.map((d, h) => `<li><div class="jd-h"><b>${HR[h]}</b><span>${info ? info(d, h) : ""}</span></div>${d.map((x, i) => sesi(h, i, x)).join("")}${d.length < 2 && T[d[0].t].met ? `<button type="button" class="jd-t" data-jt="${h}">+ Sesi kedua</button>` : ""}</li>`).join("")}</ol></div>`;
+  /* mengembalikan true bila J berubah */
+  function ubah(J, e) {
+    const x = e.target.closest("[data-j],[data-jx],[data-jt],[data-jc]"); if (!x) return false; const d = x.dataset;
+    if (d.j && e.type === "change") { const [h, i, k] = d.j.split("-"); const r = J[h][i]; if (k === "t") { J[h][i] = s(x.value); if (x.value === "libur") J[h].length = 1; } else r[k] = +x.value; return true; }
+    if (e.type !== "click") return false; if (d.jx) { J[d.jx].length = 1; return true; } if (d.jt) { J[d.jt].push(s(J[d.jt][0].t === "teknik" ? "endurance" : "teknik", 45)); return true; } if (d.jc) { J.splice(0, 7, ...CONTOH[d.jc][1]()); return true; } return false;
+  }
+  const label = (d) => { const a = window.MKRumus.latihan(d); return a.length ? a.map((x) => T[x.t].s).join(" + ") + `, ${a.reduce((q, x) => q + x.dur, 0)} menit` : "Libur"; }, pendek = (d) => { const a = window.MKRumus.latihan(d); return a.length ? a.map((x) => T[x.t].s).join(" + ") : "Libur"; };
+  return { HR, html, ubah, label, pendek, contoh: () => CONTOH.gim[1](), sah: (J) => Array.isArray(J) && J.length === 7 && J.every((d) => Array.isArray(d) && d.length && d.length < 3 && d.every((x) => T[x.t])) };
+})();

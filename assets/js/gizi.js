@@ -323,7 +323,7 @@
     const dPAL = ((met - 1) * (1.15 / 0.9) * dur) / 1440;
     const pal = base + dPAL;
     const cat = pal < 1.4 ? 0 : pal < 1.6 ? 1 : pal < 1.9 ? 2 : 3;
-    const pa = PA_COEF[jk + (anak ? "a" : "")][cat];
+    const pa = anak ? PA_COEF[jk + "a"][cat] : window.MKRumus.pa(jk, pal);
 
     // 2. Berat badan untuk perhitungan: BBI bila status gizi lebih (Kemenkes 2021).
     const imt = bb / (H * H);
@@ -371,6 +371,12 @@
     if (F < Flo) { F = Flo; C = Math.max(0, (E - 4 * P - 9 * F) / 4); fatNote = "cut"; }
     else if (F > Fhi) { F = Fhi; C = (E - 4 * P - 9 * F) / 4; fatNote = "add"; }
 
+    // Dewasa: lemak 0,8–1,0 g/kg, protein menurut kelompok latihan, karbohidrat mengisi sisa energi (rumus-gizi.js).
+    if (!anak) {
+      const m = window.MKRumus.makro({ E, W, kel: kelKey === "atlet" ? "permainan" : kelKey, dur, L }), pLama = P;
+      P = adj < 0 || effFase === "preWL" ? Math.max(P, m.P) : m.P; F = m.F; C = Math.max(0, (E - 4 * P - 9 * F) / 4); fatNote = ""; proG = P / W; proSrc = "1,5–2,0 g/kg menurut jenis dan beban latihan (ACSM 2016; ISSN 2017)";
+    }
+
     const pctFat = pctLemak("en-lemak");
     const ffm = pctFat ? bb * (1 - pctFat / 100) : null;
     const ea = ffm ? (E - eee) / ffm : null;
@@ -409,7 +415,7 @@
       ${R.ea != null ? `<div class="callout ${R.ea < 30 ? "bad" : R.ea < 45 ? "warn" : "good"}"><strong>Ketersediaan energi: ${f0(R.ea)} kkal/kg massa bebas lemak.</strong> ${R.ea < 30 ? "Di bawah 30: risiko Relative Energy Deficiency in Sport (RED-S): gangguan hormon, tulang, imunitas, dan performa. Jangan memperbesar defisit." : R.ea < 45 ? "30–45: masih dapat diterima untuk penurunan berat bertahap, pantau kelelahan dan siklus haid." : "≥45: optimal untuk kesehatan dan adaptasi latihan."} (Loucks 2011; IOC 2018)</div>` : ""}
       ${R.fatNote === "cut" ? `<div class="callout warn">Kebutuhan karbohidrat menurut tabel (${f0(R.Ctable)} g) tidak muat dalam total energi bila lemak minimal ${R.fatPct[0]}% energi. Karbohidrat disesuaikan menjadi ${f0(R.C)} g. Bila performa menurun atau berat badan turun tanpa disengaja, naikkan asupan energi.</div>` : ""}
       ${R.fatNote === "add" ? `<div class="callout">Sisa energi setelah protein dan karbohidrat melebihi batas lemak ${R.fatPct[1]}% energi, sehingga kelebihannya dialokasikan ke karbohidrat (${f0(R.Ctable)} → ${f0(R.C)} g).</div>` : ""}
-      ${R.kelKey === "power" ? `<p class="note" style="margin-top:12px">Catatan: Tabel 27 Kemenkes mencantumkan 8–12 g KH/kg untuk kelompok power, lebih tinggi dari anjuran ACSM/IOC untuk latihan kekuatan (±4–7 g/kg). Kalkulator tetap membatasi KH agar sesuai total energi.</p>` : ""}`;
+      ${R.anak && R.kelKey === "power" ? `<p class="note" style="margin-top:12px">Catatan: Tabel 27 Kemenkes mencantumkan 8–12 g KH/kg untuk kelompok power, lebih tinggi dari anjuran ACSM/IOC untuk latihan kekuatan (±4–7 g/kg). Kalkulator tetap membatasi KH agar sesuai total energi.</p>` : ""}`;
 
     const koniTxt = R.koni ? `Kelompok KONI <strong>${R.koni.n}</strong>: estimasi ${R.koni.e[1] ? rng(R.koni.e, 0) : "> " + f0(R.koni.e[0])} kkal/hari; KH ${R.koni.c.join("–")}%, protein ${R.koni.p.join("–")}%, lemak ${R.koni.f.join("–")}% energi (Kemenkes 2022, Tabel 4).` : "Cabang ini tidak termasuk pengelompokan KONI; batas lemak memakai 20–35% energi (ACSM 2016).";
     det.innerHTML = steps("Cara menghitung (langkah demi langkah)", [
@@ -417,9 +423,9 @@
       `<strong>Berat badan dasar hitung.</strong> IMT ${f1(R.imt)}. ${R.useBBI ? `Status gizi lebih, sehingga dipakai BBI Broca = <strong>${f1(R.bbi)} kg</strong> (Kemenkes 2021).` : `Dipakai berat aktual <strong>${f1(R.W)} kg</strong>.`}`,
       `<strong>Kebutuhan energi.</strong> ${R.anak ? "Rumus IOM 2005 usia 9–18 tahun" : `Rumus Kemenkes 2021 (${jk === "L" ? "laki-laki" : "perempuan"})`}: <code>${R.rumus}</code> = <strong>${f0(R.eer)} kkal</strong>.${R.adj ? ` Penyesuaian tujuan ${R.adj > 0 ? "+" : "−"}${Math.abs(R.adj)} kkal${R.adj > 0 ? " (Kemenkes 2021: +360–480 kkal untuk menambah 1 kg massa otot)" : " (±0,5 kg/minggu)"} → <strong>${f0(R.E)} kkal</strong>.` : ""} Sebagai pembanding, metode faktorial BMR Mifflin-St Jeor ${f0(R.bmr)} × PAL ${f2(R.pal)} = ${f0(R.bmr * R.pal)} kkal.`,
       `<strong>Beban latihan.</strong> ${f0(R.dur)} menit × faktor intensitas ${fx(INT_FACTOR[R.it], 1)} = ${f1(R.effH)} jam-efektif → beban <strong>${LOAD[R.loadIdx].n}</strong>; ACSM 2016 menganjurkan ${rng(LOAD[R.loadIdx].cho, 0)} g KH/kg. Posisi dalam rentang tabel: ${f0(R.L * 100)}% (0% = batas bawah untuk hari ringan, 100% = batas atas untuk ≥4 jam latihan berat).`,
-      `<strong>Karbohidrat.</strong> Rentang ${R.choSrc}. ${f2(R.choG)} g/kg × ${f1(R.W)} kg = ${f0(R.Ctable)} g${R.fatNote ? ` → disesuaikan ${f0(R.C)} g` : ""} = ${f0(R.C * 4)} kkal (1 g KH = 4 kkal).`,
+      R.anak ? `<strong>Karbohidrat.</strong> Rentang ${R.choSrc}. ${f2(R.choG)} g/kg × ${f1(R.W)} kg = ${f0(R.Ctable)} g${R.fatNote ? ` → disesuaikan ${f0(R.C)} g` : ""} = ${f0(R.C * 4)} kkal (1 g KH = 4 kkal).` : `<strong>Karbohidrat.</strong> Sisa energi: <code>(${f0(R.E)} − ${f0(R.P * 4)} − ${f0(R.F * 9)}) / 4 = ${f0(R.C)} g</code>, setara ${f1(R.C / R.W)} g/kg. Pembanding ACSM 2016: 3–5 g/kg hari ringan, 5–7 sedang, 6–10 berat. Tabel ${R.choSrc}.`,
       `<strong>Protein.</strong> Rentang ${R.proSrc}. ${f2(R.proG)} g/kg × ${f1(R.W)} kg = <strong>${f0(R.P)} g</strong> = ${f0(R.P * 4)} kkal. Bagi rata 0,3 g/kg (±${f0(0.3 * R.bb)} g) setiap 3–4 jam (ISSN 2017).`,
-      `<strong>Lemak.</strong> Sisa energi: <code>(${f0(R.E)} − ${f0(R.P * 4)} − ${f0(R.C * 4)}) / 9 = ${f0(R.F)} g</code> (1 g lemak = 9 kkal), dibatasi ${R.fatPct[0]}–${R.fatPct[1]}% energi. Pembanding: ${fatRef} (Kemenkes 2021). Utamakan lemak tak jenuh.`,
+      R.anak ? `<strong>Lemak.</strong> Sisa energi: <code>(${f0(R.E)} − ${f0(R.P * 4)} − ${f0(R.C * 4)}) / 9 = ${f0(R.F)} g</code> (1 g lemak = 9 kkal), dibatasi ${R.fatPct[0]}–${R.fatPct[1]}% energi. Pembanding: ${fatRef} (Kemenkes 2021). Utamakan lemak tak jenuh.` : `<strong>Lemak.</strong> 20% energi, dijaga antara 0,8 dan 1,0 g/kg: <strong>${f0(R.F)} g</strong> (${f1(R.F / R.W)} g/kg) = ${f0(R.F * 9)} kkal. Pembanding: ${fatRef} (Kemenkes 2021). Utamakan lemak tak jenuh.`,
       `<strong>Fase periodisasi.</strong> ${R.fase.n}: KH ${rng(R.fase.cho, 0)}, protein ${rng(R.fase.pro)}, lemak ${rng(R.fase.fat)} g/kg/hari (Kemenkes 2021 Tabel 10, 12, 14).`,
       koniTxt,
       `<strong>Pembagian makan.</strong> Latihan 1×/hari: 3 kali makan utama. Latihan 2–3×/hari atau sangat melelahkan: 4–6 kali makan dengan porsi lebih kecil (Kemenkes 2021). Lihat tab <em>Makan Sekitar Latihan</em> untuk takaran sebelum, saat, dan setelah latihan.`

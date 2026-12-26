@@ -2,20 +2,17 @@
    Gizi: versi ringkas dari energiCore() di gizi.js (Kemenkes RI 2021/2022, IOM 2005, ACSM 2016). Bila tabel di sana berubah, ubah juga di sini.
    Periodisasi: memakai build() dan data dari assets/siklusjuara. */
 (function () {
-  const el = (i) => document.getElementById(i), fmt = (n, d = 0) => Number(n).toLocaleString("id-ID", { maximumFractionDigits: d }), jepit = (x, a, b) => Math.min(b, Math.max(a, x)), sela = (r, t) => r[0] + (r[1] - r[0]) * t;
-  const KEL = { power: [[8, 12], [1.4, 1.7]], endurance: [[6, 10], [1.2, 1.4]], sprint: [[5, 7], [1.6, 1.7]], permainan: [[5, 7], [1.4, 1.7]], ringan: [[3, 5], [1.2, 1.6]] };
-  const LEMAK = { akurasi: [20, 30], konsentrasi: [25, 30], permainan: [30, 35], beladiri: [25, 30], terukur: [20, 30] };
+  const el = (i) => document.getElementById(i), fmt = (n, d = 0) => Number(n).toLocaleString("id-ID", { maximumFractionDigits: d }), jepit = (x, a, b) => Math.min(b, Math.max(a, x));
   const CB = [["sepakbola", "Sepak bola atau futsal", "permainan", "permainan", [7, 8, 10]], ["basket", "Bola basket", "permainan", "permainan", [6, 6.5, 8]], ["voli", "Bola voli", "permainan", "permainan", [4, 6, 8]], ["bulutangkis", "Bulu tangkis", "permainan", "permainan", [5.5, 7, 8]], ["tenis", "Tenis lapangan", "permainan", "permainan", [5, 7.3, 8]], ["tenismeja", "Tenis meja", "permainan", "permainan", [3.5, 4, 5]], ["takraw", "Sepak takraw", "permainan", "permainan", [5, 7, 8]], ["hoki", "Hoki atau rugbi", "permainan", "permainan", [6, 7.8, 8.3]], ["beladiri", "Bela diri (silat, taekwondo, karate, judo)", "permainan", "beladiri", [5.3, 7.8, 10.3]], ["tinju", "Tinju", "power", "beladiri", [5.5, 7.8, 12.8]], ["sprint", "Lari sprint 100–400 m", "sprint", "terukur", [5, 8, 10]], ["lompat", "Lompat dan lempar", "power", "terukur", [4, 5, 6]], ["larijauh", "Lari jarak menengah, jauh, maraton", "endurance", "terukur", [8.3, 9.8, 11.8]], ["sepeda", "Balap sepeda", "endurance", "terukur", [6.8, 8, 10]], ["renangjauh", "Renang di atas 400 m", "endurance", "terukur", [5.8, 8.3, 9.8]], ["renangsprint", "Renang 50–200 m", "sprint", "terukur", [5.8, 8.3, 9.8]], ["dayung", "Dayung", "endurance", "terukur", [4.8, 7, 8.5]], ["angkatbesi", "Angkat besi atau angkat berat", "power", "terukur", [3.5, 5, 6]], ["senam", "Senam", "power", "konsentrasi", [3, 3.8, 5.5]], ["panahan", "Panahan atau menembak", "ringan", "akurasi", [2.5, 3.5, 4.3]], ["gym", "Latihan beban untuk kebugaran", "ringan", null, [3.5, 5, 6]], ["kebugaran", "Kebugaran umum, jogging, senam", "ringan", null, [4, 6, 8]]];
-  const PA = { L: [1, 1.11, 1.25, 1.48], P: [1, 1.12, 1.27, 1.45] };
 
   /* aktivitas harian cukup aktif (1,4), fase persiapan, berat badan dipertahankan */
   function gizi(q) {
-    const c = CB.find((x) => x[0] === q.cb) || CB[0], met = c[4][q.it], H = q.tb / 100, pal = 1.4 + ((met - 1) * (1.15 / .9) * q.dur) / 1440, pa = PA[q.jk][pal < 1.4 ? 0 : pal < 1.6 ? 1 : pal < 1.9 ? 2 : 3];
+    const R = window.MKRumus, c = CB.find((x) => x[0] === q.cb) || CB[0], H = q.tb / 100, a = q.sesi ? R.latihan(q.sesi) : null, met = c[4][q.it || 0];
+    const dPAL = a ? a.reduce((n, s) => n + (R.metSesi(s, c[4]) - 1) * (1.15 / .9) * s.dur / 1440, 0) : (met - 1) * (1.15 / .9) * q.dur / 1440, pa = R.pa(q.jk, 1.4 + dPAL);
     const imt = q.bb / (H * H), bbi = (q.tb - 100) * ((q.jk === "L" && q.tb < 160) || (q.jk === "P" && q.tb < 150) ? 1 : .9), W = imt > 25 && bbi < q.bb ? bbi : q.bb;
     const E = q.jk === "L" ? 662 - 9.53 * q.us + pa * (15.91 * W + 539.6 * H) : 354 - 6.91 * q.us + pa * (9.36 * W + 726 * H);
-    const L = jepit((q.dur / 60) * [.6, 1, 1.4][q.it] / 4, 0, 1), k = KEL[c[2]]; let K = sela(k[0], L) * W; const P = sela(k[1], L) * W, fr = c[3] ? LEMAK[c[3]] : [20, 35], a = fr[0] / 100 * E / 9, b = fr[1] / 100 * E / 9; let F = (E - 4 * P - 4 * K) / 9;
-    if (F < a) { F = a; K = Math.max(0, (E - 4 * P - 9 * F) / 4); } else if (F > b) { F = b; K = (E - 4 * P - 9 * F) / 4; }
-    return { E, K, P, F, W, imt, nama: c[1] };
+    const L = jepit((q.dur || 0) / 60 * [.6, 1, 1.4][q.it || 0] / 4, 0, 1), m = R.makro({ E, W, kel: c[2], dur: q.dur, L, sesi: q.sesi });
+    return { E, K: m.K, P: m.P, F: m.F, W, imt, nama: c[1] };
   }
   window.MKHitung = { gizi, CB };
   const WADAH = el("kalk"); if (!WADAH) return;
@@ -24,8 +21,8 @@
 <div><span class="kl" id="l-g-jk">Jenis kelamin</span><div class="kc" id="g-jk" data-v="L" role="group" aria-labelledby="l-g-jk"><button type="button" data-v="L" aria-pressed="true">Laki-laki</button><button type="button" data-v="P" aria-pressed="false">Perempuan</button></div></div>
 <div class="k3"><label>Berat, kg<input id="g-bb" inputmode="decimal" value="62" maxlength="5"></label><label>Tinggi, cm<input id="g-tb" inputmode="decimal" value="170" maxlength="5"></label><label>Usia<input id="g-us" inputmode="numeric" value="22" maxlength="2"></label></div>
 <label>Cabang olahraga<select id="g-cb"></select></label>
-<div><span class="kl" id="l-g-dur">Lama latihan hari ini</span><div class="kc" id="g-dur" data-v="90" role="group" aria-labelledby="l-g-dur"><button type="button" data-v="0" aria-pressed="false">Istirahat</button><button type="button" data-v="45" aria-pressed="false">45 menit</button><button type="button" data-v="60" aria-pressed="false">60</button><button type="button" data-v="90" aria-pressed="true">90</button><button type="button" data-v="120" aria-pressed="false">120</button><button type="button" data-v="180" aria-pressed="false">180</button></div></div>
-<div><span class="kl" id="l-g-it">Seberapa berat?</span><div class="kc" id="g-it" data-v="1" role="group" aria-labelledby="l-g-it"><button type="button" data-v="0" aria-pressed="false">Ringan</button><button type="button" data-v="1" aria-pressed="true">Sedang</button><button type="button" data-v="2" aria-pressed="false">Berat</button></div></div>
+<div><span class="kl" id="l-g-m">Hitung untuk</span><div class="kc" id="g-m" data-v="hari" role="group" aria-labelledby="l-g-m"><button type="button" data-v="hari" aria-pressed="true">Satu hari</button><button type="button" data-v="minggu" aria-pressed="false">Seminggu, lebih presisi</button></div></div><div id="g-hari" class="kih"><div><span class="kl" id="l-g-dur">Lama latihan hari ini</span><div class="kc" id="g-dur" data-v="90" role="group" aria-labelledby="l-g-dur"><button type="button" data-v="0" aria-pressed="false">Istirahat</button><button type="button" data-v="45" aria-pressed="false">45 menit</button><button type="button" data-v="60" aria-pressed="false">60</button><button type="button" data-v="90" aria-pressed="true">90</button><button type="button" data-v="120" aria-pressed="false">120</button><button type="button" data-v="180" aria-pressed="false">180</button></div></div>
+<div><span class="kl" id="l-g-it">Seberapa berat?</span><div class="kc" id="g-it" data-v="1" role="group" aria-labelledby="l-g-it"><button type="button" data-v="0" aria-pressed="false">Ringan</button><button type="button" data-v="1" aria-pressed="true">Sedang</button><button type="button" data-v="2" aria-pressed="false">Berat</button></div></div></div><div id="g-minggu" hidden></div>
 </form><div class="kr" id="g-hasil" aria-live="polite"></div></div>
 <div class="kp" id="k-periodisasi" role="tabpanel" aria-labelledby="t-periodisasi" hidden><form class="ki" onsubmit="return false" autocomplete="off">
 <label>Cabang olahraga<select id="p-cb"></select></label>
@@ -52,9 +49,26 @@
   WADAH.addEventListener("click", (e) => { const b = e.target.closest("[data-kartu]"); if (b) window.MKKartu.buka(KARTU[b.dataset.kartu]); });
 
   /* kebutuhan sehari dalam satuan penukar */
+  WADAH.addEventListener("click", (e) => { if (e.target.closest("[data-mg]")) { el("g-m").querySelector("[data-v=minggu]").click(); el("g-m").scrollIntoView({ block: "center" }); } });
   const komposisi = (r) => { const M = window.MKMenu, k = M.komposisi({ K: r.K, P: r.P, F: r.F }), B = (g, n, x) => `<li><b>${n}</b><b>${M.angka(k[g])} penukar</b><small>${x}</small></li>`;
     return `<div class="kkom"><h4>Komposisi makanan sehari</h4><p class="kn">Dalam satuan penukar, supaya mudah ditukar dengan bahan setara.</p><ul>${B("karbo", "Karbohidrat", "1 = nasi ¾ gelas, roti 3 iris, atau kentang 2 biji sedang")}${B("hewani", "Lauk hewani", "1 = ayam atau ikan 1 potong sedang, atau telur 1 butir")}${B("nabati", "Lauk nabati", "1 = tempe 2 potong sedang atau tahu 1 biji besar")}${B("sayur", "Sayur", "1 = 1 gelas sayur matang")}${B("buah", "Buah", "1 = pisang 1 buah atau pepaya 1 potong besar")}${B("susu", "Susu", "1 = 1 gelas")}${B("lemak", "Sumber lemak", "1 = minyak 1 sdt, alpukat ½ buah, atau kacang tanah 2 sdm")}</ul></div>`; };
-  WADAH.addEventListener("click", (e) => { if (!e.target.closest("[data-menu]") || !HG || !ubahG) return; try { sessionStorage.setItem("mk-menu-q", JSON.stringify(HG.q)); } catch (x) { /* tanpa penyimpanan */ } });
+  WADAH.addEventListener("click", (e) => { if (!e.target.closest("[data-menu]") || !HG || !(ubahG || (HG.minggu && ubahJ))) return; try { sessionStorage.setItem("mk-menu-q", JSON.stringify(HG.q)); } catch (x) { /* tanpa penyimpanan */ } });
+
+  /* ---------- seminggu ---------- */
+  let JM = null, ubahJ = false; const simpanJ = () => { try { localStorage.setItem("mk-jadwal", JSON.stringify(JM)); } catch (e) { /* tanpa penyimpanan */ } };
+  const bukaJ = () => { if (!JM) { try { JM = JSON.parse(localStorage.getItem("mk-jadwal")); ubahJ = true; } catch (e) { JM = null; } if (!window.MKJadwal.sah(JM)) { JM = window.MKJadwal.contoh(); ubahJ = false; } } el("g-minggu").innerHTML = window.MKJadwal.html(JM); };
+  ["change", "click"].forEach((n) => el("g-minggu").addEventListener(n, (e) => { if (window.MKJadwal.ubah(JM, e)) { ubahJ = true; simpanJ(); bukaJ(); tampilGizi(1); } }));
+  function tampilMinggu(q, o) {
+    const J = window.MKJadwal, T = window.MKRumus.TIPE, R = JM.map((s, i) => { const g = gizi({ ...q, dur: 0, it: 0, sesi: s }); return { h: J.HR[i], l: J.pendek(s), t: J.label(s), c: T[window.MKRumus.utama(s)].c, ...g }; }), rt = (k) => R.reduce((a, x) => a + x[k], 0) / 7, mx = Math.max(...R.map((x) => x.K)), hi = R.reduce((a, x) => x.K > a.K ? x : a), lo = R.reduce((a, x) => x.K < a.K ? x : a);
+    HG = { q: { ...q, jad: JM }, r: { ...R[0], E: rt("E"), K: rt("K"), P: rt("P"), F: rt("F") }, minggu: R }; MINI.gizi = `Rata-rata ${fmt(Math.round(rt("E") / 10) * 10)} kkal`; if (AKTIF === "gizi") mini(MINI.gizi);
+    o.innerHTML = `<p class="kt">${ubahG || ubahJ ? "Kebutuhan minggu Anda" : "Contoh minggu. Ganti dengan data dan latihan Anda."}</p><h3>Rata-rata per hari</h3><p class="ke"><b>${fmt(Math.round(rt("E") / 10) * 10)}</b> kkal</p>
+      <div class="kz"><div class="k"><span>Karbohidrat</span><b>${fmt(rt("K"))} g</b></div><div class="p"><span>Protein</span><b>${fmt(rt("P"))} g</b></div><div class="l"><span>Lemak</span><b>${fmt(rt("F"))} g</b></div></div>
+      <ol class="kmg">${R.map((x) => `<li style="--w:${x.c}"><div><b>${x.h}</b><span>${x.t}</span></div><i><em style="width:${100 * x.K / mx}%"></em></i><p><b>${fmt(Math.round(x.E / 10) * 10)} kkal</b><span>Karbohidrat ${fmt(x.K)} g, protein ${fmt(x.P)} g, lemak ${fmt(x.F)} g</span></p></li>`).join("")}</ol>
+      <p class="kn">Hari ${hi.h} perlu ${fmt(hi.K - lo.K)} g karbohidrat lebih banyak daripada ${lo.h}, setara sekitar ${fmt((hi.K - lo.K) / 40)} porsi nasi.</p>${R[0].imt < 18.5 ? '<p class="kw">Berat badan Anda tergolong rendah untuk tinggi ini. Bicarakan dengan ahli gizi sebelum menambah latihan.</p>' : ""}
+      <div class="kact"><a class="kb u" href="menu.html" data-menu>Susun menu sesuai latihan</a><button type="button" class="kb" data-simpan>Simpan hasil</button></div>
+      ${tombolKartu("gizi", { berkas: "gizi-seminggu", jenis: "minggu", warna: "b", label: "Kebutuhan karbohidrat dan protein", judul: "Minggu latihan saya", minggu: R.map((x) => ({ h: x.h, l: x.l, c: x.c, K: x.K, P: x.P, E: x.E })), ajak: "Hitung minggumu, gratis", cabor: R[0].nama })}`;
+    if (ubahG || ubahJ) window.mkTrack?.("kalkulator_gizi");
+  }
 
   function tampilGizi(u) {
     if (u) ubahG = true; HG = null; if (u) mini(""); const o = el("g-hasil"), q = { jk: el("g-jk").dataset.v, bb: angka("g-bb"), tb: angka("g-tb"), us: angka("g-us"), cb: el("g-cb").value, dur: +el("g-dur").dataset.v, it: +el("g-it").dataset.v };
@@ -62,6 +76,7 @@
     if (!q.bb || !q.tb || !q.us) return pesan("Lengkapi data tubuh", "Isi berat badan, tinggi badan, dan usia. Hasilnya langsung muncul di sini.");
     if (q.us < 18) return pesan("Untuk usia di bawah 18 tahun", "Tubuh anak dan remaja masih tumbuh, jadi kebutuhannya dihitung bersama ahli gizi dan orang tua. Jangan mengurangi porsi makan anak.", '<div class="kact"><a class="kb u" href="konsultasi/">Isi data bersama orang tua</a><a class="kb" href="#periodisasi">Coba kalkulator periodisasi</a></div>');
     if (q.bb < 30 || q.bb > 250 || q.tb < 130 || q.tb > 230 || q.us > 90) return pesan("Periksa lagi angkanya", "Berat 30–250 kg, tinggi 130–230 cm, usia 18–90 tahun.");
+    const mg = el("g-m").dataset.v === "minggu"; el("g-hari").hidden = mg; el("g-minggu").hidden = !mg; if (mg) { if (!JM) bukaJ(); return tampilMinggu(q, o); }
     const r = gizi(q); HG = { q, r }; const t = r.E, bagian = [["Karbohidrat", r.K, 4 * r.K / t, "k", "Untuk latihan"], ["Protein", r.P, 4 * r.P / t, "p", "Untuk otot"], ["Lemak", r.F, 9 * r.F / t, "l", "Untuk hormon"]];
     const H = [["Istirahat", 0, 0], ["Berat 150 menit", 150, 2]].map((h) => [h[0], gizi({ ...q, dur: h[1], it: h[2] }).K]), mx = Math.max(...H.map((h) => h[1]));
     const kk = r.K / r.W, kp = r.P / r.W, id = "gizi-" + [q.jk, q.bb, q.tb, q.us, q.cb, q.dur, q.it].join("-").replace(/[^\w-]/g, "_");
@@ -73,8 +88,8 @@
       <p class="kn">Karbohidratnya setara sekitar ${fmt(r.K / 40)} penukar, misalnya ${fmt(r.K / 40)} × 100 g nasi. Bagi ke semua waktu makan, termasuk dari roti, kentang, dan buah.</p>
       <h4>Karbohidrat di hari istirahat dan hari berat</h4><div class="kh">${H.map((h) => `<div><span>${h[0]}</span><i><em style="width:${100 * h[1] / mx}%"></em></i><b>${fmt(h[1])} g</b></div>`).join("")}</div>
       ${r.imt < 18.5 ? '<p class="kw">Berat badan Anda tergolong rendah untuk tinggi ini. Bicarakan dengan ahli gizi sebelum menambah latihan.</p>' : ""}${r.W < q.bb ? '<p class="kn">Perhitungan memakai berat badan acuan karena IMT di atas 25, sesuai panduan Kemenkes. Pada atlet berotot, IMT bisa menyesatkan. Ukur komposisi tubuh agar lebih tepat.</p>' : ""}
-      ${window.MKMenu ? komposisi(r) : ""}<div class="kact"><a class="kb u" href="menu.html" data-menu>Susun menu 1–7 hari</a><button type="button" class="kb" data-simpan>Simpan hasil</button></div><p class="kn"><a href="gizi.html">Hitung lebih rinci</a></p>
-      ${tombolKartu("gizi", { berkas: "gizi-atlet", warna: "o", label: q.dur ? `Hari latihan ${q.dur} menit, ${["ringan", "sedang", "berat"][q.it]}` : "Hari istirahat", judul: "Kebutuhan gizi saya", besar: fmt(r.K) + " g", kecil: "karbohidrat untuk bahan bakar latihan", kalori: { besar: fmt(Math.round(t / 10) * 10) + " kkal", kecil: "kebutuhan energi sehari" }, baris: bagian.map((b) => [b[0], fmt(b[1]) + " g"]), catatan: `Setara sekitar ${fmt(r.K / 40)} porsi nasi 100 g, dibagi ke semua waktu makan. Kebutuhanmu bisa berbeda.`, cabor: r.nama })}`;
+      ${window.MKMenu ? komposisi(r) : ""}<div class="kact"><a class="kb u" href="menu.html" data-menu>Susun menu 1–7 hari</a><button type="button" class="kb" data-simpan>Simpan hasil</button></div><p class="kn"><button type="button" class="kln" data-mg>Ingin lebih presisi? Isi latihan seminggu</button></p>
+      ${tombolKartu("gizi", { berkas: "gizi-atlet", jenis: "gizi", warna: "o", label: q.dur ? `Latihan ${["ringan", "sedang", "berat"][q.it]}, ${q.dur} menit` : "Hari istirahat", judul: "Kebutuhan gizi saya", makro: { K: r.K, P: r.P, F: r.F }, kkal: t, bb: r.W, catatan: `Karbohidratnya setara sekitar ${fmt(r.K / 40)} porsi nasi 100 g, dibagi ke semua waktu makan. Kebutuhanmu bisa berbeda.`, ajak: "Hitung kebutuhanmu, gratis", cabor: r.nama })}`;
     if (u) window.mkTrack?.("kalkulator_gizi");
   }
 
@@ -96,7 +111,7 @@
       <figure class="kg"><svg viewBox="0 0 100 61" preserveAspectRatio="none" role="img" aria-label="Volume latihan ${nw} minggu, turun menjelang lomba"><g>${gr}</g><path d="${gi}" fill="none" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><figcaption>Batang: banyaknya latihan per minggu. Garis putih: beratnya latihan.</figcaption></figure>
       <ol class="kf">${s.map((x) => `<li><i style="background:${PC[x.ph][0]}"></i><div><b>${PH[x.ph][0]}</b><span>${x.n} minggu · ${tg(x.a)}–${tg(x.b < d ? x.b : d)}</span><p>${ISI[x.ph]}</p></div></li>`).join("")}</ol>
       <div class="kact"><button type="button" class="kb u" data-simpan>Simpan dan susun program harian</button><a class="kb" href="#gizi">Hitung gizinya</a></div>
-      ${tombolKartu("periodisasi", { berkas: "periodisasi", warna: "b", label: `${nm}, lomba ${tg(d)} ${d.slice(0, 4)}`, judul: "Rencana latihan saya", besar: n + " hari", kecil: "menuju lomba", baris: s.slice(0, 6).map((x) => [PH[x.ph][0], x.n + " minggu"]), catatan: "Fase latihan sampai hari lomba. Lama tiap fase disesuaikan pelatih.", kaki: "www.murykuswari.com/siklusjuara", cabor: nm })}<p class="kn">Program harian berisi sesi, gerakan, dan catatan latihan sampai hari lomba.</p>`;
+      ${tombolKartu("periodisasi", { berkas: "periodisasi", jenis: "periodisasi", warna: "b", pita: "Siklus Juara", label: `${nm}, lomba ${tg(d)} ${d.slice(0, 4)}`, judul: "Rencana latihan saya", besar: String(n), fase: s.map((x) => ({ n: PH[x.ph][0], w: x.n, c: { "#003a63": "#2f8fd0", "#0070b8": "#7cc4ee", "#8cc4e8": "#d5ecfb" }[PC[x.ph][0]] || PC[x.ph][0] })), ajak: "Susun rencanamu, gratis", kaki: "www.murykuswari.com/siklusjuara", cabor: nm })}<p class="kn">Program harian berisi sesi, gerakan, dan catatan latihan sampai hari lomba.</p>`;
     if (u) window.mkTrack?.("kalkulator_periodisasi");
   }
   /* ---------- zona latihan ---------- */
@@ -114,7 +129,7 @@
       <ol class="kzn">${ZN.map((z, i) => `<li${i === t ? ' class="on"' : ""}><b>${z[0]}</b><span>${r.z[i][0]}–${r.z[i][1]}</span><small>${z[3]}. ${z[4]}.</small></li>`).join("")}</ol>
       <p>${SR[t][0]} ${SR[t][1]}</p><p class="kn">Tidak punya jam tangan? Pakai patokan bicara di atas. Hentikan latihan dan cari pertolongan bila nyeri dada, sesak berat, atau pusing. Obat jantung tertentu menurunkan denyut, jadi tanyakan dokter Anda.</p>
       <div class="kact"><button type="button" class="kb u" data-simpan>Simpan zona saya</button><a class="kb" href="#periodisasi">Susun fase latihan</a></div>
-      ${tombolKartu("zona", { berkas: "zona-latihan", warna: "b", label: "Zona latihan saya", judul: `${el("z-t").querySelector("[aria-pressed=true]").textContent}: zona ${ZN[t][0].toLowerCase()}`, besar: `${m[0]}–${m[1]}`, kecil: "denyut per menit", baris: ZN.map((z, i) => [z[0], r.z[i].join("–")]), catatan: `${ZN[t][3]}. ${SR[t][0]}` })}<p class="kn">Denyut maksimal perkiraan ${fmt(r.mx)} per menit.</p>`;
+      ${tombolKartu("zona", { berkas: "zona-latihan", jenis: "zona", warna: "b", pita: "Zona Latihan", label: "Zona latihan saya", judul: `${el("z-t").querySelector("[aria-pressed=true]").textContent}: zona ${ZN[t][0].toLowerCase()}`, besar: `${m[0]}–${m[1]}`, zona: ZN.map((z, i) => [z[0], r.z[i].join("–")]), aktif: t, catatan: `${ZN[t][3]}. ${SR[t][0]}`, ajak: "Cek zona latihanmu, gratis" })}<p class="kn">Denyut maksimal perkiraan ${fmt(r.mx)} per menit.</p>`;
     if (u) window.mkTrack?.("kalkulator_zona");
   }
   ["z-us", "z-ist"].forEach((i) => el(i).addEventListener("input", () => tampilZona(1)));
@@ -142,8 +157,8 @@
 
   /* dipakai kalkulator-akun.js: hasil pada tab yang sedang dibuka */
   window.MKHitung.hasil = () => {
-    const o = { tab: AKTIF, ubah: { gizi: ubahG, periodisasi: ubahP, zona: ubahZ }[AKTIF], jk: el("g-jk").dataset.v, ubahG, cabor: AKTIF === "periodisasi" ? el("p-cb").value : el("g-cb").value };
-    if (AKTIF === "gizi" && HG) { const { q, r } = HG; o.data = { modul: ["Gizi atlet"], angka: { bb: q.bb, tb: q.tb, imt: +r.imt.toFixed(1), energi: Math.round(r.E), kh: Math.round(r.K), protein: Math.round(r.P), lemakG: Math.round(r.F) }, ringkas: { gizi: `${r.nama}, ${q.dur ? q.dur + " menit " + ["ringan", "sedang", "berat"][q.it] : "hari istirahat"}: ${fmt(r.E)} kkal, karbohidrat ${fmt(r.K)} g, protein ${fmt(r.P)} g, lemak ${fmt(r.F)} g, IMT ${fmt(r.imt, 1)}` } }; o.isian = q; }
+    const o = { tab: AKTIF, ubah: { gizi: ubahG || (HG && HG.minggu && ubahJ), periodisasi: ubahP, zona: ubahZ }[AKTIF], jk: el("g-jk").dataset.v, ubahG, cabor: AKTIF === "periodisasi" ? el("p-cb").value : el("g-cb").value };
+    if (AKTIF === "gizi" && HG) { const { q, r, minggu: mg } = HG; o.data = { modul: ["Gizi atlet"], angka: { bb: q.bb, tb: q.tb, imt: +r.imt.toFixed(1), energi: Math.round(r.E), kh: Math.round(r.K), protein: Math.round(r.P), lemakG: Math.round(r.F) }, ringkas: { gizi: mg ? `Seminggu, ${r.nama}: rata-rata ${fmt(r.E)} kkal, karbohidrat ${fmt(r.K)} g, protein ${fmt(r.P)} g, lemak ${fmt(r.F)} g` : `${r.nama}, ${q.dur ? q.dur + " menit " + ["ringan", "sedang", "berat"][q.it] : "hari istirahat"}: ${fmt(r.E)} kkal, karbohidrat ${fmt(r.K)} g, protein ${fmt(r.P)} g, lemak ${fmt(r.F)} g, IMT ${fmt(r.imt, 1)}` } }; o.isian = q; }
     if (AKTIF === "zona" && HZ) o.data = { modul: ["Zona latihan"], angka: { hrIstirahat: HZ.ist, hrMaks: Math.round(HZ.r.mx) }, ringkas: { zona: ZN.map((z, i) => `${z[0]} ${HZ.r.z[i].join("–")}`).join(", ") + " denyut per menit" } };
     if (AKTIF === "periodisasi" && HP) { o.awal = HP.awal; o.data = { modul: ["Periodisasi"], angka: {}, ringkas: { periodisasi: `${HP.nm}, lomba ${HP.d}` } }; }
     return o;
