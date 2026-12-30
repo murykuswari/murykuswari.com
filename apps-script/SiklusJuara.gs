@@ -216,11 +216,12 @@ function sjProfil_(email, d) {
   if (q.setuju !== true) return { ok: false, pesan: 'Setujui penyimpanan data untuk melanjutkan.' };
   if (usia < 18 && q.wali !== true) return { ok: false, pesan: 'Atlet di bawah 18 tahun perlu persetujuan orang tua atau wali.' };
 
-  let kabar = null, berita = [];
+  let kabar = null, berita = [], baru = false;
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const u = sjPastikan_(email), semua = sjAnggota_();
     const c = x.coach ? sjCari_(semua, x.coach) : null;
+    baru = !u.peran;
     if (u.p && u.p.nosurel) x.nosurel = 1;
     if (u.p && u.p.akses === peran) x.akses = peran;
     if (!c || c.peran !== 'pelatih' || c.id === u.id) x.coach = '';
@@ -260,10 +261,12 @@ function sjProfil_(email, d) {
 
   // Akun murykuswari.com yang belum punya profil klien sekalian dibuatkan, supaya kalkulator dan dashboard langsung terbuka.
   try {
-    if (!cariKlien_(email)) konsProfil_({ token: d.token, profil: { nama: x.name, jk: jk, tglLahir: lahir, asal: [bersih_(q.kota, 60), x.club].filter(String).join(' · ') || 'Siklus Juara', wa: wa, cabor: sjPunya_(SJ_CABOR, x.sport) ? SJ_CABOR[x.sport] : 'kebugaran', caborLain: bersih_(p.sportName, 40), level: '',
+    if (!cariKlien_(email)) konsProfil_({ token: d.token, tanpaSambutan: true, profil: { nama: x.name, jk: jk, tglLahir: lahir, asal: [bersih_(q.kota, 60), x.club].filter(String).join(' · ') || 'Siklus Juara', wa: wa, cabor: sjPunya_(SJ_CABOR, x.sport) ? SJ_CABOR[x.sport] : 'kebugaran', caborLain: bersih_(p.sportName, 40), level: '',
       peran: peran === 'atlet' ? 'atlet' : 'pelatih', profesi: peran === 'atlet' ? '' : SJ.NAMA_PERAN[peran] + (x.club ? ', ' + x.club : '') } });
   } catch (e) { console.error(e); }
   if (kabar && SJ.KABARI) sjKabari_(kabar);
+  // Pendaftar baru menerima satu email saja: sambutan (Sambutan.gs) menggantikan email konfirmasi akses, yang tetap tampil di notifikasi dasbor.
+  if (baru && sambut_(email, x.name, peran === 'atlet' ? 'atlet' : 'pelatih')) berita = berita.filter(function (b) { return b.jenis !== 'akses'; });
   sjSurel_(berita);
   return sjMuat_(email);
 }

@@ -320,6 +320,7 @@ function dampingAtlet_(d, simpan) {
 /* ---------- Pemicu harian: pengingat & ringkasan eksekutif ---------- */
 
 function pendampinganHarian() {
+  try { sambutanSusulan_(); } catch (e) { console.error(e); } // email selamat bergabung yang tertahan kuota
   const now = new Date();
   const per = semuaPeriode_();
   const sh = tab_('Langganan', KOLOM_LANGGANAN);

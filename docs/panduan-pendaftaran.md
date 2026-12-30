@@ -49,3 +49,11 @@ Paket ini memisahkan pendaftaran konsultasi menjadi dua jalur, **Atlet** dan **W
 |---|---|---|
 | `DAFTAR.MAX_PER_HARI` | 5 | Batas pendaftaran per email per hari |
 | `DAFTAR.KABARI_PEMILIK` | true | Kirim email pemberitahuan ke `KONS.EMAIL_PEMILIK` |
+
+## Email selamat bergabung
+
+Pendaftar baru (akun, Siklus Juara, atau formulir konsultasi) otomatis menerima satu email sambutan dari `apps-script/Sambutan.gs`.
+
+- Naskah: ubah `SAMBUTAN.NASKAH`, lalu jalankan `ujiSambutan()` dari editor untuk mengirim ketiga versi ke email pemilik.
+- Catatan kirim: tab **Email Sambutan** (Terkirim, Menunggu, Gagal). Satu alamat hanya dikirimi satu kali.
+- Menghentikan: ubah `SAMBUTAN.AKTIF` menjadi `false`.

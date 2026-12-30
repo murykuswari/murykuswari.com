@@ -360,10 +360,12 @@ function konsProfil_(d) {
   if (data.peran !== 'atlet' && data.profesi.length < 3) return { ok: false, pesan: 'Isi profesi dan lisensi/instansi.' };
   if (data.asal.length < 3) return { ok: false, pesan: 'Isi asal (kota dan instansi/klub).' };
   if (!/^\d{9,16}$/.test(data.wa)) return { ok: false, pesan: 'Nomor WhatsApp belum benar.' };
+  let baru = false;
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const ada = cariKlien_(email);
+    baru = !ada;
     const folder = ada && ada.data.folder ? ada.data.folder : folderKlien_(email, data.nama).getUrl();
     const baris = [aman_(email), aman_(data.nama), data.jk, data.tglLahir, aman_(data.asal), "'" + data.wa, aman_(data.cabor + (data.caborLain ? ' – ' + data.caborLain : '')), aman_(data.level),
       ada ? ada.data.terdaftar : waktu_(), waktu_(), ada ? ada.data.jumlah : 0, folder, data.peran, aman_(data.profesi), ada ? ada.data.foto : ''];
@@ -371,10 +373,11 @@ function konsProfil_(d) {
     if (ada) sh.getRange(ada.baris, 1, 1, baris.length).setValues([baris]);
     else sh.appendRow(baris);
     data.email = email; data.folder = folder;
-    return { ok: true, profil: data };
   } finally {
     lock.releaseLock();
   }
+  if (baru && !d.tanpaSambutan) sambut_(email, data.nama, data.peran === 'atlet' ? 'atlet' : 'pelatih'); // Sambutan.gs
+  return { ok: true, profil: data };
 }
 
 /* ---------- Simpan konsultasi ---------- */

@@ -163,6 +163,8 @@ function konsDaftar_(d) {
     }
   } catch (err) { console.error(err); }
 
+  sambutFormulir_(email, x.panggilan || x.nama, jenis); // Sambutan.gs
+
   return { ok: true, id: id };
 }
 
