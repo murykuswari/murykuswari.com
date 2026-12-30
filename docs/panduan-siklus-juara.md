@@ -73,3 +73,11 @@ Ganti peran, pelatih, atau klub membuat persetujuan diulang. Pengelola menyetuju
 - Terbuka gratis: Pengukuran Lengkap (`aksesUkur_`), Pendampingan Atlet (`langgananDamping_`, tercatat sebagai `GRATIS-…` di tab Langganan), Academy Premium (`mk8-join` di Academy.gs, hanya ada di server; jalur `Gratis`, IDR 0).
 - Tetap berbayar: telaah tertulis, konsultasi chat/telepon, dan paket pendampingan 4/12 minggu.
 - Tulisan harga di halaman memakai atribut `data-gratis`; `{s}` diganti tanggal akhir.
+
+## Panduan latihan dan gizi
+
+- Menu **Latihan › Panduan** (`assets/siklusjuara/panduan.js`): Hari ini, Minggu, Blok, Musim. Atlet melihat urutan harinya; pelatih melihat semua atlet sekaligus.
+- Tingkat hari (istirahat, ringan, sedang, berat, isi tenaga, lomba) dan karbohidrat dihitung di `gz()` dari menit, RPE, dan jenis sesi. Kalau pelatih mengubah sesi, gizinya ikut berubah.
+- Protein 1,7–2,0 g/kg dan lemak 0,8–1,0 g/kg mengikuti ketentuan Dr. Mury Kuswari. Rentang karbohidrat dari ACSM, AND, DC 2016.
+- Data di `plans/<id>/gz`: `bb` berat badan (kg), `dw` dewasa (1/0), `c` centang per tanggal. Server tidak berubah dan centang atlet tidak mengirim email.
+- Di bawah 18 tahun, gram dan kkal tidak ditampilkan; hanya isi piring dan jam makan.
