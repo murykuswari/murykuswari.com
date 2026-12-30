@@ -3,6 +3,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const MK = window.MK, A = window.MKAhli, R = document.getElementById("pp"), $ = (i) => document.getElementById(i), esc = (s) => MK.esc(String(s == null ? "" : s));
   const PUTUS = "Layanan belum bisa dihubungi. Periksa internet, lalu coba lagi.", MAKS = 5 * 1024 * 1024;
   const token = () => { try { return JSON.parse(sessionStorage.getItem("mk-program-sesi") || "{}").token || ""; } catch (e) { return ""; } }, api = (p) => A.api({ token: token(), ...p });
+  // ?ubah=… dari email permintaan perbaikan: diingat selama pemilik masuk dulu.
+  let ubah = new URLSearchParams(location.search).get("ubah") || "";
+  try { if (ubah) sessionStorage.setItem("mk-ubah-dokumen", ubah); else ubah = sessionStorage.getItem("mk-ubah-dokumen") || ""; } catch (e) { /* abaikan */ }
   let P = null, tab = "isi", edit = null, kotor = false;
   // Label isian per jenis riwayat: [judul, contoh, lembaga, tahun awal, tahun akhir, keterangan tahun akhir, pakai nomor]
   const LABEL = {
@@ -43,7 +46,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function formRiwayat(it) {
     const L = LABEL[it.jenis], baru = !P.data.riwayat.some((x) => x.id === it.id), f = (i, l, v, x = "", k = "") => `<div class="field"><label for="${i}">${l}</label><input id="${i}" value="${esc(v)}" ${x}>${k ? `<small>${k}</small>` : ""}</div>`, thn = 'inputmode="numeric" maxlength="4" autocomplete="off"';
-    return `<form class="pp-f" id="r-form" novalidate><h3>${baru ? "Tambah" : "Ubah"} ${A.JENIS.find((j) => j[0] === it.jenis)[1].toLowerCase()}</h3>
+    return `<form class="pp-f" id="r-form" novalidate><h3>${baru ? "Tambah" : "Ubah"} ${A.JENIS.find((j) => j[0] === it.jenis)[1].toLowerCase()}</h3>${it.cek === "tolak" && it.catatan ? `<p class="callout warn" style="margin:0 0 16px"><strong>Yang perlu diperbaiki:</strong> ${esc(it.catatan)}</p>` : ""}
       <div class="row">${f("r-judul", L[0] + ' <span class="req">*</span>', it.judul, `maxlength="140" placeholder="${esc(L[1])}"`)}${f("r-lembaga", L[2], it.lembaga, 'maxlength="140"')}</div>
       <div class="row">${f("r-mulai", L[3], it.mulai, thn)}${L[4] ? f("r-selesai", L[4], it.selesai, thn, L[5]) : ""}</div>
       ${L[6] ? f("r-nomor", "Nomor lisensi atau sertifikat", it.nomor, 'maxlength="60"', "Tampil di profil. Kosongkan bila tidak ingin ditampilkan.") : ""}
@@ -119,7 +122,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     MK.toast("Mengunggah foto…");
     try { const j = await api({ aksi: "kons-foto", foto }); if (j.ulang) return habis(); if (!j.ok) return MK.toast(j.pesan || "Foto belum tersimpan."); baca(); P.foto = foto; gambar(); MK.toast("Foto tersimpan"); } catch (x) { MK.toast(PUTUS); }
   });
-  const buka = () => { gambar(); const f = $("r-judul"); if (f) { f.focus({ preventScroll: true }); $("r-form").scrollIntoView({ block: "center" }); } };
+  const buka = () => { gambar(); const f = $("r-judul"); if (f) { f.focus({ preventScroll: true }); $("r-form").scrollIntoView({ block: "start" }); } };
   const yakin = (b, t) => { if (b.dataset.yakin) return true; const a = b.textContent; b.dataset.yakin = 1; b.textContent = t; setTimeout(() => { if (b.isConnected && !b.disabled) { delete b.dataset.yakin; b.textContent = a; } }, 5000); return false; };
   R.addEventListener("click", async (e) => {
     const b = e.target.closest("button"); if (!b || b.type === "submit") return; const d = b.dataset, cari = (id) => P.data.riwayat.find((x) => x.id === id);
@@ -145,6 +148,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!akun.profil || !A.PERAN[akun.profil.peran]) return pintu("Pilih peran dulu", "Profil profesional tersedia untuk pelatih dan dietisien / ahli gizi. Pilih peran Anda, lalu buka halaman ini lagi.", "klien.html", "Pilih peran");
     const j = await api({ aksi: "kons-prof-muat" });
     if (!j.ok) return j.ulang ? habis() : pintu("Profil belum bisa dibuka", esc(j.pesan || PUTUS), "profil-profesional.html", "Muat ulang");
-    terima(j); gambar();
+    terima(j);
+    const u = P.data.riwayat.find((x) => x.id === ubah);
+    try { sessionStorage.removeItem("mk-ubah-dokumen"); } catch (e) { /* abaikan */ }
+    if (u) { edit = { ...u }; history.replaceState(null, "", location.pathname); buka(); } else gambar();
   } catch (e) { pintu("Profil belum bisa dimuat", PUTUS, "profil-profesional.html", "Muat ulang"); }
 });

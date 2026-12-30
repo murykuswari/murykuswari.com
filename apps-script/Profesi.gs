@@ -7,6 +7,7 @@
  *   kons-prof-admin                           pengelola memeriksa berkas dan menahan profil
  * Berkas tersimpan pribadi di folder Drive pemilik. Publik hanya bisa membukanya bila pemilik memilih
  * menampilkannya DAN pengelola sudah memeriksanya. Mengubah isi atau berkas membatalkan tanda terverifikasi.
+ * Saat pengelola meminta perbaikan, pemilik menerima email berisi alasannya (profEmailPerbaikan_).
  */
 const PROF = { MAX_BERKAS: 5 * 1024 * 1024, MAX_RIWAYAT: 40, MAX_UNGGAH_HARI: 40, TAB: 'Profil Profesi', TAB_BERKAS: 'Berkas Profesi',
   JENIS: ['pendidikan', 'lisensi', 'sertifikasi', 'pengalaman', 'prestasi'] };
@@ -187,6 +188,7 @@ function profBerkas_(d) {
 /* ---------- Pengelola ---------- */
 function profAdmin_(email, d) {
   if (!isAdmin_(email)) return { ok: false, pesan: 'Khusus pengelola.' };
+  let surat = null, email_ = '';
   if (d.periksa || d.tahan) {
     const lock = LockService.getScriptLock(); lock.waitLock(15000);
     try {
@@ -199,11 +201,13 @@ function profAdmin_(email, d) {
         if (['sah', 'tolak'].indexOf(u.hasil) < 0) return { ok: false, pesan: 'Pilih hasil pemeriksaan.' };
         if (u.hasil === 'tolak' && bersih_(u.catatan, 300).length < 5) return { ok: false, pesan: 'Tulis alasan agar pemilik bisa memperbaikinya.' };
         profTandai_(p, it.id, { cek: u.hasil, catatan: u.hasil === 'tolak' ? bersih_(u.catatan, 300) : '' });
+        if (u.hasil === 'tolak') surat = { p: p, it: it, catatan: bersih_(u.catatan, 300) };
       }
     } finally { lock.releaseLock(); }
+    if (surat) email_ = profEmailPerbaikan_(surat.p, surat.it, surat.catatan) ? 'terkirim' : 'gagal';
   }
   const B = profBerkasSemua_();
-  return { ok: true, profil: profSemua_().map(function (p) {
+  return { ok: true, email: email_, profil: profSemua_().map(function (p) {
     const akun = cariKlien_(p.email);
     return { email: p.email, nama: p.nama, slug: p.slug, publik: p.publik, ditahan: p.ditahan, diperbarui: p.diperbarui, peran: akun ? akun.data.peran : '', judul: p.data.judul || '',
       riwayat: (p.data.riwayat || []).map(function (it) {
@@ -211,4 +215,35 @@ function profAdmin_(email, d) {
         return { id: it.id, jenis: it.jenis, judul: it.judul, lembaga: it.lembaga, mulai: it.mulai, selesai: it.selesai, nomor: it.nomor, cek: it.cek || '', catatan: it.catatan || '', tampil: it.tampil === true, berkas: b ? { nama: b.nama, waktu: b.waktu } : null, sidik: b ? profSidik_(it, b) : '' };
       }) };
   }) };
+}
+
+/** Isi email permintaan perbaikan: subjek, versi HTML, dan versi teks. */
+function profIsiPerbaikan_(nama, it, catatan) {
+  const s = sapaan_(nama), url = 'https://murykuswari.com/profil-profesional.html?ubah=' + encodeURIComponent(it.id), judul = it.judul + (it.lembaga ? ' (' + it.lembaga + ')' : '');
+  const halo = 'Halo' + (s ? ' ' + s : '') + ',', buka = 'Terima kasih sudah melengkapi profil profesional Anda. Dokumen berikut perlu sedikit perbaikan sebelum bisa kami tandai terverifikasi.';
+  const langkah = 'Buka profil Anda, perbaiki keterangannya atau unggah dokumen baru, lalu simpan. Setelah itu kami periksa lagi.';
+  const tenang = 'Dokumen ini tidak bisa dibuka pengunjung selama belum terverifikasi. Bagian lain dari profil Anda tidak berubah.';
+  const kaki = 'Anda menerima email ini karena mengunggah dokumen di murykuswari.com. Ada yang kurang jelas? Balas saja email ini.';
+  const p = function (t, g) { return '<p style="margin:0 0 16px;font-size:16px;line-height:1.6;' + (g || '') + '">' + t + '</p>'; };
+  const html = '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f2f6fa">' +
+    '<div style="display:none;max-height:0;overflow:hidden">' + esc_(catatan) + '</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f6fa"><tr><td align="center" style="padding:24px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#ffffff;border-radius:18px;font-family:Arial,Helvetica,sans-serif;color:#0b1e33;text-align:left">' +
+    '<tr><td style="background:#003a63;border-radius:18px 18px 0 0;padding:26px 28px"><img src="https://murykuswari.com/assets/img/logo-mk-email.png" width="48" height="48" alt="Mury Kuswari" style="display:block;margin:0 0 16px">' +
+    '<h1 style="margin:0;font-size:25px;line-height:1.25;color:#ffffff">Satu dokumen perlu diperbaiki</h1></td></tr>' +
+    '<tr><td style="padding:26px 28px 10px">' + p(esc_(halo)) + p(esc_(buka)) +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;background:#f2f6fa;border-radius:12px"><tr><td style="padding:18px 20px;font-size:16px;line-height:1.55;word-break:break-word"><b>' + esc_(judul) + '</b><br><br><span style="font-size:14px;color:#4b6178">Yang perlu diperbaiki</span><br>' + esc_(catatan) + '</td></tr></table>' +
+    p(esc_(langkah)) + '<p style="margin:0 0 20px"><a href="' + esc_(url) + '" style="display:inline-block;background:#f05828;color:#2b0d00;font-size:16px;font-weight:bold;text-decoration:none;border-radius:99px;padding:13px 24px">Perbaiki dokumen</a></p>' +
+    p(esc_(tenang), 'font-size:14px;color:#4b6178') + p('Salam sehat,<br><b>Mury Kuswari</b><br><span style="font-size:14px;color:#4b6178">Gizi Olahraga &amp; Kebugaran</span>') + '</td></tr>' +
+    '<tr><td style="padding:14px 28px 24px;border-top:1px solid #dde7f1;font-size:12px;line-height:1.5;color:#4b6178">' + esc_(kaki) + '<br><a href="https://murykuswari.com/" style="color:#0070b8">www.murykuswari.com</a></td></tr></table></td></tr></table></body></html>';
+  return { subject: 'Dokumen perlu diperbaiki: ' + it.judul, htmlBody: html, body: [halo, buka, judul + '\nYang perlu diperbaiki: ' + catatan, langkah + '\n' + url, tenang, 'Salam sehat,\nMury Kuswari\nGizi Olahraga & Kebugaran', kaki].join('\n\n') };
+}
+/** Panggil di luar kunci, setelah hasil pemeriksaan tersimpan. Tidak pernah menggagalkan pemeriksaan. */
+function profEmailPerbaikan_(p, it, catatan) {
+  try {
+    if (MailApp.getRemainingDailyQuota() <= SAMBUTAN.SISA_KUOTA) return false; // sisanya untuk kode masuk
+    const x = profIsiPerbaikan_(p.nama, it, catatan);
+    kirimEmail_({ to: p.email, replyTo: KONS.EMAIL_PEMILIK, name: 'Mury Kuswari', subject: x.subject, htmlBody: x.htmlBody, body: x.body });
+    return true;
+  } catch (e) { console.error(e); return false; }
 }

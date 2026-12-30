@@ -13,6 +13,6 @@ Halaman ini memakai aksi server yang sudah ada (`kons-profil`, `kons-klien`, `ko
 - Isi: identitas, foto, tentang, keahlian, layanan, pengalaman, pendidikan, lisensi, sertifikasi, prestasi, dan kontak. Setiap riwayat bisa disertai satu dokumen PDF atau foto, maksimal 5 MB.
 - Profil baru tampil setelah pemilik mengaktifkan "Tampilkan profil ke publik". Email dan tanggal lahir tidak pernah ditampilkan. WhatsApp hanya bila diizinkan.
 - Dokumen tersimpan pribadi di folder Drive pemilik. Pengunjung baru bisa membukanya bila pemilik mengizinkan **dan** pengelola sudah memeriksanya.
-- Pemeriksaan: dokumen baru masuk ke "Perlu tindakan hari ini" di dasbor pengelola. Pilih **Tandai terverifikasi** atau **Minta perbaikan** dengan alasan. Mengubah judul, lembaga, tahun, nomor, atau dokumen membatalkan tanda terverifikasi.
+- Pemeriksaan: dokumen baru masuk ke "Perlu tindakan hari ini" di dasbor pengelola. Pilih **Tandai terverifikasi** atau **Minta perbaikan** dengan alasan. Alasannya otomatis dikirim ke email pemilik, dengan tombol yang membuka dokumen itu; dasbor memberi tahu bila emailnya gagal terkirim. Mengubah judul, lembaga, tahun, nomor, atau dokumen membatalkan tanda terverifikasi.
 - **Tahan profil** menyembunyikan profil dari publik; pemilik tidak bisa membatalkannya.
 - Server: `apps-script/Profesi.gs`, tab `Profil Profesi` dan `Berkas Profesi`.

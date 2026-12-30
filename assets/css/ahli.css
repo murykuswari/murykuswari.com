@@ -57,7 +57,7 @@
 .pp-r .ah-lk + .ah-lk { margin-left: 12px; }
 .pp-st { font-weight: 700; } .pp-st-menunggu { color: var(--orange-text); } .pp-st-tolak { color: var(--red); } .pp-st-sah { color: var(--green); }
 :root[data-theme="dark"] .pp-st-sah { color: #5fd3a0; } :root[data-theme="dark"] .pp-st-tolak { color: #ff8f84; }
-.pp-f { border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 12px 0; background: var(--bg); }
+.pp-f { scroll-margin-top: 96px; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 12px 0; background: var(--bg); }
 .pp-f h3 { margin: 0 0 14px; font-size: 1.1rem; }
 .pp-f input[type="file"] { max-width: 100%; }
 .pp-baris { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
