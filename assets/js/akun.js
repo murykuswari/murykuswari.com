@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
         <div class="ak-tombol">
           <button type="button" class="btn btn-primary" id="ak-kartu">Kartu profil untuk posting</button>
-          ${j.profil.peran && j.profil.peran !== "atlet" ? '<a class="btn btn-ghost ak-putih" href="klien.html">Klien saya</a>' : ""}
+          ${j.profil.peran && j.profil.peran !== "atlet" ? '<a class="btn btn-ghost ak-putih" href="klien.html">Klien saya</a><a class="btn btn-ghost ak-putih" href="profil-profesional.html">Profil profesional</a>' : ""}
           ${st.untuk ? `<a class="btn btn-ghost ak-putih" href="pengukuran.html?klien=${encodeURIComponent(st.untuk)}">Ukur klien ini</a>
           <a class="btn btn-ghost ak-putih" href="konsultasi/?klien=${encodeURIComponent(st.untuk)}">Program gizi</a>
           <a class="btn btn-ghost ak-putih" href="pendampingan.html?klien=${encodeURIComponent(st.untuk)}">Pantau harian</a>` : `<a class="btn btn-ghost ak-putih" href="laporan.html">Laporan saya</a>

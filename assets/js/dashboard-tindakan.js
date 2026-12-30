@@ -9,8 +9,8 @@ window.MKTindak = (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => window.MK.esc(String(s == null ? "" : s));
   const AWAL = 6; // baris yang tampil sebelum "Tampilkan semua"
-  const SUMBER = { program: "permintaan dan pembayaran", pendaftar: "pendaftar", siklus: "Siklus Juara" };
-  const JENIS = { atlet: "Konsultasi Atlet", korporat: "Wellness Korporat", siklus: "Siklus Juara" };
+  const SUMBER = { program: "permintaan dan pembayaran", pendaftar: "pendaftar", siklus: "Siklus Juara", profesi: "profil pelatih dan ahli gizi" };
+  const JENIS = { atlet: "Konsultasi Atlet", korporat: "Wellness Korporat", siklus: "Siklus Juara", profesi: "Profil pelatih dan ahli gizi" };
   // Urutan = prioritas: [kunci, tombol di baris, sebutan di ringkasan, kelas warna]
   const MACAM = [
     ["bayar", "Cek pembayaran", "pembayaran perlu dicek", "dj-cek"],
@@ -19,10 +19,11 @@ window.MKTindak = (() => {
     ["jawab", "Tulis jawaban", "jawaban belum dikirim", "ds-tunda"],
     ["putus", "Beri keputusan", "permintaan perlu keputusan", "ds-tunda"],
     ["baru", "Balas pendaftar", "pendaftar baru", "dj-s-lanjut"],
+    ["berkas", "Periksa dokumen", "dokumen perlu diperiksa", "ds-tunda"],
     ["sah", "Periksa anggota", "anggota perlu disahkan", "dj-s-lanjut"]
   ];
   const urutan = (m) => MACAM.findIndex((x) => x[0] === m);
-  const data = {}, status = { program: "muat", pendaftar: "muat", siklus: "muat" };
+  const data = {}, status = { program: "muat", pendaftar: "muat", siklus: "muat", profesi: "muat" };
   let semua = false, tampil = [];
 
   const wib = (ms) => new Date(ms + 7 * 36e5).toISOString().slice(0, 10);

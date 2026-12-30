@@ -199,6 +199,13 @@ function konsultasi_(d) {
     case 'kons-sj-unggah':
     case 'kons-sj-berkas':
     case 'kons-sj-hapus-berkas': return siklusJuara_(d); // SiklusJuara.gs
+    case 'kons-prof-muat':
+    case 'kons-prof-simpan':
+    case 'kons-prof-unggah':
+    case 'kons-prof-hapus-berkas':
+    case 'kons-prof-berkas':
+    case 'kons-prof-lihat':
+    case 'kons-prof-admin': return profesi_(d);          // Profesi.gs
     case 'kons-daftar': return konsDaftar_(d);           // Pendaftaran.gs
     case 'kons-daftar-admin': return konsDaftarAdmin_(d); // Pendaftaran.gs
     case 'kons-sambut-antre': return sambutAntre_();     // Sambutan.gs

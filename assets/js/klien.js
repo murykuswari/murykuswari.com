@@ -29,8 +29,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       : `<a class="btn btn-primary" href="konsultasi/?peran=${v}&amp;kembali=klien.html">Daftar sebagai ${NAMA[v]}</a>`}</div>`;
     R.innerHTML = `<span class="eyebrow">Pelatih dan ahli gizi</span><h1 class="kn-h">Bawa atlet Anda, dampingi selama program</h1>
       <p class="kn-in">Satu akun untuk semua atlet atau klien Anda. ${punya ? "Akun Anda sekarang terdaftar sebagai atlet atau pribadi. Pilih peran baru untuk mulai menambah klien; data Anda sendiri tetap tersimpan." : `Masuk cukup dengan email, tanpa kata sandi.${MK.GRATIS ? ` Gratis sampai ${esc(MK.GRATIS)}.` : ""}`}</p>
-      <div class="kn-peran">${kartu("pelatih", "Pelatih", ["Pantau kesiapan harian: tidur, kelelahan, nyeri, dan beban latihan", "Simpan hasil tes fisik setiap atlet", "Lihat siapa yang perlu latihannya disesuaikan hari ini"])}
-      ${kartu("ahligizi", "Dietisien / ahli gizi", ["Catat asesmen dan komposisi tubuh setiap klien", "Susun kebutuhan energi, program gizi, dan menu 1–7 hari", "Ikuti perubahan berat badan dan kondisi klien selama program"])}</div>
+      <div class="kn-peran">${kartu("pelatih", "Pelatih", ["Pantau kesiapan harian: tidur, kelelahan, nyeri, dan beban latihan", "Simpan hasil tes fisik setiap atlet", "Lihat siapa yang perlu latihannya disesuaikan hari ini", "Profil profesional dengan lisensi dan pengalaman Anda"])}
+      ${kartu("ahligizi", "Dietisien / ahli gizi", ["Catat asesmen dan komposisi tubuh setiap klien", "Susun kebutuhan energi, program gizi, dan menu 1–7 hari", "Ikuti perubahan berat badan dan kondisi klien selama program", "Profil profesional dengan STR, sertifikat, dan pengalaman Anda"])}</div>
       <div id="kn-peran-form"></div>
       <ol class="kn-alur"><li><b>Tambah</b>Isi data atlet atau klien setelah mereka setuju.</li><li><b>Ukur</b>Catat kondisi awal sebagai pembanding.</li><li><b>Susun</b>Buat program gizi dan menu sesuai latihannya.</li><li><b>Dampingi</b>Kirim tautan isian harian lewat WhatsApp, lalu pantau hasilnya.</li></ol>
       <p class="kn-kecil">${punya ? '<a href="akun.html">Kembali ke dashboard saya</a>' : 'Sudah punya akun? <a href="konsultasi/?kembali=klien.html">Masuk di sini</a>. Ingin program untuk diri sendiri? <a href="pendaftaran/?jenis=atlet">Daftar sebagai atlet</a>.'}</p>`;
@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function utama() {
     const n = (j.klienPraktisi || []).length;
-    R.innerHTML = `<div class="kn-atas"><div><span class="eyebrow">${j.profil.peran === "pelatih" ? "Pelatih" : "Dietisien / ahli gizi"}</span><h1 class="kn-h">${Sebut()} saya</h1><p class="kn-in">${n ? `${n} ${sebut()} dalam pendampingan Anda.` : `Belum ada ${sebut()}. Tambahkan yang pertama untuk mulai mendampingi.`}</p></div>${n ? `<button type="button" class="btn btn-primary" data-tambah>Tambah ${sebut()}</button>` : ""}</div>
+    R.innerHTML = `<div class="kn-atas"><div><span class="eyebrow">${j.profil.peran === "pelatih" ? "Pelatih" : "Dietisien / ahli gizi"}</span><h1 class="kn-h">${Sebut()} saya</h1><p class="kn-in">${n ? `${n} ${sebut()} dalam pendampingan Anda.` : `Belum ada ${sebut()}. Tambahkan yang pertama untuk mulai mendampingi.`}</p></div><div class="kn-aksi"><a class="btn btn-ghost" href="profil-profesional.html">Profil profesional</a>${n ? `<button type="button" class="btn btn-primary" data-tambah>Tambah ${sebut()}</button>` : ""}</div></div>
       <div id="kn-info">${infoDamping()}</div><div id="kn-form"></div>
       ${n > 5 ? `<div class="field kn-cari"><label for="kn-cari">Cari nama</label><input id="kn-cari" type="search" value="${esc(cari)}"></div>` : ""}
       <div class="kn-daftar" id="kn-daftar"></div>
