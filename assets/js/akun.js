@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
   st.j = j;
+  const minta = new URLSearchParams(location.search).get("klien"); if ((j.klienPraktisi || []).some((k) => k.id === minta)) st.untuk = minta;
   $("ak-gerbang").hidden = true; $("ak-app").hidden = false;
 
   /* ---------- Data ---------- */
@@ -28,7 +29,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const num = (v) => { const x = Number(v); return isFinite(x) && v !== "" && v != null && x > 0 ? x : null; };
   function titik() {
     const P = [];
-    if (!st.untuk) (j.riwayat || []).forEach((r) => {
+    (st.untuk ? subjek().riwayat || [] : j.riwayat || []).forEach((r) => {
       const i = r.input || {}, g = r.ringkas || {};
       P.push({ t: i.tanggal || String(r.waktu).slice(0, 10), sumber: "Program Gizi Personal", bb: num(i.bb), tb: num(i.tb), lemak: num(g.pct), ffm: num(g.ffm), energi: num(g.energi), ket: [g.energi ? `Energi ${fx(g.energi, 0)} kkal` : "", g.pct ? `lemak ${fx(g.pct)}%` : ""].filter(Boolean).join(", ") });
     });
@@ -69,18 +70,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("ak-profil").innerHTML = `<div class="ak-kartu">
         <div class="ak-foto">${foto}</div>
         <div class="ak-id">
-          <span class="ak-eyebrow">${st.untuk ? "Klien" : j.profil.peran && j.profil.peran !== "atlet" ? "Praktisi" : "Atlet"} · murykuswari.com</span>
+          <span class="ak-eyebrow">${st.untuk ? "Klien" : ({ pelatih: "Pelatih", ahligizi: "Dietisien / ahli gizi" })[j.profil.peran] || "Atlet"} · murykuswari.com</span>
           <h2>${esc(s.nama || j.email)}</h2>
           <p>${esc(subLabel(s)) || "&nbsp;"}</p>
           ${klien.length ? `<label class="ak-untuk">Tampilkan data <select id="ak-untuk"><option value="">${esc(j.profil.nama)} (saya)</option>${klien.map((k) => `<option value="${esc(k.id)}"${k.id === st.untuk ? " selected" : ""}>${esc(k.nama)}</option>`).join("")}</select></label>` : ""}
         </div>
         <div class="ak-tombol">
           <button type="button" class="btn btn-primary" id="ak-kartu">Kartu profil untuk posting</button>
-          <a class="btn btn-ghost ak-putih" href="laporan.html">Laporan saya</a>
+          ${j.profil.peran && j.profil.peran !== "atlet" ? '<a class="btn btn-ghost ak-putih" href="klien.html">Klien saya</a>' : ""}
+          ${st.untuk ? `<a class="btn btn-ghost ak-putih" href="pengukuran.html?klien=${encodeURIComponent(st.untuk)}">Ukur klien ini</a>
+          <a class="btn btn-ghost ak-putih" href="konsultasi/?klien=${encodeURIComponent(st.untuk)}">Program gizi</a>
+          <a class="btn btn-ghost ak-putih" href="pendampingan.html?klien=${encodeURIComponent(st.untuk)}">Pantau harian</a>` : `<a class="btn btn-ghost ak-putih" href="laporan.html">Laporan saya</a>
           <a class="btn btn-ghost ak-putih" href="menu.html">Rancang menu</a>
           <a class="btn btn-ghost ak-putih" href="gizi.html">+ Pengukuran dasar</a>
           <a class="btn btn-ghost ak-putih" href="pengukuran.html">Pengukuran Lengkap</a>
-          <a class="btn btn-ghost ak-putih" href="siklus-juara.html#dasbor">Siklus Juara</a>
+          <a class="btn btn-ghost ak-putih" href="siklus-juara.html#dasbor">Siklus Juara</a>`}
         </div>
       </div>`;
     const sel = $("ak-untuk"); if (sel) sel.onchange = (e) => { st.untuk = e.target.value; render(); };

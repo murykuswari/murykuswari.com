@@ -65,6 +65,8 @@ document.addEventListener("DOMContentLoaded", () => {
     $("pd-promo").hidden = true; $("pd-app").hidden = false;
     isiPilihan();
     if (st.atlet.length > 1) st.tab = "tim";
+    const minta = st.atlet.findIndex((a) => a.klienId && a.klienId === new URLSearchParams(location.search).get("klien")); // dari klien.html
+    if (minta > 0) { st.cur = minta; st.tab = "hasil"; $("pd-atlet").value = String(minta); }
     renderBar(); go(location.hash.slice(1) || st.tab);
   }
   async function mulaiAtlet() {
@@ -350,8 +352,8 @@ document.addEventListener("DOMContentLoaded", () => {
         <td data-l="Terakhir isi">${r.akhir ? tglPendek(r.akhir) : "–"}</td><td data-l="Tautan">${r.a.tautan ? "Aktif" : `<button type="button" class="adi-link" data-buka="${r.i}" data-ke="profil">Buat</button>`}</td></tr>`).join("") + "</tbody>";
     const peran = (st.profil || {}).peran;
     $("pd-tim-tambah").innerHTML = peran && peran !== "atlet"
-      ? 'Tambah atlet binaan di <a href="konsultasi/#u-klien">Klien saya</a> (halaman Konsultasi), lalu muat ulang halaman ini.'
-      : 'Anda terdaftar sebagai atlet, jadi yang dipantau adalah diri Anda sendiri. Pelatih atau ahli gizi dapat menambahkan atlet binaan lewat <a href="konsultasi/">profil praktisi</a>.';
+      ? 'Tambah atlet binaan di <a href="klien.html">Klien saya</a>, lalu muat ulang halaman ini.'
+      : 'Anda terdaftar sebagai atlet, jadi yang dipantau adalah diri Anda sendiri. Pelatih atau ahli gizi dapat menambahkan atlet binaan lewat <a href="klien.html">halaman pelatih dan ahli gizi</a>.';
   }
   $("pd-tim").addEventListener("click", (e) => {
     const b = e.target.closest("[data-buka]"); if (!b) return;

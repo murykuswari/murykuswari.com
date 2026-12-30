@@ -46,7 +46,7 @@
             <h2>Masuk atau daftar</h2>
             <p class="note-intro">Gunakan email pribadi yang aktif. Kami mengirim kode 6 digit untuk memastikan email itu milik Anda; tidak perlu kata sandi.</p>
             <div class="callout" style="margin:0 0 14px"><strong>Klien baru, belum punya akun?</strong> Daftar dulu agar Dr. Mury mengenal kebutuhan Anda:
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><a class="btn btn-ghost btn-sm" href="pendaftaran/?jenis=atlet">Daftar sebagai atlet</a><a class="btn btn-ghost btn-sm" href="pendaftaran/?jenis=korporat">Daftar wellness korporat</a></div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><a class="btn btn-ghost btn-sm" href="pendaftaran/?jenis=atlet">Daftar sebagai atlet</a><a class="btn btn-ghost btn-sm" href="klien.html">Saya pelatih atau ahli gizi</a><a class="btn btn-ghost btn-sm" href="pendaftaran/?jenis=korporat">Daftar wellness korporat</a></div>
               <small class="note" style="display:block;margin-top:6px">Sudah terdaftar? Cukup masukkan email Anda di bawah.</small></div>
             <form id="f-email" novalidate>
               <div class="field"><label for="m-email">Email</label><input id="m-email" type="email" required maxlength="120" autocomplete="email" inputmode="email" placeholder="nama@email.com"></div>
@@ -67,7 +67,7 @@
             <h2>Profil</h2>
             <p class="note-intro">Data ini dipakai untuk menghitung program dan menghubungi Anda. Semua isian bertanda <span class="req">*</span> wajib.</p>
             <div class="field"><label for="p-peran">Saya menggunakan layanan ini sebagai <span class="req">*</span></label>
-              <select id="p-peran"><option value="atlet">Atlet / individu (program untuk diri sendiri)</option><option value="pelatih">Pelatih (menyusun program untuk atlet saya)</option><option value="ahligizi">Ahli gizi / nutrisionis (menyusun program untuk klien)</option></select>
+              <select id="p-peran"><option value="atlet">Atlet / individu (program untuk diri sendiri)</option><option value="pelatih">Pelatih (menyusun program untuk atlet saya)</option><option value="ahligizi">Dietisien / ahli gizi (menyusun program untuk klien)</option></select>
               <small>Pelatih dan ahli gizi dapat mengelola banyak klien, menyimpan asesmen tiap klien, dan memantau perkembangannya.</small></div>
             <div class="field" id="p-profesi-wrap" hidden><label for="p-profesi">Profesi &amp; lisensi/instansi <span class="req">*</span></label><input id="p-profesi" maxlength="120" placeholder="mis. Nutrisionis (RD), STR …; Pelatih fisik lisensi B PBSI"></div>
             <div class="row">
@@ -238,11 +238,11 @@
   <footer id="site-footer"></footer>
 
   <script src="config.js?v=mk15"></script>
-  <script src="assets/js/main.js?v=mk20"></script>
+  <script src="assets/js/main.js?v=mk21"></script>
   <script src="assets/vendor/chart.umd.4.4.1.js"></script>
   <script src="assets/js/program-engine.js?v=2"></script>
   <script src="assets/js/kartu-profil.js?v=3"></script>
   <script src="assets/js/data-saya.js?v=1"></script><script src="assets/js/kunci.js?v=mk18"></script>
-  <script src="assets/js/program.js?v=mk15"></script>
+  <script src="assets/js/program.js?v=mk16"></script>
 </body>
 </html>

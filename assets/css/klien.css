@@ -1,0 +1,35 @@
+/* klien.html: ruang kerja pelatih dan dietisien / ahli gizi */
+.kn-h { font-size: clamp(1.8rem, 3.6vw, 2.5rem); margin: 6px 0 10px; max-width: 24ch; }
+.kn-in { color: var(--ink-2); max-width: 68ch; margin: 0 0 24px; }
+.kn-peran { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.kn-peran .card { padding: 24px; display: flex; flex-direction: column; align-items: flex-start; }
+.kn-peran h2 { font-size: 1.35rem; margin: 0 0 6px; }
+.kn-peran ul { margin: 0 0 20px; padding-left: 20px; color: var(--ink-2); }
+.kn-peran .btn { margin-top: auto; }
+.kn-alur { margin: 32px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; counter-reset: a; }
+.kn-alur li { counter-increment: a; border-top: 2px solid var(--blue); padding-top: 12px; color: var(--ink-2); font-size: .95rem; }
+.kn-alur b { display: block; color: var(--ink); font-size: 1.05rem; }
+.kn-alur b::before { content: counter(a) ". "; }
+.kn-kecil { margin-top: 24px; color: var(--ink-2); font-size: .95rem; }
+.kn-atas { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.kn-atas .kn-in { margin: 0; }
+.kn-form { padding: 24px; margin-bottom: 20px; }
+.kn-form h2 { font-size: 1.3rem; margin: 0 0 16px; }
+.kn-aksi { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.kn-cari { max-width: 360px; margin-bottom: 16px; }
+.kn-daftar { display: grid; gap: 14px; }
+.kn-k { padding: 20px 22px; }
+.kn-kh { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.kn-kh h2 { font-size: 1.25rem; margin: 0; overflow-wrap: anywhere; }
+.kn-kh p, .kn-ct { margin: 2px 0 0; color: var(--ink-2); font-size: .95rem; }
+.kn-ct { overflow-wrap: anywhere; }
+.kn-kosong-st { font-size: .85rem; color: var(--muted); font-weight: 600; }
+.kn-lk { list-style: none; margin: 16px 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.kn-lk a { display: block; height: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: .95rem; }
+.kn-lk a:hover { border-color: var(--blue); }
+.kn-lk a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.kn-lk small { display: block; font-weight: 500; font-size: .84rem; color: var(--muted); }
+.kn-lk .ok a { background: color-mix(in srgb, var(--green) 9%, var(--surface)); border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
+.kn-tk { background: none; border: 0; padding: 8px 4px; font: inherit; font-weight: 600; font-size: .95rem; color: var(--blue-text); text-decoration: underline; cursor: pointer; }
+@media (max-width: 860px) { .kn-alur, .kn-lk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .kn-peran { grid-template-columns: 1fr; } .kn-form, .kn-peran .card, .kn-k { padding: 18px; } .kn-form .row { grid-template-columns: 1fr; gap: 0; } }

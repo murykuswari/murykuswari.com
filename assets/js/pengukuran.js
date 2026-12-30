@@ -188,7 +188,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderApp() {
     // Pilihan subjek: diri sendiri atau klien praktisi.
-    const p = st.profil;
+    const p = st.profil, minta = new URLSearchParams(location.search).get("klien");
+    if (!st.pilihAwal) { st.pilihAwal = true; if (st.klien.some((k) => k.id === minta)) st.untuk = minta; } // dari klien.html
     const opsi = [[``, `${p.nama || st.email} (saya)`]].concat(st.klien.map((k) => [k.id, `${k.nama} · klien`]));
     $("uk-untuk").innerHTML = opsi.map(([v, t]) => `<option value="${esc(v)}"${v === st.untuk ? " selected" : ""}>${esc(t)}</option>`).join("");
     $("uk-tgl").value = $("uk-tgl").value || today();

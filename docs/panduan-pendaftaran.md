@@ -73,3 +73,7 @@ Buka nama pendaftar di "Perlu tindakan hari ini".
 4. Angka gizi dihitung dari data orang itu dan ditulis dalam gram serta g/kg.
 5. Arahkan pemilihan makanan ke kalkulator.html, lalu menu.html.
 6. Bahasa sehari-hari, kalimat pendek, tanpa jargon. Jawaban dibaca pengelola sebelum dikirim.
+
+## Draf jawaban otomatis
+
+Tugas cloud "Draf jawaban pendaftar baru murykuswari.com" berjalan setiap hari pukul 06.17, 12.17, dan 18.17 WIB. Tugas ini hanya mengisi kolom Jawaban untuk pendaftar berstatus Baru yang belum punya jawaban, dan menandai data yang tampak tidak valid di Catatan pengelola. Tugas ini tidak mengirim apa pun; pengelola yang meninjau dan mengirim dari dasbor. Buka setiap tautan referensi sebelum mengirim, karena tugas ini memeriksanya lewat pencarian web, bukan dari halaman PubMed langsung.

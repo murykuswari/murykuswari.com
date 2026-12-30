@@ -1,13 +1,13 @@
 /* Perancang menu 1–7 hari (menu.html). Perlu akun dengan profil lengkap. Hitungan: kalkulator.js (MKHitung), pangan.js, menu-mesin.js. */
 (function () {
-  const S = window.SITE || {}, URL_ = S.programEndpoint || S.otpEndpoint || "", SK = "mk-program-sesi", IK = "mk-ingat", LK = "mk-menu", $ = (i) => document.getElementById(i), esc = (s) => MK.esc(String(s == null ? "" : s));
+  const S = window.SITE || {}, URL_ = S.programEndpoint || S.otpEndpoint || "", SK = "mk-program-sesi", IK = "mk-ingat", KL = (new URLSearchParams(location.search).get("klien") || "").replace(/[^\w-]/g, ""), LK = KL ? "mk-menu-" + KL : "mk-menu", JK = KL ? "mk-jadwal-" + KL : "mk-jadwal", $ = (i) => document.getElementById(i), esc = (s) => MK.esc(String(s == null ? "" : s));
   const M = window.MKMenu, D = window.PANGAN, B = D.B, fmt = (n, d = 0) => Number(n).toLocaleString("id-ID", { maximumFractionDigits: d }), R = $("mn");
   const baca = (st, k) => { try { return JSON.parse(st.getItem(k) || "null"); } catch (e) { return null; } }, tulis = (st, k, v) => { try { st.setItem(k, JSON.stringify(v)); } catch (e) { /* penyimpanan diblokir */ } };
   const HR = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"], LT = [["0-0", "Istirahat"], ["45-0", "Ringan 45 menit"], ["60-0", "Ringan 60 menit"], ["60-1", "Sedang 60 menit"], ["90-1", "Sedang 90 menit"], ["120-1", "Sedang 120 menit"], ["90-2", "Berat 90 menit"], ["120-2", "Berat 120 menit"], ["150-2", "Berat 150 menit"], ["180-2", "Berat 180 menit"]];
   const SET = { umum: { karbo: ["nasi", "roti", "kentang", "mi"], hewani: ["ayam", "telur", "tongkol", "sapi"], nabati: ["tempe", "tahu"], sayur: ["bayam", "kangkung", "wortel", "buncis"], buah: ["pisang", "pepaya", "jeruk"], susu: ["susu"], lemak: ["alpukat", "kacangtanah", "minyak"] },
     hemat: { karbo: ["nasi", "ubi", "singkong", "jagung"], hewani: ["telur", "kembung", "lele"], nabati: ["tempe", "tahu", "oncom"], sayur: ["kangkung", "bayam", "taoge", "kacangpanjang"], buah: ["pisang", "pepaya", "semangka"], susu: ["susukedelai"], lemak: ["kacangtanah", "minyak", "kelapa"] },
     nabati: { karbo: ["nasimerah", "ubi", "kentang", "roti"], hewani: ["telur"], nabati: ["tempe", "tahu", "kacangmerah"], sayur: ["bayam", "daunsingkong", "buncis", "wortel"], buah: ["pisang", "pepaya", "alpukat", "jeruk"].filter((x) => B[x].g === "buah"), susu: ["susukedelai", "yoghurt"], lemak: ["alpukat", "kacangtanah", "minyak"] } };
-  let st = null, tok = "", email = "", profil = null, L = "muat", buka = null, info = "", simpan_ = "";
+  let st = null, tok = "", email = "", profil = null, klien = null, L = "muat", buka = null, info = "", simpan_ = "";
   async function kirim(p) { const c = new AbortController(), t = setTimeout(() => c.abort(), 45000); try { const r = await fetch(URL_, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(p), redirect: "follow", signal: c.signal }); return await r.json(); } finally { clearTimeout(t); } }
 
   const umur = (l) => { const x = new Date(l + "T00:00"), t = new Date(); return isNaN(x) ? 25 : t.getFullYear() - x.getFullYear() - (t.getMonth() * 100 + t.getDate() < x.getMonth() * 100 + x.getDate() ? 1 : 0); };
@@ -17,7 +17,7 @@
   const ingat = () => { tulis(localStorage, LK, { email, st }); };
   const sah = (q) => q.bb >= 30 && q.bb <= 250 && q.tb >= 130 && q.tb <= 230 && q.us >= 18 && q.us <= 90;
   /* mode detail: hari mengikuti jadwal seminggu */
-  function pakaiMode() { const Q = window.MKRumus; if (st.mode === "detail") { if (!st.jad) { const j = baca(localStorage, "mk-jadwal"); st.jad = window.MKJadwal.sah(j) ? j : window.MKJadwal.contoh(); } st.hr.forEach((d, i) => { const a = Q.latihan(st.jad[i]); d.sesi = st.jad[i]; d.dur = a.reduce((x, y) => x + y.dur, 0); d.it = a.reduce((x, y) => Math.max(x, y.it), 0); d.tipe = Q.utama(st.jad[i]); }); } else st.hr.forEach((d) => { delete d.sesi; delete d.tipe; }); }
+  function pakaiMode() { const Q = window.MKRumus; if (st.mode === "detail") { if (!st.jad) { const j = baca(localStorage, JK); st.jad = window.MKJadwal.sah(j) ? j : window.MKJadwal.contoh(); } st.hr.forEach((d, i) => { const a = Q.latihan(st.jad[i]); d.sesi = st.jad[i]; d.dur = a.reduce((x, y) => x + y.dur, 0); d.it = a.reduce((x, y) => Math.max(x, y.it), 0); d.tipe = Q.utama(st.jad[i]); }); } else st.hr.forEach((d) => { delete d.sesi; delete d.tipe; }); }
   function setHari(n) { while (st.hr.length < n) { const d = st.hr.length ? st.hr[st.hr.length - 1] : { dur: st.q.dur, it: st.q.dur ? st.q.it : 0 }; st.hr.push({ dur: d.dur, it: d.it }); } st.hr.length = n; st.n = n; st.a = Math.min(st.a, n - 1); pakaiMode(); }
   function susun(i) { const d = st.hr[i]; d.t = target(d); M.hari(d, st.pilih, st.jam, i + (d.geser || 0)); }
 
@@ -26,7 +26,7 @@
   const pil = (n, o, v) => `<div class="kc" role="group">${o.map((x) => `<button type="button" data-${n}="${x[0]}" aria-pressed="${String(x[0]) === String(v)}">${x[1]}</button>`).join("")}</div>`;
   function vTarget() {
     const q = st.q, ok = sah(q);
-    return `${langkah(0)}<div class="mn-2"><section class="mn-k"><h2>Data atlet</h2><p>Terisi dari kalkulator gizi. Ubah bila perlu.</p>
+    return `${langkah(0)}<div class="mn-2"><section class="mn-k"><h2>${klien ? "Data " + esc(klien.nama) : "Data atlet"}</h2><p>${klien ? 'Menu ini disusun untuk klien Anda. <a href="klien.html">Kembali ke daftar klien</a>' : "Terisi dari kalkulator gizi. Ubah bila perlu."}</p>
       <span class="kl">Jenis kelamin</span>${pil("jk", [["L", "Laki-laki"], ["P", "Perempuan"]], q.jk)}<div class="k3"><label>Berat, kg<input id="m-bb" inputmode="decimal" maxlength="5" value="${esc(q.bb)}"></label><label>Tinggi, cm<input id="m-tb" inputmode="decimal" maxlength="5" value="${esc(q.tb)}"></label><label>Usia<input id="m-us" inputmode="numeric" maxlength="2" value="${esc(q.us)}"></label></div>
       <label>Cabang olahraga<select id="m-cb">${MKHitung.CB.map((c) => `<option value="${c[0]}"${c[0] === q.cb ? " selected" : ""}>${c[1]}</option>`).join("")}</select></label></section>
       <section class="mn-k"><h2>Jadwal latihan</h2><span class="kl">Menu untuk berapa hari?</span>${pil("n", [1, 2, 3, 5, 7].map((x) => [x, x + " hari"]), st.n)}<span class="kl">Biasanya latihan kapan?</span>${pil("jam", [["pagi", "Pagi"], ["siang", "Siang"], ["sore", "Sore"]], st.jam)}
@@ -77,7 +77,7 @@
   }
   function lembarTambah(a) { buka = { a, b: -1 }; lembar().innerHTML = `<div class="kr-atas"><h2>Tambah ke ${M.W[st.hr[st.a].makan[a].w].toLowerCase()}</h2><button type="button" class="kr-x" aria-label="Tutup">×</button></div><div class="kr-form">${Object.keys(D.KEL).map((g) => `<div><span class="kl">${D.KEL[g]}</span><div class="mn-c">${Object.values(B).filter((x) => x.g === g).map((x) => `<button type="button" data-tb="${x.id}">${x.n}</button>`).join("")}</div></div>`).join("")}</div>`; dlg.showModal(); }
 
-  const jadwalBaru = () => { pakaiMode(); st.basi = 1; if (!st.satu || st.n > 1) tulis(localStorage, "mk-jadwal", st.jad); ingat(); gambar(); };
+  const jadwalBaru = () => { pakaiMode(); st.basi = 1; if (!st.satu || st.n > 1) tulis(localStorage, JK, st.jad); ingat(); gambar(); };
   /* ---------- kejadian ---------- */
   function bacaIsian() { const q = st.q, a = (i) => parseFloat(String($(i).value).replace(",", ".")) || 0; if ($("m-bb")) { q.bb = a("m-bb"); q.tb = a("m-tb"); q.us = a("m-us"); q.cb = $("m-cb").value; } }
   R.addEventListener("input", (e) => { if (/^m-/.test(e.target.id)) { bacaIsian(); if (sah(st.q)) R.querySelectorAll(".mn-hr b").forEach((b, i) => { b.textContent = fmt(Math.round(target(st.hr[i]).E / 10) * 10) + " kkal"; }); st.basi = 1; ingat(); } });
@@ -115,9 +115,16 @@
   async function simpan(b) {
     b.disabled = true; b.textContent = "Menyimpan…"; const h0 = st.hr[0], ring = { q: st.q, jam: st.jam, pilih: st.pilih, n: st.n, mode: st.mode, jad: st.jad, hr: st.hr.map((d) => ({ dur: d.dur, it: d.it, sesi: d.sesi, tipe: d.tipe, makan: d.makan })) };
     try {
-      const tgl = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), j = await kirim({ aksi: "kons-ukur-simpan", token: tok, jenis: "dasar", modul: [`Menu ${st.n} hari`], ringkas: st.hr.map((d, i) => `${HR[i]} (${lat(d)}): ${fmt(M.jumlah(M.semua(d)).E)} kkal`).join("\n"), data: { tanggal: tgl, jenis: "dasar", angka: {}, ringkas: { menu: `Menu ${st.n} hari, mulai ${fmt(h0.t.E)} kkal` }, menu: ring } });
-      if (!j.ok) { if (j.ulang) { try { sessionStorage.removeItem(SK); } catch (e) { /* abaikan */ } L = "masuk"; return gambar(); } info = j.pesan || "Belum tersimpan. Coba lagi."; } else { simpan_ = "Tersimpan di akun"; window.mkTrack?.("menu_simpan"); }
+      const tgl = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), j = await kirim({ aksi: "kons-ukur-simpan", token: tok, klienId: KL, jenis: "dasar", modul: [`Menu ${st.n} hari`], ringkas: st.hr.map((d, i) => `${HR[i]} (${lat(d)}): ${fmt(M.jumlah(M.semua(d)).E)} kkal`).join("\n"), data: { tanggal: tgl, jenis: "dasar", angka: {}, ringkas: { menu: `Menu ${st.n} hari, mulai ${fmt(h0.t.E)} kkal` }, menu: ring } });
+      if (!j.ok) { if (j.ulang) { try { sessionStorage.removeItem(SK); } catch (e) { /* abaikan */ } L = "masuk"; return gambar(); } info = j.pesan || "Belum tersimpan. Coba lagi."; } else { simpan_ = klien ? "Tersimpan untuk " + klien.nama : "Tersimpan di akun"; window.mkTrack?.("menu_simpan"); }
     } catch (e) { info = "Belum tersimpan. Periksa internet, lalu coba lagi."; } gambar();
+  }
+
+  /* Menu untuk klien pelatih atau ahli gizi (?klien=ID): data tubuh dari asesmen atau pengukuran terakhirnya. */
+  function qKlien(j) {
+    const r = (klien.riwayat || []).slice(-1)[0], i = (r && r.input) || {}, c = klien.cabor, o = {};
+    (j.pengukuran || []).filter((x) => x.klienId === KL).sort((a, b) => String(a.waktu) < String(b.waktu) ? -1 : 1).forEach((x) => { const a = { ...((x.data || {}).input || {}), ...((x.data || {}).angka || {}) }; if (+a.bb) o.bb = +a.bb; if (+a.tb) o.tb = +a.tb; });
+    return { jk: klien.jk, bb: o.bb || i.bb || "", tb: o.tb || i.tb || "", us: umur(klien.tglLahir), cb: MKHitung.CB.some((x) => x[0] === c) ? c : ({ pencaksilat: "beladiri", taekwondo: "beladiri", karate: "beladiri", judo: "beladiri", maraton: "larijauh", renang: "renangjauh", kebugaran: "gym", binaraga: "gym" })[c] || "bulutangkis", dur: 90, it: 1 };
   }
 
   /* ---------- mulai ---------- */
@@ -126,12 +133,13 @@
     try { if (s && s.sampai > Date.now()) { j = await kirim({ aksi: "kons-riwayat", token: s.token }); if (j.ok) tok = s.token; } if (!(j && j.ok) && t && t.sampai > Date.now()) { j = await kirim({ aksi: "kons-lanjut", ingat: t.token }); if (j.ok) { tok = j.token; tulis(sessionStorage, SK, { token: j.token, email: j.email, sampai: Date.now() + (j.jam || 6) * 3600e3 }); if (j.ingat) tulis(localStorage, IK, { token: j.ingat.token, sampai: j.ingat.sampai, email: j.email }); } } }
     catch (e) { R.innerHTML = '<p class="mn-mu">Layanan belum bisa dihubungi. Periksa internet, lalu muat ulang halaman ini.</p>'; return; }
     if (!(j && j.ok)) { L = "masuk"; return gambar(); } email = j.email; profil = j.profil; window.MKData?.tarik(j); if (!profil) { L = "profil"; return gambar(); }
-    const q = baca(sessionStorage, "mk-menu-q"), lk = baca(localStorage, LK); L = "siap";
+    if (KL) { klien = (j.klienPraktisi || []).find((k) => k.id === KL); if (!klien) { R.innerHTML = '<p class="mn-mu">Klien ini tidak ada di akun Anda. <a href="klien.html">Buka daftar klien</a></p>'; return; } }
+    const q = KL ? null : baca(sessionStorage, "mk-menu-q"), lk = baca(localStorage, LK); L = "siap";
     if (lk && lk.email === email && lk.st && lk.st.v) st = lk.st;
-    else { const u = (j.pengukuran || []).filter((x) => x.data && x.data.menu).sort((a, b) => String(a.waktu) < String(b.waktu) ? 1 : -1)[0]; if (u) { const m = u.data.menu; st = { ...baru(m.q), ...m, v: 2, a: 0, l: 2 }; st.hr.forEach((d) => { d.t = target(d); M.cocok(d); }); } }
+    else { const u = (j.pengukuran || []).filter((x) => x.data && x.data.menu && (x.klienId || "") === KL).sort((a, b) => String(a.waktu) < String(b.waktu) ? 1 : -1)[0]; if (u) { const m = u.data.menu; st = { ...baru(m.q), ...m, v: 2, a: 0, l: 2 }; st.hr.forEach((d) => { d.t = target(d); M.cocok(d); }); } }
     if (st && st.v !== 2) { st = { ...st, v: 2, mode: "cepat", jad: null }; st.hr.forEach((d) => { if (d.makan) { d.t = target(d); M.cocok(d); } }); }
-    if (q) { try { sessionStorage.removeItem("mk-menu-q"); } catch (e) { /* abaikan */ } const lama = st; st = baru(q); if (lama) { st.pilih = lama.pilih; st.jam = lama.jam; if (st.mode !== "detail") st.n = lama.n; } if (st.mode === "detail") { st.n = st.satu ? 1 : 7; if (!st.satu) tulis(localStorage, "mk-jadwal", st.jad); } }
-    if (!st) st = baru(); if (st.hr.length !== st.n) setHari(st.n); if (st.l === 2 && !st.hr[0].makan) st.l = 0; ingat(); gambar();
+    if (q) { try { sessionStorage.removeItem("mk-menu-q"); } catch (e) { /* abaikan */ } const lama = st; st = baru(q); if (lama) { st.pilih = lama.pilih; st.jam = lama.jam; if (st.mode !== "detail") st.n = lama.n; } if (st.mode === "detail") { st.n = st.satu ? 1 : 7; if (!st.satu) tulis(localStorage, JK, st.jad); } }
+    if (!st) st = baru(KL ? qKlien(j) : undefined); if (st.hr.length !== st.n) setHari(st.n); if (st.l === 2 && !st.hr[0].makan) st.l = 0; ingat(); gambar();
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", mulai) : mulai();
 })();

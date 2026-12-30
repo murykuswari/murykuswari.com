@@ -93,9 +93,10 @@
             <div class="nav-akun-menu">
               ${email ? `<p class="nav-akun-who">Masuk sebagai<br><b>${email.replace(/[<>&"]/g, "")}</b></p>` : ""}
               ${email ? `<a href="akun.html"><b>Dashboard saya</b><small>Grafik perkembangan &amp; kartu profil untuk posting</small></a>` : ""}
+              <a href="klien.html"><b>Pelatih &amp; ahli gizi</b><small>Bawa atlet atau klien Anda, susun program, dan pantau</small></a>
               <a href="siklus-juara.html#dasbor"><b>Siklus Juara</b><small>Program latihan, catatan, dan tim · atlet, pelatih, asisten, pengurus</small></a>
               ${email ? "" : `<a href="kalkulator.html#akun"><b>Buat akun gratis</b><small>Cukup email, tanpa kata sandi</small></a>`}
-              <a href="konsultasi/"><b>Masuk sebagai klien</b><small>Atlet, individu, pelatih &amp; ahli gizi</small></a>
+              <a href="konsultasi/"><b>Masuk sebagai klien</b><small>Atlet atau individu</small></a>
               <a href="pengukuran.html"><b>Pengukuran Lengkap</b><small>Profil performa lengkap untuk klien terdaftar</small></a>
               <a href="pendampingan.html"><b>Pendampingan Atlet</b><small>Cek kesiapan harian atlet · ${GRATIS ? "gratis sampai " + GRATIS : "langganan Rp75.000/bulan"}</small></a>
               <a href="pendaftaran/"><b>Daftar klien baru</b><small>Belum punya akun? Daftar konsultasi Atlet atau Wellness Korporat</small></a>

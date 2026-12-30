@@ -121,7 +121,11 @@ document.addEventListener("DOMContentLoaded", () => {
     $("u-keluar").hidden = false;
     renderRiwayat();
     if (profil) { isiProfil(profil); lanjutSetelahProfil(); }
-    else step(1);
+    else {
+      const pr = new URLSearchParams(location.search).get("peran"); // dari klien.html
+      if (pr === "pelatih" || pr === "ahligizi") { $("p-peran").value = pr; aturPeran(); }
+      step(1);
+    }
   }
   $("u-keluar").addEventListener("click", async () => {
     const t = bacaIngat();
@@ -219,7 +223,10 @@ document.addEventListener("DOMContentLoaded", () => {
     $("step-klien").hidden = !praktisi();
     $("a-catatan-wrap").hidden = !praktisi();
     $("a-desk-lbl").textContent = praktisi() ? "Tujuan program untuk klien" : "Tujuan konsultasi";
-    if (praktisi()) { st.aktif = null; renderKlien(); renderRiwayat(); step(2); }
+    if (praktisi()) {
+      const minta = st.klien.find((k) => k.id === new URLSearchParams(location.search).get("klien")); // dari klien.html
+      st.aktif = null; renderKlien(); renderRiwayat(); if (minta) pilihKlien(minta); else step(2);
+    }
     else { st.aktif = null; st.riwayat = st.riwayatSendiri || st.riwayat; isiAsesmenDariRiwayat(); step(3); }
   }
   function sesiHabis() { MK.toast("Sesi berakhir, silakan masuk lagi"); $("f-otp").hidden = true; $("f-email").hidden = false; step(0); }
