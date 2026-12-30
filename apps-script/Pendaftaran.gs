@@ -22,7 +22,7 @@ const DAFTAR = {
 
 const KOLOM_UMUM_AWAL = ['ID', 'Waktu', 'Status', 'Perlu cek manual', 'Alasan cek', 'Email', 'Nama', 'Panggilan', 'Jenis kelamin', 'Tanggal lahir', 'Usia', 'WhatsApp', 'Kota',
   'BB (kg)', 'TB (cm)', 'IMT', 'Kategori IMT', 'Lingkar pinggang (cm)', 'Pinggang berisiko', '% lemak'];
-const KOLOM_UMUM_AKHIR = ['Kondisi medis', 'Obat/suplemen', 'Hamil/menyusui', 'Pertanyaan', 'Estimasi energi (kkal)', 'Catatan pengelola', 'Data (JSON)'];
+const KOLOM_UMUM_AKHIR = ['Kondisi medis', 'Obat/suplemen', 'Hamil/menyusui', 'Pertanyaan', 'Estimasi energi (kkal)', 'Catatan pengelola', 'Data (JSON)', 'Jawaban', 'Dijawab'];
 
 const KOLOM_ATLET = KOLOM_UMUM_AWAL.concat(['Cabang olahraga', 'Nomor/posisi/kelas', 'Level', 'Klub/instansi', 'Pelatih', 'Sesi/minggu', 'Durasi/sesi (menit)', 'Jam latihan/minggu',
   'Fase', 'Kompetisi terdekat', 'Tujuan', 'Cedera 3 bulan']).concat(KOLOM_UMUM_AKHIR);
@@ -179,7 +179,7 @@ function bacaTab_(nama, kolom) {
     const o = { baris: i + 2 };
     kolom.forEach(function (k, j) {
       let v = r[j];
-      if (v instanceof Date) v = Utilities.formatDate(v, tz, k === 'Waktu' ? 'yyyy-MM-dd HH:mm:ss' : 'yyyy-MM-dd');
+      if (v instanceof Date) v = Utilities.formatDate(v, tz, k === 'Waktu' || k === 'Dijawab' ? 'yyyy-MM-dd HH:mm:ss' : 'yyyy-MM-dd');
       o[k] = typeof v === 'string' ? v.replace(/^'/, '') : v;
     });
     delete o['Data (JSON)'];
@@ -187,22 +187,68 @@ function bacaTab_(nama, kolom) {
   });
 }
 
+const TAB_HAPUS = 'Pendaftar Terhapus';
+const STATUS_DAFTAR = ['Baru', 'Dijawab', 'Lanjut konsultasi', 'Selesai', 'Ditolak'];
+
+function ubahPendaftar_(admin, u) {
+  const jenis = u.jenis === 'korporat' ? 'korporat' : 'atlet', kolom = jenis === 'atlet' ? KOLOM_ATLET : KOLOM_KORP;
+  const cari = function (sh) { return sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).getValues().map(function (r) { return String(r[0]); }).indexOf(String(u.id)) + 2; };
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  let orang;
+  try {
+    const sh = tab_(DAFTAR.TAB[jenis], kolom), b = cari(sh);
+    if (b < 2) return { ok: false, pesan: 'ID tidak ditemukan. Mungkin sudah dihapus.' };
+    const isi = function (k, v) { sh.getRange(b, kolom.indexOf(k) + 1).setValue(v); };
+    if (u.hapus === true) { // barisnya disalin dulu, supaya salah hapus masih bisa dikembalikan dari Sheet
+      const r = sh.getRange(b, 1, 1, kolom.length).getValues()[0];
+      tab_(TAB_HAPUS, ['Dihapus', 'Oleh', 'Jenis', 'Baris asli (ID, Waktu, Status, dan seterusnya)']).appendRow([waktu_(), admin, jenis].concat(r.map(function (v) { return typeof v === 'string' ? aman_(v) : v; })));
+      SpreadsheetApp.flush(); sh.deleteRow(b);
+      return { ok: true };
+    }
+    if (typeof u.jawaban === 'string') isi('Jawaban', aman_(bersih_(u.jawaban, 20000)));
+    if (typeof u.catatan === 'string') isi('Catatan pengelola', aman_(bersih_(u.catatan, 1000)));
+    if (!u.kirim) { if (STATUS_DAFTAR.indexOf(u.status) >= 0) isi('Status', u.status); return { ok: true }; }
+    const r = sh.getRange(b, 1, 1, kolom.length).getValues()[0], teks = function (k) { return String(r[kolom.indexOf(k)] || '').replace(/^'/, ''); };
+    orang = { email: teks('Email'), nama: teks('Panggilan') || teks('Nama'), jawaban: teks('Jawaban') };
+  } finally { lock.releaseLock(); }
+
+  if (orang.jawaban.length < 50) return { ok: false, pesan: 'Tulis jawabannya dulu.' };
+  if (MailApp.getRemainingDailyQuota() < 5) return { ok: false, pesan: 'Kuota email hari ini habis. Drafnya sudah disimpan, kirim lagi besok.' };
+  try { kirimEmail_({ to: orang.email, replyTo: KONS.EMAIL_PEMILIK, name: 'Mury Kuswari', subject: 'Jawaban konsultasi Anda, ' + (sapaan_(orang.nama) || 'dari Mury Kuswari'), body: orang.jawaban.replace(/\*\*/g, '').replace(/^## /gm, ''), htmlBody: htmlJawaban_(orang.jawaban) }); }
+  catch (e) { console.error(e); return { ok: false, pesan: 'Email belum terkirim. Periksa alamatnya. Drafnya sudah disimpan.' }; }
+  lock.waitLock(10000);
+  try {
+    const sh = tab_(DAFTAR.TAB[jenis], kolom), b = cari(sh);
+    if (b > 1) { sh.getRange(b, kolom.indexOf('Status') + 1).setValue('Dijawab'); sh.getRange(b, kolom.indexOf('Dijawab') + 1).setValue(waktu_()); }
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+/** Tulisan jawaban ke HTML email. "## " subjudul, "- " butir, "1. " langkah, **tebal**, [teks](https://...); tautan sendirian di satu baris menjadi tombol. Sama dengan pratinjau di dashboard-jenis.js. */
+function htmlJawaban_(t) {
+  const P = 'margin:0 0 14px;font-size:16px;line-height:1.6', dalam = function (s) {
+    return esc_(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)|(https:\/\/[^\s<]+[^\s<.,;)])/g, function (_, a, u, v) { return '<a href="' + (u || v) + '" style="color:#0070b8">' + (a || v) + '</a>'; });
+  };
+  let h = '', buka = '';
+  const tutup = function () { if (buka) { h += '</' + buka + '>'; buka = ''; } };
+  String(t).replace(/\r/g, '').split('\n').forEach(function (b) {
+    b = b.trim(); const m = /^(?:- |(\d+)\. )(.+)$/.exec(b), tb = /^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/.exec(b);
+    if (m) { const l = m[1] ? 'ol' : 'ul'; if (buka !== l) { tutup(); h += '<' + l + ' style="margin:0 0 16px;padding-left:22px;font-size:16px;line-height:1.55">'; buka = l; } h += '<li style="margin:0 0 6px">' + dalam(m[2]) + '</li>'; return; }
+    tutup(); if (!b) return;
+    if (tb) h += '<p style="margin:4px 0 18px"><a href="' + esc_(tb[2]) + '" style="display:inline-block;background:#f05828;color:#2b0d00;font-size:16px;font-weight:bold;text-decoration:none;border-radius:99px;padding:13px 24px">' + esc_(tb[1]) + '</a></p>';
+    else if (/^## /.test(b)) h += '<h2 style="margin:24px 0 8px;font-size:19px;line-height:1.3;color:#003a63">' + dalam(b.slice(3)) + '</h2>';
+    else h += '<p style="' + P + '">' + dalam(b) + '</p>';
+  });
+  tutup();
+  return '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#ffffff"><div style="max-width:620px;margin:0 auto;padding:20px 18px;font-family:Arial,Helvetica,sans-serif;color:#0b1e33"><img src="https://murykuswari.com/assets/img/logo-mk-email.png" width="48" height="48" alt="Mury Kuswari" style="display:block;margin:0 0 18px">' + h + '</div></body></html>';
+}
+
 function konsDaftarAdmin_(d) {
   const email = sesi_(d);
   if (!email) return { ok: false, ulang: true, pesan: 'Sesi berakhir. Silakan masuk lagi.' };
   if (!isAdmin_(email)) return { ok: false, pesan: 'Dashboard hanya untuk pengelola.' };
 
-  // Ubah status / catatan satu baris.
-  if (d.ubah && d.ubah.jenis && d.ubah.id) {
-    const jenis = d.ubah.jenis === 'korporat' ? 'korporat' : 'atlet';
-    const kolom = jenis === 'atlet' ? KOLOM_ATLET : KOLOM_KORP;
-    const sh = tab_(DAFTAR.TAB[jenis], kolom);
-    const ids = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).getValues().map(function (r) { return String(r[0]); });
-    const i = ids.indexOf(String(d.ubah.id));
-    if (i < 0) return { ok: false, pesan: 'ID tidak ditemukan.' };
-    const status = ['Baru', 'Dijawab', 'Lanjut konsultasi', 'Selesai', 'Ditolak'];
-    if (status.indexOf(d.ubah.status) >= 0) sh.getRange(i + 2, kolom.indexOf('Status') + 1).setValue(d.ubah.status);
-    if (typeof d.ubah.catatan === 'string') sh.getRange(i + 2, kolom.indexOf('Catatan pengelola') + 1).setValue(aman_(bersih_(d.ubah.catatan, 1000)));
-  }
+  // Ubah status, catatan, atau jawaban satu baris; kirim jawabannya; atau hapus barisnya.
+  if (d.ubah && d.ubah.jenis && d.ubah.id) { const h = ubahPendaftar_(email, d.ubah); if (!h.ok) return h; }
   return { ok: true, dibuat: waktu_(), atlet: bacaTab_(DAFTAR.TAB.atlet, KOLOM_ATLET), korporat: bacaTab_(DAFTAR.TAB.korporat, KOLOM_KORP) };
 }

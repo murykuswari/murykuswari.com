@@ -15,6 +15,7 @@ window.MKTindak = (() => {
   const MACAM = [
     ["bayar", "Cek pembayaran", "pembayaran perlu dicek", "dj-cek"],
     ["manual", "Cek manual", "pendaftar perlu cek manual", "dj-cek"],
+    ["tinjau", "Tinjau jawaban", "draf jawaban siap ditinjau", "ds-tunda"],
     ["jawab", "Tulis jawaban", "jawaban belum dikirim", "ds-tunda"],
     ["putus", "Beri keputusan", "permintaan perlu keputusan", "ds-tunda"],
     ["baru", "Balas pendaftar", "pendaftar baru", "dj-s-lanjut"],

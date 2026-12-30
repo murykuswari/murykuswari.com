@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Pendaftar berstatus Baru masuk ke "Perlu tindakan hari ini" (dashboard-tindakan.js).
     window.MKTindak.siap("pendaftar", ["atlet", "korporat"].flatMap((jenis) => st.data[jenis].filter((r) => (r.Status || "Baru") === "Baru").map((r) => {
       const cek = r["Perlu cek manual"] === "Ya";
-      return { jenis, macam: cek ? "manual" : "baru", nama: r.Nama, ket: (cek && r["Alasan cek"]) || CFG[jenis].sub(r), waktu: r.Waktu, buka: () => buka(jenis, r.ID) };
+      return { jenis, macam: cek ? "manual" : r.Jawaban ? "tinjau" : "baru", nama: r.Nama, ket: (cek && r["Alasan cek"]) || CFG[jenis].sub(r), waktu: r.Waktu, buka: () => buka(jenis, r.ID) };
     })));
   }
 
@@ -179,6 +179,22 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("click", (e) => { const b = e.target.closest(".dj-row"); if (b) buka(b.dataset.jenis, b.dataset.id); });
 
   /* ---------- Detail pendaftar ---------- */
+  // Pratinjau jawaban. Aturan tulisannya sama dengan htmlJawaban_ di Pendaftaran.gs.
+  function pratinjau(t) {
+    const dalam = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)|(https:\/\/[^\s<]+[^\s<.,;)])/g, (_, a, u, v) => `<a href="${u || v}" target="_blank" rel="noopener">${a || v}</a>`);
+    let h = "", buka = ""; const tutup = () => { if (buka) h += `</${buka}>`; buka = ""; };
+    String(t).split("\n").forEach((b) => {
+      b = b.trim(); const m = /^(?:- |(\d+)\. )(.+)$/.exec(b);
+      if (m) { const l = m[1] ? "ol" : "ul"; if (buka !== l) { tutup(); h += `<${l}>`; buka = l; } h += `<li>${dalam(m[2])}</li>`; return; }
+      tutup(); if (b) h += /^## /.test(b) ? `<h4>${dalam(b.slice(3))}</h4>` : `<p>${dalam(b)}</p>`;
+    });
+    tutup(); return h;
+  }
+  /* Tombol yang harus ditekan dua kali: tekanan pertama menjelaskan akibatnya. */
+  function duaKali(b, yakin, jalan) {
+    const awal = b.textContent; let t;
+    b.onclick = () => { if (!b.dataset.ya) { b.dataset.ya = 1; b.textContent = yakin; t = setTimeout(() => { delete b.dataset.ya; b.textContent = awal; }, 6000); return; } clearTimeout(t); delete b.dataset.ya; jalan(b, awal); };
+  }
   function buka(jenis, id) {
     const r = st.data[jenis].find((x) => String(x.ID) === String(id));
     if (!r) return;
@@ -196,6 +212,16 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="db-dbody">
         ${r["Perlu cek manual"] === "Ya" ? `<div class="callout bad">Perlu cek manual: ${esc(r["Alasan cek"])}. Jangan dijawab otomatis.</div>` : ""}
         <h3>Pertanyaan</h3><p style="white-space:pre-wrap">${esc(r.Pertanyaan)}</p>
+        <h3>Jawaban</h3>
+        <p class="note" id="dj-ket">${r.Dijawab ? `Terkirim ke ${esc(r.Email)} pada ${esc(r.Dijawab)}.` : r.Jawaban ? "Draf, belum dikirim. Baca dulu, ubah bila perlu, lalu kirim." : "Belum ada jawaban. Tekan Tulis jawaban untuk mulai."}</p>
+        <div class="dj-jw" id="dj-lihat" ${r.Jawaban ? "" : "hidden"}>${pratinjau(r.Jawaban || "")}</div>
+        <div id="dj-tulis" hidden><label for="dj-jawab">Isi jawaban</label><textarea id="dj-jawab" rows="18" maxlength="20000">${esc(r.Jawaban || "")}</textarea>
+          <p class="note">Awali baris dengan ## untuk subjudul dan - untuk butir. Apit kata dengan ** untuk huruf tebal.</p></div>
+        <div class="db-info dj-jw-aksi">
+          <button type="button" class="btn btn-primary pg-sm" id="dj-kirim" ${r.Jawaban ? "" : "hidden"}>${r.Dijawab ? "Kirim ulang jawaban" : "Kirim jawaban"}</button>
+          <button type="button" class="btn btn-ghost pg-sm" id="dj-ubah">${r.Jawaban ? "Ubah" : "Tulis jawaban"}</button>
+          <button type="button" class="btn btn-ghost pg-sm" id="dj-draf" hidden>Simpan draf</button>
+        </div>
         <h3>Data diri &amp; tubuh</h3>${dl(["Panggilan", "Jenis kelamin", "Tanggal lahir", "Usia", "Email", "WhatsApp", "Kota", "BB (kg)", "TB (cm)", "IMT", "Kategori IMT", "Lingkar pinggang (cm)", "Pinggang berisiko", "% lemak", "Estimasi energi (kkal)"])}
         ${c.bagian.map(([t, ks]) => `<h3>${esc(t)}</h3>${dl(ks)}`).join("")}
         <h3>Kesehatan</h3>${dl(["Kondisi medis", "Obat/suplemen", "Hamil/menyusui"])}
@@ -209,9 +235,27 @@ document.addEventListener("DOMContentLoaded", () => {
             ${wa ? `<a class="btn btn-ghost pg-sm" href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
           </div>
         </div>
+        <h3>Data tidak valid?</h3>
+        <p class="note">Hapus data uji coba, isian palsu, atau data ganda. Salinannya dipindahkan ke tab "Pendaftar Terhapus" di Google Sheet.</p>
+        <button type="button" class="btn btn-ghost pg-sm dj-hapus" id="dj-hapus">Hapus pendaftar ini</button>
       </div>`;
     $("d-modal").hidden = false; $("d-modal").scrollTop = 0; document.body.style.overflow = "hidden"; $("dj-tutup").focus();
     $("dj-tutup").onclick = () => { $("d-modal").hidden = true; document.body.style.overflow = ""; };
+    const tutup = () => { $("d-modal").hidden = true; document.body.style.overflow = ""; };
+    const proses = async (b, awal, sibuk, ubah, contoh, pesan) => {
+      b.disabled = true; b.textContent = sibuk;
+      if (st.demo) contoh();
+      const ok = await muat(st.demo ? undefined : { jenis, id: r.ID, ...ubah });
+      if (ok) { MK.toast(st.demo ? pesan + " (mode contoh)" : pesan); tutup(); } else if (b.isConnected) { b.disabled = false; b.textContent = awal; }
+    };
+    const isi = () => $("dj-jawab").value.trim();
+    $("dj-ubah").onclick = () => {
+      const tulis = $("dj-tulis").hidden; $("dj-tulis").hidden = !tulis; $("dj-lihat").hidden = tulis || !isi(); $("dj-draf").hidden = !tulis && isi() === (r.Jawaban || "");
+      $("dj-lihat").innerHTML = pratinjau(isi()); $("dj-kirim").hidden = tulis || !isi(); $("dj-ubah").textContent = tulis ? "Lihat hasil" : isi() ? "Ubah" : "Tulis jawaban"; if (tulis) $("dj-jawab").focus();
+    };
+    $("dj-draf").onclick = () => proses($("dj-draf"), "Simpan draf", "Menyimpan…", { jawaban: isi() }, () => { r.Jawaban = isi(); }, "Draf disimpan");
+    duaKali($("dj-kirim"), `Tekan lagi untuk mengirim ke ${r.Email}`, (b, awal) => proses(b, awal, "Mengirim…", { jawaban: isi(), kirim: true }, () => { r.Jawaban = isi(); r.Status = "Dijawab"; r.Dijawab = new Date().toISOString().slice(0, 16).replace("T", " "); }, "Jawaban terkirim"));
+    duaKali($("dj-hapus"), `Tekan lagi untuk menghapus ${r.Nama}`, (b, awal) => proses(b, awal, "Menghapus…", { hapus: true }, () => { st.data[jenis] = st.data[jenis].filter((x) => x !== r); }, "Pendaftar dihapus"));
     $("dj-simpan").onclick = async () => {
       const b = $("dj-simpan"); b.disabled = true; b.textContent = "Menyimpan…";
       const ubah = { jenis, id: r.ID, status: $("dj-st").value, catatan: $("dj-cat").value };
@@ -226,7 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function unduhCsv(jenis) {
     const rows = tersaring(jenis);
     if (!rows.length) { MK.toast("Tidak ada data untuk diunduh"); return; }
-    const keys = Object.keys(rows[0]).filter((k) => k !== "baris");
+    const keys = Object.keys(rows[0]).filter((k) => k !== "baris" && k !== "Jawaban");
     const q = (v) => { const s = String(v == null ? "" : v); return '"' + (/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""') + '"'; };
     const csv = [keys.map(q).join(",")].concat(rows.map((r) => keys.map((k) => q(r[k])).join(","))).join("\r\n");
     const a = document.createElement("a");
@@ -245,7 +289,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const imtK = (x) => x < 17 ? "Sangat kurus" : x < 18.5 ? "Kurus" : x <= 25 ? "Normal" : x <= 27 ? "Gemuk" : "Obesitas";
     const atlet = ["Rizky Pratama", "Nadia Putri", "Bagas Saputra", "Siti Rahma", "Dimas Aditya", "Ayu Lestari", "Fajar Nugroho"].map((n, i) => {
       const imt = Math.round((19 + (i * 1.3) % 6) * 10) / 10;
-      return { ID: "A2611" + i, Waktu: tgl(i), Status: pick(STATUS, i), "Perlu cek manual": i === 3 ? "Ya" : "Tidak", "Alasan cek": i === 3 ? "cedera berat" : "", Email: "contoh" + i + "@contoh.id", Nama: n, Panggilan: n.split(" ")[0], "Jenis kelamin": i % 2 ? "P" : "L", Usia: 17 + i, WhatsApp: "", Kota: pick(["Jakarta", "Bandung", "Surabaya"], i), "BB (kg)": 55 + i * 3, "TB (cm)": 165 + i, IMT: imt, "Kategori IMT": imtK(imt), "Cabang olahraga": pick(["Bulu tangkis", "Sepak bola", "Taekwondo", "Atletik"], i), "Nomor/posisi/kelas": pick(["Tunggal", "Gelandang", "-58 kg", "400 m"], i), Level: pick(["Klub / sekolah", "Daerah (Porprov/PON)", "Nasional (Pelatnas)"], i), "Klub/instansi": "Klub " + (i + 1), Pelatih: "Coach " + (i + 1), "Jam latihan/minggu": 6 + i, Fase: pick(["Persiapan umum", "Kompetisi", "Transisi"], i), "Kompetisi terdekat": i % 2 ? "2026-12-1" + i : "Belum ada", Tujuan: pick(["Performa", "Turun lemak", "Kelas tanding"], i), "Cedera 3 bulan": i === 3 ? "berat" : "tidak", Pertanyaan: "Contoh pertanyaan atlet tentang pola makan menjelang kompetisi.", "Kondisi medis": "Tidak ada", "Obat/suplemen": "Tidak", "Hamil/menyusui": "-" };
+      return { ID: "A2611" + i, Waktu: tgl(i), Status: pick(STATUS, i), "Perlu cek manual": i === 3 ? "Ya" : "Tidak", "Alasan cek": i === 3 ? "cedera berat" : "", Email: "contoh" + i + "@contoh.id", Nama: n, Panggilan: n.split(" ")[0], "Jenis kelamin": i % 2 ? "P" : "L", Usia: 17 + i, WhatsApp: "", Kota: pick(["Jakarta", "Bandung", "Surabaya"], i), "BB (kg)": 55 + i * 3, "TB (cm)": 165 + i, IMT: imt, "Kategori IMT": imtK(imt), "Cabang olahraga": pick(["Bulu tangkis", "Sepak bola", "Taekwondo", "Atletik"], i), "Nomor/posisi/kelas": pick(["Tunggal", "Gelandang", "-58 kg", "400 m"], i), Level: pick(["Klub / sekolah", "Daerah (Porprov/PON)", "Nasional (Pelatnas)"], i), "Klub/instansi": "Klub " + (i + 1), Pelatih: "Coach " + (i + 1), "Jam latihan/minggu": 6 + i, Fase: pick(["Persiapan umum", "Kompetisi", "Transisi"], i), "Kompetisi terdekat": i % 2 ? "2026-12-1" + i : "Belum ada", Tujuan: pick(["Performa", "Turun lemak", "Kelas tanding"], i), "Cedera 3 bulan": i === 3 ? "berat" : "tidak", Pertanyaan: "Contoh pertanyaan atlet tentang pola makan menjelang kompetisi.", Jawaban: i === 0 ? "Halo Rizky,\n\nIni **contoh draf** jawaban.\n\n## Program latihan\n- Latihan kekuatan 2 kali seminggu\n- Satu hari istirahat penuh\n\n[Rancang menu 7 hari](https://murykuswari.com/menu.html)" : "", Dijawab: "", "Kondisi medis": "Tidak ada", "Obat/suplemen": "Tidak", "Hamil/menyusui": "-" };
     });
     const korporat = ["Andi Kurniawan", "Rina Marlina", "Budi Santoso", "Dewi Anggraini", "Agus Setiawan", "Fitri Handayani", "Joko Susilo", "Wulan Sari", "Teguh Prasetyo", "Ratna Dewi"].map((n, i) => {
       const imt = Math.round((22 + (i * 1.7) % 10) * 10) / 10, ping = (i % 2 ? 76 : 86) + i % 9, akt = (i * 47) % 260;

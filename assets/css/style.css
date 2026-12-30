@@ -1968,3 +1968,12 @@ h2.wrap { margin-top: 64px; margin-bottom: 18px; font-size: clamp(1.7rem, 3vw, 2
 }
 /* Tombol WhatsApp pengunjung tidak berguna bagi pengelola dan menutupi label di daftar. */
 body:has(#d-app) .fab { display: none; }
+
+/* Jawaban konsultasi di jendela pendaftar (dashboard-jenis.js) */
+.dj-jw { max-height: 460px; overflow: auto; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere; }
+.dj-jw h4 { margin: 18px 0 6px; } .dj-jw p { margin: 0 0 10px; } .dj-jw ul, .dj-jw ol { margin: 0 0 12px; padding-left: 20px; }
+#dj-tulis label { display: block; font-weight: 600; margin-bottom: 6px; } #dj-jawab { width: 100%; font: inherit; font-size: .95rem; line-height: 1.5; }
+.dj-jw-aksi { margin: 12px 0 18px; } .dj-jw-aksi [hidden] { display: none; }
+.dj-hapus { color: #b42318; border-color: #b42318; margin-bottom: 8px; }
+:root[data-theme="dark"] .dj-hapus { color: #ff9b8f; border-color: #ff9b8f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dj-hapus { color: #ff9b8f; border-color: #ff9b8f; } }

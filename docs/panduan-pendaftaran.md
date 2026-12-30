@@ -57,3 +57,19 @@ Pendaftar baru (akun, Siklus Juara, atau formulir konsultasi) otomatis menerima 
 - Naskah: ubah `SAMBUTAN.NASKAH`, lalu jalankan `ujiSambutan()` dari editor untuk mengirim ketiga versi ke email pemilik.
 - Catatan kirim: tab **Email Sambutan** (Terkirim, Menunggu, Gagal). Satu alamat hanya dikirimi satu kali.
 - Menghentikan: ubah `SAMBUTAN.AKTIF` menjadi `false`.
+
+## Menjawab dan menghapus pendaftar dari dasbor
+
+Buka nama pendaftar di "Perlu tindakan hari ini".
+
+- **Jawaban**: tulis atau ubah, lihat hasilnya, lalu simpan sebagai draf atau kirim. Tombol kirim harus ditekan dua kali. Setelah terkirim, status menjadi "Dijawab".
+- **Hapus pendaftar ini**: ditekan dua kali. Barisnya disalin ke tab "Pendaftar Terhapus" sebelum dihapus. Untuk mengembalikan, salin selnya mulai kolom keempat ke baris kosong di tab asal. Untuk menghapus permanen, hapus juga barisnya di tab itu.
+
+### Pedoman isi jawaban
+
+1. Jawab dari sudut bidang yang sesuai: pelatih, dietisien, atau fisioterapis. Jangan menyatakan diagnosis atau mengaku sudah memeriksa.
+2. Urutan: apa yang terjadi (teori), artinya untuk orang ini, program latihan, program gizi, menu mingguan, kapan harus diperiksa, pertanyaan balik, referensi.
+3. Cari referensi baru setiap kali. Baca abstraknya, cek DOI dan penarikan artikel, sebutkan bila buktinya lemah atau pesertanya berbeda.
+4. Angka gizi dihitung dari data orang itu dan ditulis dalam gram serta g/kg.
+5. Arahkan pemilihan makanan ke kalkulator.html, lalu menu.html.
+6. Bahasa sehari-hari, kalimat pendek, tanpa jargon. Jawaban dibaca pengelola sebelum dikirim.

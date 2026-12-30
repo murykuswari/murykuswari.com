@@ -475,6 +475,7 @@ function tab_(nama, kolom) {
     if (nama === 'Klien' && first.getName() !== 'Konsultasi' && !ss.getSheetByName('Klien')) { first.setName('Klien'); sh = first; }
     else sh = ss.insertSheet(nama);
   }
+  if (sh.getMaxColumns() < kolom.length) sh.insertColumnsAfter(sh.getMaxColumns(), kolom.length - sh.getMaxColumns()); // kolom baru di tab lama
   if (sh.getLastRow() === 0 || sh.getRange(1, 1).getValue() !== kolom[0] || sh.getRange(1, kolom.length).getValue() !== kolom[kolom.length - 1]) {
     if (sh.getLastRow() === 0) sh.appendRow(kolom); else sh.getRange(1, 1, 1, kolom.length).setValues([kolom]);
     sh.setFrozenRows(1);
