@@ -127,11 +127,21 @@ function sambutFormulir_(email, nama, versi) {
 
 /** Dipanggil pemicu harian: kirim ulang yang masih "Menunggu", paling banyak 20 per hari. Yang ditolak lagi ditandai "Gagal" dan tidak dicoba terus. */
 function sambutanSusulan_() {
-  if (!SAMBUTAN.AKTIF) return;
-  const sh = tab_(TAB_SAMBUT, KOLOM_SAMBUT), n = sh.getLastRow(); if (n < 2) return;
+  if (!SAMBUTAN.AKTIF) return 0;
+  // Satu pengiriman pada satu waktu, supaya tidak ada yang menerima dua kali.
+  const c = CacheService.getScriptCache(), lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try { if (c.get('sambutjalan')) return 0; c.put('sambutjalan', '1', 400); } finally { lock.releaseLock(); }
+  try { return kirimAntreanSambutan_(); } finally { c.remove('sambutjalan'); }
+}
+/** Aksi kons-sambut-antre: menjalankan antrean sekarang. Tanpa masukan; penerimanya hanya baris "Menunggu" di Sheet. */
+function sambutAntre_() { return { ok: true, terkirim: sambutanSusulan_() }; }
+function kirimAntreanSambutan_() {
+  let kirim = 0;
+  const sh = tab_(TAB_SAMBUT, KOLOM_SAMBUT), n = sh.getLastRow(); if (n < 2) return 0;
   sh.getRange(2, 1, n - 1, KOLOM_SAMBUT.length).getValues().map(function (r, i) { return { r: r, baris: i + 2 }; }).filter(function (x) { return x.r[4] === 'Menunggu'; }).slice(0, 20).forEach(function (x) {
-    try { kirimSambutan_(String(x.r[0]).replace(/^'/, '').toLowerCase(), x.r[1], x.r[2]); } catch (e) { console.error(e); sh.getRange(x.baris, 5).setValue('Gagal'); }
+    try { if (kirimSambutan_(String(x.r[0]).replace(/^'/, '').toLowerCase(), x.r[1], x.r[2])) kirim++; } catch (e) { console.error(e); sh.getRange(x.baris, 5).setValue('Gagal'); }
   });
+  return kirim;
 }
 
 /** Uji dari editor: ketiga versi dikirim ke email pemilik. */

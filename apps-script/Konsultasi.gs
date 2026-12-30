@@ -201,6 +201,7 @@ function konsultasi_(d) {
     case 'kons-sj-hapus-berkas': return siklusJuara_(d); // SiklusJuara.gs
     case 'kons-daftar': return konsDaftar_(d);           // Pendaftaran.gs
     case 'kons-daftar-admin': return konsDaftarAdmin_(d); // Pendaftaran.gs
+    case 'kons-sambut-antre': return sambutAntre_();     // Sambutan.gs
     default: return { ok: false, pesan: 'Permintaan tidak dikenali.' };
   }
 }
