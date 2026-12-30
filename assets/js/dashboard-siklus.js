@@ -41,7 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("mk-dash-muat", (e) => { st.token = e.detail.token; muat(); });
   window.addEventListener("mk-dash-jenis", (e) => { st.tampil = e.detail === "siklus"; if (st.tampil && st.A.length) grafik(); });
   st.tampil = !$("dv-siklus").hidden;
-  const gagal = (t) => { $("ds-ringkas").innerHTML = `<p>${esc(t)}</p><button type="button" class="btn btn-ghost pg-sm" id="ds-ulang">Coba lagi</button>`; $("ds-ulang").onclick = muat; };
+  const gagal = (t) => { window.MKTindak.gagal("siklus"); $("ds-ringkas").innerHTML = `<p>${esc(t)}</p><button type="button" class="btn btn-ghost pg-sm" id="ds-ulang">Coba lagi</button>`; $("ds-ulang").onclick = muat; };
   async function muat() {
     if (!st.token || !ENDPOINT) return;
     try {
@@ -99,6 +99,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const PL = P.map((p) => ({ p, a: atletnya(p.id) })).sort((x, y) => y.a.length - x.a.length), mx = Math.max(1, ...PL.map((x) => x.a.length));
     $("ds-pelatih").innerHTML = PL.length ? PL.map(({ p, a }) => bar(p.nama, a.length, mx, [p.klub, st.lengkap && a.length ? `${n(a, (x) => x.hari > 0)} dari ${a.length} atlet sudah mencatat` : a.length ? "" : "Belum ada atlet"].filter(Boolean).join(" · "))).join("") : '<p class="note">Belum ada pelatih.</p>';
     daftar(); grup(); penerima();
+    // Hanya yang bisa disahkan pengelola: pelatih belum diverifikasi dan pengurus yang menunggu. Asisten disetujui pelatihnya.
+    window.MKTindak.siap("siklus", A.filter((x) => x.status !== "ditolak" && ((x.peran === "pelatih" && !x.vf) || (x.peran === "pengurus" && x.status === "menunggu")))
+      .map((x) => ({ jenis: "siklus", macam: "sah", nama: x.nama || x.email, ket: [x.peran === "pelatih" ? "Pelatih belum diverifikasi" : "Pengurus menunggu persetujuan", x.klub].filter(Boolean).join(" · "), waktu: x.terdaftar, buka: (asal) => buka(x.id, asal) })));
     if (st.tampil) grafik();
   }
   function grafik() {

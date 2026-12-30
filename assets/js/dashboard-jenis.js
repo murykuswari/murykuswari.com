@@ -49,11 +49,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!st.token || !ENDPOINT) return false;
     try {
       const j = await api({ aksi: "kons-daftar-admin", token: st.token, ubah });
-      if (!j.ok) { MK.toast(j.pesan === "Permintaan tidak dikenali." ? "Data pendaftar belum tersedia: layanan Apps Script perlu diperbarui." : (j.pesan || "Gagal memuat data pendaftar")); renderSemua(); return false; }
+      if (!j.ok) { MK.toast(j.pesan === "Permintaan tidak dikenali." ? "Data pendaftar belum tersedia: layanan Apps Script perlu diperbarui." : (j.pesan || "Gagal memuat data pendaftar")); renderSemua(); if (!ubah) window.MKTindak.gagal("pendaftar"); return false; }
       st.data = { atlet: j.atlet || [], korporat: j.korporat || [] };
       renderSemua();
       return true;
-    } catch (er) { MK.toast("Data pendaftar tidak bisa dimuat"); return false; }
+    } catch (er) { MK.toast("Data pendaftar tidak bisa dimuat"); if (!ubah) window.MKTindak.gagal("pendaftar"); return false; }
   }
   function renderSemua() {
     st.dimuat = true;
@@ -64,6 +64,11 @@ document.addEventListener("DOMContentLoaded", () => {
     isiPerusahaan();
     renderDaftar("atlet");
     if (st.jenis === "korporat") renderKorporat(); else renderDaftar("korporat");
+    // Pendaftar berstatus Baru masuk ke "Perlu tindakan hari ini" (dashboard-tindakan.js).
+    window.MKTindak.siap("pendaftar", ["atlet", "korporat"].flatMap((jenis) => st.data[jenis].filter((r) => (r.Status || "Baru") === "Baru").map((r) => {
+      const cek = r["Perlu cek manual"] === "Ya";
+      return { jenis, macam: cek ? "manual" : "baru", nama: r.Nama, ket: (cek && r["Alasan cek"]) || CFG[jenis].sub(r), waktu: r.Waktu, buka: () => buka(jenis, r.ID) };
+    })));
   }
 
   /* ---------- Bantu hitung ---------- */
@@ -205,7 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>
         </div>
       </div>`;
-    $("d-modal").hidden = false; document.body.style.overflow = "hidden";
+    $("d-modal").hidden = false; $("d-modal").scrollTop = 0; document.body.style.overflow = "hidden"; $("dj-tutup").focus();
     $("dj-tutup").onclick = () => { $("d-modal").hidden = true; document.body.style.overflow = ""; };
     $("dj-simpan").onclick = async () => {
       const b = $("dj-simpan"); b.disabled = true; b.textContent = "Menyimpan…";

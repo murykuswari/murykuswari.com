@@ -10,16 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=mk16">
+  <link rel="stylesheet" href="assets/css/style.css?v=mk17">
 <meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="assets/css/kalkulator.css?v=4"></head>
 <body>
   <header id="site-header"></header>
   <main>
-    <div class="db-hero">
+    <div class="db-hero db-hero-ringkas">
       <div class="wrap">
-        <span class="eyebrow" style="color:#ffd166">Khusus pengelola</span>
         <h1>Dashboard Pengelola</h1>
-        <p>Konsultasi Atlet, Wellness Korporat, dan Siklus Juara dipisah dalam tiga tampilan, masing-masing dengan angka, grafik, dan daftar pesertanya sendiri.</p>
       </div>
     </div>
 
@@ -53,6 +51,13 @@
             </div>
           </div>
 
+          <!-- Daftar kerja gabungan dari ketiga tampilan: assets/js/dashboard-tindakan.js -->
+          <section class="card td-kotak" aria-labelledby="td-judul">
+            <h2 id="td-judul">Perlu tindakan hari ini <span class="td-jumlah" id="td-jumlah"></span></h2>
+            <p class="note" id="td-ringkas" role="status"></p>
+            <div class="td-isi" id="td-isi"><p class="note">Memuat data…</p></div>
+          </section>
+
           <!-- Pilih jenis konsultasi: setiap tampilan punya data sendiri -->
           <div class="dj-tabs" role="tablist" aria-label="Jenis konsultasi">
             <button type="button" class="dj-tab dj-atlet" role="tab" aria-selected="true" aria-controls="dv-atlet" data-jenis="atlet">
@@ -76,14 +81,16 @@
           <div id="dv-atlet" class="dj-view" role="tabpanel">
           <div class="db-kpi" id="d-kpi"></div>
 
-          <div class="db-charts">
-            <div class="card db-ch db-ch-wide"><h3>Konsultasi per bulan</h3><div class="db-cv"><canvas id="ch-bulan"></canvas></div></div>
-            <div class="card db-ch"><h3>Cabang olahraga</h3><div class="db-cv"><canvas id="ch-cabor"></canvas></div></div>
-            <div class="card db-ch"><h3>Tujuan</h3><div class="db-cv"><canvas id="ch-tujuan"></canvas></div></div>
-            <div class="card db-ch"><h3>Level atlet</h3><div class="db-cv"><canvas id="ch-level"></canvas></div></div>
-            <div class="card db-ch"><h3>Kategori lemak tubuh</h3><div class="db-cv"><canvas id="ch-lemak"></canvas></div></div>
-            <div class="card db-ch"><h3>Ketersediaan energi</h3><div class="db-cv"><canvas id="ch-ea"></canvas></div></div>
-            <div class="card db-ch"><h3>Jenis kelamin</h3><div class="db-cv"><canvas id="ch-jk"></canvas></div></div>
+          <div class="card db-ch db-tanya-wrap" style="margin-bottom:18px">
+            <div class="db-tanya-head"><h3>Permintaan konsultasi</h3>
+              <div class="seg db-seg" id="tq-filter"><button type="button" aria-pressed="true" data-v="aksi">Perlu tindakan</button><button type="button" aria-pressed="false" data-v="semua">Semua</button></div></div>
+            <p class="note" style="margin-top:0">Baca masalahnya, lalu tentukan <strong>gratis</strong>, <strong>berbayar</strong> (pilih paket atau tetapkan harga), atau <strong>tolak</strong>. Klien menerima email keputusan Anda. Setelah gratis atau lunas, tulis jawaban di sini.</p>
+            <div id="d-tanya"></div>
+          </div>
+
+          <div class="card db-ch" id="d-bayar-wrap" style="margin-bottom:18px">
+            <h3>Pembayaran konsultasi lanjutan</h3>
+            <div id="d-bayar"></div>
           </div>
 
           <div class="card db-ch dj-daftar" style="margin-bottom:18px">
@@ -96,11 +103,14 @@
             <div class="dj-list" id="ja-list"></div>
           </div>
 
-          <div class="card db-ch db-tanya-wrap" style="margin-bottom:18px">
-            <div class="db-tanya-head"><h3>Permintaan konsultasi</h3>
-              <div class="seg db-seg" id="tq-filter"><button type="button" aria-pressed="true" data-v="aksi">Perlu tindakan</button><button type="button" aria-pressed="false" data-v="semua">Semua</button></div></div>
-            <p class="note" style="margin-top:0">Baca masalahnya, lalu tentukan <strong>gratis</strong>, <strong>berbayar</strong> (pilih paket atau tetapkan harga), atau <strong>tolak</strong>. Klien menerima email keputusan Anda. Setelah gratis atau lunas, tulis jawaban di sini.</p>
-            <div id="d-tanya"></div>
+          <div class="db-charts">
+            <div class="card db-ch db-ch-wide"><h3>Konsultasi per bulan</h3><div class="db-cv"><canvas id="ch-bulan"></canvas></div></div>
+            <div class="card db-ch"><h3>Cabang olahraga</h3><div class="db-cv"><canvas id="ch-cabor"></canvas></div></div>
+            <div class="card db-ch"><h3>Tujuan</h3><div class="db-cv"><canvas id="ch-tujuan"></canvas></div></div>
+            <div class="card db-ch"><h3>Level atlet</h3><div class="db-cv"><canvas id="ch-level"></canvas></div></div>
+            <div class="card db-ch"><h3>Kategori lemak tubuh</h3><div class="db-cv"><canvas id="ch-lemak"></canvas></div></div>
+            <div class="card db-ch"><h3>Ketersediaan energi</h3><div class="db-cv"><canvas id="ch-ea"></canvas></div></div>
+            <div class="card db-ch"><h3>Jenis kelamin</h3><div class="db-cv"><canvas id="ch-jk"></canvas></div></div>
           </div>
 
           <div class="card db-ch db-tanya-wrap" style="margin-bottom:18px">
@@ -114,11 +124,6 @@
             <div class="db-tanya-head"><h3>Langganan Pendampingan Atlet</h3><span class="note" id="lg-ringkas"></span></div>
             <p class="note" style="margin-top:0">Dari <a href="pendampingan.html">halaman Pendampingan Atlet</a> (<span data-gratis="gratis sampai {s}, langsung aktif saat dibuka">Rp75.000 per 30 hari</span>). Permintaan dan perpanjangan masuk ke "Permintaan konsultasi" di atas; periode 30 hari dimulai saat Anda memilih Gratis atau saat pembayaran dikonfirmasi. Ringkasan eksekutif terkirim otomatis ke email pelanggan di akhir tiap periode.</p>
             <div id="d-langganan"></div>
-          </div>
-
-          <div class="card db-ch" id="d-bayar-wrap" style="margin-bottom:18px">
-            <h3>Pembayaran konsultasi lanjutan</h3>
-            <div id="d-bayar"></div>
           </div>
 
           <div class="db-filter card">
@@ -136,15 +141,6 @@
           <!-- ===== Tampilan: Wellness Korporat ===== -->
           <div id="dv-korporat" class="dj-view" role="tabpanel" hidden>
             <div class="db-kpi" id="jk-kpi"></div>
-            <div class="db-charts">
-              <div class="card db-ch db-ch-wide"><h3>Pendaftar per bulan</h3><div class="db-cv"><canvas id="jk-bulan"></canvas></div></div>
-              <div class="card db-ch"><h3>Perusahaan / instansi</h3><div class="db-cv"><canvas id="jk-perusahaan"></canvas></div></div>
-              <div class="card db-ch db-ch-wide"><h3>Profil risiko gaya hidup (% karyawan)</h3><div class="db-cv"><canvas id="jk-risiko"></canvas></div></div>
-              <div class="card db-ch"><h3>Kategori IMT</h3><div class="db-cv"><canvas id="jk-imt"></canvas></div></div>
-              <div class="card db-ch"><h3>Tujuan program</h3><div class="db-cv"><canvas id="jk-tujuan"></canvas></div></div>
-              <div class="card db-ch"><h3>Pola kerja</h3><div class="db-cv"><canvas id="jk-pola"></canvas></div></div>
-              <div class="card db-ch"><h3>Tingkat stres kerja</h3><div class="db-cv"><canvas id="jk-stres"></canvas></div></div>
-            </div>
             <div class="card db-ch dj-daftar">
               <div class="db-tanya-head"><h3>Pendaftar Wellness Korporat</h3><span class="note" id="jk-ringkas"></span></div>
               <div class="dj-filter">
@@ -155,18 +151,21 @@
               </div>
               <div class="dj-list" id="jk-list"></div>
             </div>
+            <div class="db-charts">
+              <div class="card db-ch db-ch-wide"><h3>Pendaftar per bulan</h3><div class="db-cv"><canvas id="jk-bulan"></canvas></div></div>
+              <div class="card db-ch"><h3>Perusahaan / instansi</h3><div class="db-cv"><canvas id="jk-perusahaan"></canvas></div></div>
+              <div class="card db-ch db-ch-wide"><h3>Profil risiko gaya hidup (% karyawan)</h3><div class="db-cv"><canvas id="jk-risiko"></canvas></div></div>
+              <div class="card db-ch"><h3>Kategori IMT</h3><div class="db-cv"><canvas id="jk-imt"></canvas></div></div>
+              <div class="card db-ch"><h3>Tujuan program</h3><div class="db-cv"><canvas id="jk-tujuan"></canvas></div></div>
+              <div class="card db-ch"><h3>Pola kerja</h3><div class="db-cv"><canvas id="jk-pola"></canvas></div></div>
+              <div class="card db-ch"><h3>Tingkat stres kerja</h3><div class="db-cv"><canvas id="jk-stres"></canvas></div></div>
+            </div>
           </div>
 
           <!-- ===== Tampilan: Siklus Juara ===== -->
           <div id="dv-siklus" class="dj-view" role="tabpanel" hidden>
             <div class="card db-ch ds-ringkas" id="ds-ringkas" aria-live="polite"><p class="note">Memuat data Siklus Juara…</p></div>
             <div class="db-kpi" id="ds-kpi"></div>
-            <div class="db-charts">
-              <div class="card db-ch db-ch-wide"><h3>Pendaftar baru, 14 hari terakhir</h3><div class="db-cv"><canvas id="ds-hari" role="img" aria-label="Grafik pendaftar pelatih dan atlet per hari"></canvas></div></div>
-              <div class="card db-ch"><h3>Cabang olahraga atlet</h3><div class="db-cv"><canvas id="ds-cabang" role="img" aria-label="Grafik jumlah atlet per cabang"></canvas></div></div>
-              <div class="card db-ch"><h3>Sampai mana atlet berjalan</h3><div id="ds-tahap"></div></div>
-              <div class="card db-ch db-ch-wide"><h3>Pelatih dan atletnya</h3><div id="ds-pelatih"></div></div>
-            </div>
             <div class="card db-ch ds-blok">
               <div class="db-tanya-head"><h3>Kirim pesan ke pelatih dan atlet</h3><span class="note" id="ds-p-jml" aria-live="polite"></span></div>
               <p class="note" style="margin-top:0">Pesan masuk ke notifikasi Siklus Juara dan email. Sapaan dengan nama penerima ditambahkan otomatis.</p>
@@ -193,6 +192,12 @@
               </div>
               <div class="dj-list" id="ds-list"></div>
             </div>
+            <div class="db-charts">
+              <div class="card db-ch db-ch-wide"><h3>Pendaftar baru, 14 hari terakhir</h3><div class="db-cv"><canvas id="ds-hari" role="img" aria-label="Grafik pendaftar pelatih dan atlet per hari"></canvas></div></div>
+              <div class="card db-ch"><h3>Cabang olahraga atlet</h3><div class="db-cv"><canvas id="ds-cabang" role="img" aria-label="Grafik jumlah atlet per cabang"></canvas></div></div>
+              <div class="card db-ch"><h3>Sampai mana atlet berjalan</h3><div id="ds-tahap"></div></div>
+              <div class="card db-ch db-ch-wide"><h3>Pelatih dan atletnya</h3><div id="ds-pelatih"></div></div>
+            </div>
           </div>
         </div>
       </div>
@@ -209,9 +214,10 @@
   <script src="assets/vendor/chart.umd.4.4.1.js"></script>
   <script src="assets/js/program-engine.js?v=2"></script>
   <script src="assets/js/kartu-profil.js?v=3"></script>
-  <script src="assets/js/dashboard.js?v=mk7"></script>
-  <script src="assets/js/dashboard-jenis.js?v=2"></script>
-  <script src="assets/js/dashboard-siklus.js?v=7"></script>
+  <script src="assets/js/dashboard-tindakan.js?v=1"></script>
+  <script src="assets/js/dashboard.js?v=mk8"></script>
+  <script src="assets/js/dashboard-jenis.js?v=3"></script>
+  <script src="assets/js/dashboard-siklus.js?v=8"></script>
   <script src="assets/js/dashboard-ajak.js?v=2"></script>
 </body>
 </html>

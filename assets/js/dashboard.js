@@ -12,9 +12,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const SESI_KEY = "mk-program-sesi", INGAT_KEY = "mk-ingat";
   const WARNA = ["#0070b8", "#f05828", "#06d6a0", "#ffd166", "#ef476f", "#118ab2", "#8338ec", "#3a86ff", "#fb5607", "#2a9d8f", "#e76f51", "#9b5de5"];
   const st = { token: "", email: "", peserta: [], bayar: [], tanya: [], paket: [], bayarAktif: false, filterTanya: "aksi", foto: {}, charts: {} };
+  const demo = new URLSearchParams(location.search).has("demo"); // dashboard.html?demo: data rekaan, tanpa server
   const bacaIngat = () => { try { const t = JSON.parse(localStorage.getItem(INGAT_KEY) || "null"); return t && t.sampai > Date.now() ? t : null; } catch (e) { return null; } };
 
   async function api(payload) {
+    if (demo) return { ok: false, pesan: "Mode contoh tidak menyimpan perubahan" };
     const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload), redirect: "follow" });
     if (!r.ok) throw new Error("http");
     return r.json();
@@ -52,6 +54,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (j.ingat) { try { localStorage.setItem(INGAT_KEY, JSON.stringify({ token: j.ingat.token, sampai: j.ingat.sampai, email: st.email })); } catch (er) { /* abaikan */ } }
   }
   $("d-keluar").addEventListener("click", async () => {
+    if (demo) { location.href = "dashboard.html"; return; } // sesi asli tidak disentuh
     const t = bacaIngat();
     try { await api({ aksi: "kons-keluar", token: st.token, ingat: t ? t.token : "" }); } catch (e) { /* tetap keluar */ }
     try { sessionStorage.removeItem(SESI_KEY); localStorage.removeItem(INGAT_KEY); } catch (e) { /* abaikan */ }
@@ -61,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
   (async () => {
     let s = null;
     try { s = JSON.parse(sessionStorage.getItem(SESI_KEY) || "null"); } catch (e) { /* abaikan */ }
-    if (!ENDPOINT) return;
+    if (!ENDPOINT || demo) return;
     if (s && s.sampai > Date.now()) { st.token = s.token; st.email = s.email; if (await muat(true)) return; }
     const t = bacaIngat();
     if (t) {
@@ -74,9 +77,10 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
   async function muat(diam) {
+    if (demo) return true;
     try {
       const j = await api({ aksi: "kons-admin", token: st.token });
-      if (!j.ok) { if (!diam) pesan(j.pesan || "Gagal memuat."); if (j.ulang) { $("d-masuk").hidden = false; $("d-app").hidden = true; } return false; }
+      if (!j.ok) { if (!diam) pesan(j.pesan || "Gagal memuat."); if (j.ulang) { $("d-masuk").hidden = false; $("d-app").hidden = true; } window.MKTindak.gagal("program"); return false; }
       st.bayar = j.pembayaran || [];
       st.tanya = j.permintaan || []; st.paket = j.paket || []; st.bayarAktif = !!j.bayarAktif; st.ukur = j.pengukuran || []; st.langganan = j.langganan || [];
       st.peserta = (j.peserta || []).map(olah);
@@ -86,7 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
       isiFilter(); renderKpi(); renderCharts(); renderTanya(); renderBayar(); renderUkur(); renderLangganan(); renderGrid();
       window.dispatchEvent(new CustomEvent("mk-dash-muat", { detail: { token: st.token, email: st.email, peserta: st.peserta.length } })); // dashboard-jenis.js
       return true;
-    } catch (er) { if (!diam) pesan("Layanan tidak bisa dihubungi."); return false; }
+    } catch (er) { if (!diam) pesan("Layanan tidak bisa dihubungi."); window.MKTindak.gagal("program"); return false; }
   }
 
   /* ---------- Olah data ---------- */
@@ -121,13 +125,13 @@ document.addEventListener("DOMContentLoaded", () => {
       ["Peserta", P.filter((p) => p.peranLabel !== "Pelatih" && p.peranLabel !== "Ahli gizi").length, "Atlet & klien terdaftar", "k1"],
       ["Konsultasi", semuaK.length, "Total asesmen tersimpan", "k2"],
       ["30 hari terakhir", semuaK.filter((r) => new Date(r.tanggal).getTime() >= t30).length, "Asesmen baru", "k3"],
-      ["Perlu tindakan", st.tanya.filter((t) => ["menunggu-keputusan", "gratis", "lunas"].includes(t.status)).length + st.bayar.filter((b) => b.status === "dicek").length, `${st.tanya.filter((t) => t.status === "menunggu-keputusan").length} perlu keputusan · ${st.bayar.filter((b) => b.status === "dicek").length} bayar perlu dicek · ${P.filter((p) => p.peranLabel === "Pelatih" || p.peranLabel === "Ahli gizi").length} praktisi`, "k4"],
+      ["Perlu tindakan", st.tanya.filter(perluAksi).length + st.bayar.filter((b) => b.status === "dicek").length, `${st.tanya.filter((t) => t.status === "menunggu-keputusan").length} perlu keputusan · ${st.bayar.filter((b) => b.status === "dicek").length} bayar perlu dicek · ${P.filter((p) => p.peranLabel === "Pelatih" || p.peranLabel === "Ahli gizi").length} praktisi`, "k4"],
       ["Berisiko", P.filter((p) => p.risiko).length, "EA < 30 atau ≥ 2 tanda REDs", "k5"],
       ["Pendapatan (Rp)", st.bayar.filter((b) => b.status === "lunas").reduce((a, b) => a + b.jumlah, 0), `${st.bayar.filter((b) => b.status === "lunas").length} pembayaran lunas · ${semuaK.filter((r) => String(r.tanggal).slice(0, 7) === bulanIni).length} konsultasi bulan ini`, "k6"]
     ];
     $("d-kpi").innerHTML = k.map(([l, v, s, c]) => `<div class="db-k ${c}"><span>${l}</span><b data-n="${v}">0</b><small>${s}</small></div>`).join("");
     // Angka naik bertahap agar terasa dinamis.
-    document.querySelectorAll(".db-k b").forEach((b) => {
+    document.querySelectorAll("#d-kpi b").forEach((b) => {
       const n = Number(b.dataset.n), t0 = performance.now();
       const step = (t) => { const p = Math.min(1, (t - t0) / 700); b.textContent = f0(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
@@ -424,6 +428,18 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   // Permintaan akses/langganan: aktif begitu gratis/lunas, tidak perlu dijawab.
   const tanpaJawab = (t) => ["cek-profil", "damping-bulanan"].includes(jenisUkur(t));
+  const perluAksi = (t) => t.status === "menunggu-keputusan" || (["gratis", "lunas"].includes(t.status) && !tanpaJawab(t));
+  /* Serahkan pekerjaan yang menunggu ke daftar "Perlu tindakan hari ini" (dashboard-tindakan.js). */
+  function kirimTindakan() {
+    const T = window.MKTindak, cari = (wadah, atr, id) => [...$(wadah).children].concat([...$(wadah).querySelectorAll(`[${atr}]`)]).find((el) => el.getAttribute(atr) === String(id));
+    T.siap("program", st.bayar.filter((b) => b.status === "dicek").map((b) => ({
+      jenis: "atlet", macam: "bayar", nama: b.nama || b.email, ket: `${rp(b.jumlah)} ke ${namaMetode(b)}`, waktu: b.dibuat,
+      buka: () => T.sorot("atlet", cari("d-bayar", "data-order", b.orderId) || $("d-bayar-wrap"))
+    })).concat(st.tanya.filter(perluAksi).map((t) => ({
+      jenis: "atlet", macam: t.status === "menunggu-keputusan" ? "putus" : "jawab", nama: t.nama || t.email, ket: t.topik, waktu: t.dibuat,
+      buka: () => T.sorot("atlet", cari("d-tanya", "data-tq", t.id))
+    }))));
+  }
   /* ---------- Langganan Pendampingan Atlet (pendampingan.html) ---------- */
   function renderLangganan() {
     const box = $("d-langganan"); if (!box) return;
@@ -457,12 +473,12 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>`;
   }
   function renderTanya() {
-    const aksi = (t) => t.status === "menunggu-keputusan" || (["gratis", "lunas"].includes(t.status) && !tanpaJawab(t));
+    const aksi = perluAksi;
     const L = st.tanya.filter((t) => st.filterTanya === "semua" || aksi(t)).sort((a, b) => (aksi(b) - aksi(a)) || String(b.dibuat).localeCompare(String(a.dibuat)));
     $("d-tanya").innerHTML = L.length ? L.map((t) => {
       const l = LBL[t.status] || [t.status, ""];
       const peserta = st.peserta.find((p) => p.email === t.email && (t.klienId ? p.id === t.klienId : p.jenis === "akun"));
-      return `<div class="db-tq">
+      return `<div class="db-tq" data-tq="${esc(t.id)}">
         <div class="db-tq-h"><span>${peserta ? `<button type="button" class="dl-link" data-k="${esc(peserta.kunci)}">${esc(t.nama)}</button>` : esc(t.nama)} <small class="note">· ${esc(t.email)} · ${esc(String(t.dibuat).slice(0, 16))}</small></span><span class="db-chip ${l[1]}">${l[0]}</span></div>
         <strong>${esc(t.topik)}</strong>${jenisUkur(t) === "cek-profil" && t.status === "menunggu-keputusan" ? ' <small class="note">· pilih Gratis, atau Berbayar paket "Cek profil & pengukuran lengkap" (Rp50.000)</small>' : ""}${jenisUkur(t) === "damping-bulanan" && t.status === "menunggu-keputusan" ? ' <small class="note">· pilih Berbayar paket "Pendampingan atlet bulanan" (Rp75.000/30 hari), atau Gratis</small>' : ""}
         <p class="db-tq-isi">${esc(t.pertanyaan)}</p>
@@ -474,6 +490,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ${t.status === "ditolak" && t.catatan ? `<p class="note">Catatan: ${esc(t.catatan)}</p>` : ""}
       </div>`;
     }).join("") : `<p class="note">${st.filterTanya === "aksi" ? "Tidak ada permintaan yang perlu ditindaklanjuti." : "Belum ada permintaan konsultasi."}</p>`;
+    kirimTindakan();
   }
   $("d-tanya").addEventListener("click", async (e) => {
     const k = e.target.closest("[data-k]");
@@ -522,4 +539,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (o && o.dataset.harga) { box.querySelector(".db-rp").value = o.dataset.harga; box.querySelector(".db-nama").value = o.dataset.nama; }
     else { box.querySelector(".db-rp").value = ""; box.querySelector(".db-rp").focus(); }
   });
+  /* ---------- Mode contoh (dashboard.html?demo): permintaan dan pembayaran rekaan ---------- */
+  if (demo) {
+    const w = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10) + " 08:30:00";
+    const tq = (id, nama, status, n, topik, pertanyaan, o) => ({ id, nama, email: id + "@contoh.id", status, dibuat: w(n), topik, pertanyaan, ...o });
+    st.paket = [{ id: "contoh", nama: "Konsultasi lanjutan", harga: 150000 }];
+    st.tanya = [
+      tq("t1", "Intan Permata", "menunggu-keputusan", 2, "Gizi menjelang lomba", "Contoh: lomba lari 10 km tiga minggu lagi. Bagaimana mengatur karbohidrat pada pekan terakhir?"),
+      tq("t2", "Hendra Wijaya", "lunas", 1, "Turun kelas tanding", "Contoh: perlu turun 2 kg dalam enam minggu tanpa kehilangan tenaga.", { paket: "Konsultasi lanjutan", harga: 150000 }),
+      tq("t3", "Galih Ramadhan", "menunggu-bayar", 4, "Konsultasi lanjutan", "Contoh: evaluasi menu selama pemusatan latihan.", { paket: "Konsultasi lanjutan", harga: 150000, orderId: "CONTOH-1" }),
+      tq("t4", "Mega Lestari", "dijawab", 9, "Hidrasi", "Contoh: berapa banyak minum saat latihan siang?", { jawaban: "Contoh jawaban yang sudah dikirim.", dijawab: w(8) })
+    ];
+    st.bayar = [{ orderId: "CONTOH-1", nama: "Galih Ramadhan", email: "t3@contoh.id", paket: "Konsultasi lanjutan", jumlah: 150123, status: "dicek", metode: "dompet:GoPay", dibuat: w(3) }];
+    st.ukur = []; st.langganan = [];
+    isiFilter(); renderKpi(); renderCharts(); renderTanya(); renderBayar(); renderUkur(); renderLangganan(); renderGrid();
+  }
 });
