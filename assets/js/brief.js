@@ -37,6 +37,18 @@
    el('format6').value=minutes==='90'?'Lokakarya':'Seminar';
    el('what').value='Undangan pembicara · '+['Gizi di hari pertandingan','Menilai bukti penelitian','Evaluasi kebugaran pekerja'][slot]+'. Mohon informasi jadwal dan biaya.'
   }
+  // Rancangan dari halaman Pembicara. Biodata dibawa lewat tab ini, tidak lewat alamat halaman.
+  if(kind.value==='seminar'&&slot==='undangan'){
+   let d=null;try{d=JSON.parse(sessionStorage.getItem('mk-undangan'))}catch{}
+   if(d&&d.topik&&d.nama){
+    const both=d.nama+' · '+d.instansi,fits=both.length<=90;
+    el('who').value=fits?both:d.nama;
+    el('format6').value=['Seminar','Webinar','Lokakarya','Kuliah tamu','Pelatihan','Kelas privat','Kegiatan lain'][d.jenis]||'Seminar';
+    el('duration6').value=d.menit+' menit';el('size6').value=d.peserta;el('leadmail').value=d.email;
+    el('what').value=['Undangan pembicara','Kegiatan: '+d.kegiatan,'Topik: '+d.topik,fits?'':'Instansi: '+d.instansi,'WhatsApp: '+d.wa,'Mohon informasi jadwal dan biaya.'].filter(Boolean).join('\n');
+    el('what').rows=6;
+   }
+  }
   const partner=kind.value==='perusahaan'&&['0','1','2'].includes(sponsor)&&Number.isInteger(size)&&size>=1&&size<=1000000;
   if(partner)el('what').value='Kemitraan edukasi · '+['Seri belajar mandiri','Lokakarya kasus','Program partisipasi pekerja'][sponsor]+'. Sasaran '+size+' orang. Mohon diskusi lingkup, biaya, pengungkapan sponsor dan hak penggunaan.';
   const local=new Date();
@@ -45,7 +57,7 @@
     for(const [id,type] of [['event6','seminar'],['org6','perusahaan']]){
       el(id).disabled=el(id).hidden=kind.value!==type||(partner&&id==='org6');
     }
-    el('what').maxLength=kind.value==='perusahaan'?300:kind.value==='seminar'?420:600;
+    el('what').maxLength=kind.value==='perusahaan'?300:kind.value==='seminar'?490:600;
     el('what').placeholder=kind.value==='perusahaan'?'Kendala, periode dan tujuan tim':'Topik, tujuan atau kebutuhan khusus';
     el('date6').required=!!value('time');
     const option=(id,arr)=>arr[el(id+'6').selectedIndex];
@@ -70,10 +82,11 @@
       el(id).setCustomValidity('Lengkapi bagian ini.'); el(id).reportValidity(); return;
     }
     const detail=[summary(),el('what').value.trim()].filter(Boolean).join('\n');
-    if(detail.length>600){el('what').setCustomValidity('Ringkas catatan agar total pesan maksimal 600 karakter.');el('what').reportValidity();return}
-    el('brief').dataset.detail=detail;
+    const simpan=detail.replace(/\s*\n+\s*/g,' · '); // server menyimpan satu baris
+    if(simpan.length>600){el('what').setCustomValidity('Ringkas catatan agar total pesan maksimal 600 karakter.');el('what').reportValidity();return}
+    el('brief').dataset.detail=simpan;
     const title=kind.selectedOptions[0].text;
-    const msg=['Yth. Dr. Mury Kuswari,','',el('who').value.trim()+' ingin berdiskusi tentang '+title.toLowerCase()+'.',el('when').value.trim(),detail,'','Terima kasih.'].join('\n');
+    const msg=['Yth. Dr. Mury Kuswari,','',el('who').value.trim()+' ingin berdiskusi tentang '+title.toLowerCase()+'.',el('when').value.trim(),detail,el('leadmail').value.trim()?'Email: '+el('leadmail').value.trim():'','','Terima kasih.'].join('\n');
     el('draft').textContent=msg;
     el('email').href='mailto:'+window.SITE.email+'?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(msg);
     el('wa').hidden=!window.SITE.whatsapp;

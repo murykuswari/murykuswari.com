@@ -7,6 +7,10 @@
 .box12 :is(input,select){font:inherit;font-weight:400;width:100%;border:1px solid var(--muted);background:var(--surface-2);color:var(--ink);border-radius:9px;margin-top:6px;padding:11px}
 .box12 button,.card12 button{cursor:pointer}.box12 output{display:block;white-space:pre-line;line-height:1.6;margin-bottom:18px}
 .box12 .mkbtn,.card12 .mkbtn{white-space:normal}
+.isi12{border:0;padding:0;margin:0 0 14px;min-width:0;display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:end}
+.isi12 legend{font-weight:700;font-size:1.2rem;padding:0;margin-bottom:14px}.isi12 label{min-width:0}
+.box12 :is(input,select){min-height:50px}.box12 ::placeholder{color:var(--muted);opacity:1}
+@media(max-width:700px){.isi12{grid-template-columns:minmax(0,1fr)}}
 .b12{scroll-margin-top:90px}.b12 p{line-height:1.65;margin:12px 0}.b12 li{margin:12px 0}.b12 ol{padding-left:20px}
 .b12 a:not(.mkbtn){text-decoration:underline;text-underline-offset:4px}
 .photo12{display:block;width:100%;max-height:430px;object-fit:cover;object-position:50% 30%;border-radius:24px}
